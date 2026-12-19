@@ -6,11 +6,19 @@ ESP32-S31（RISC-V）上的 J2ME 模拟器。板级配置来自 `esp32s31-korvo-
 
 未插 SD 卡时，启动日志会出现 SDMMC 超时，随后显示 `Flash FAT storage: /flash (ESP_OK)` 和 `FLASH READY`，继续使用 Flash。
 
-`third_party/nano_j2me` 是 [lucinhu/nano_j2me](https://github.com/lucinhu/nano_j2me) 的 Git 子模块。主工程固定使用核心 [`e5a0f2d9`](https://github.com/lucinhu/nano_j2me/commit/e5a0f2d914f0cfc01c1d21d8258a2701b7d8bb5a)。该版本将 [Korvo 性能优化 `cdaa1e4c`](https://github.com/lucinhu/nano_j2me/commit/cdaa1e4c18563fba52b123640f780d850486f698) 与上游 `d79e9f4b` 的 Nokia 音频、音效和 Canvas 按键修复合并。下方 12 月 19 日的实机成绩来自合并前的 `cdaa1e4c`。
+`third_party/nano_j2me` 是 [lucinhu/nano_j2me](https://github.com/lucinhu/nano_j2me) 的 Git 子模块。主工程固定使用核心 [`d03f52e9`](https://github.com/lucinhu/nano_j2me/commit/d03f52e97d142763200f25ed55dfcd06cc36ee99)，包含纯解释器短循环、RGB565 合成、M3G 采样和共享 GM 音源更新。历史记录保留各轮测试时的版本和设置。
 
 2026-12-18 从 `c6c618e`（0.5.6）升级到 `057c554e`（0.5.68 后续版本），同时更新 IDF 组件依赖。详见[核心升级](docs/updates/2026-12-18/result.txt)、[首轮优化](docs/updates/2026-12-18-opt/result.txt)、[第二轮优化](docs/updates/2026-12-18-opt2/result.txt)、[设置和缩放开关](docs/updates/2026-12-19-opt3/result.txt)、[原像素渲染与内存优化](docs/updates/2026-12-19-opt4/result.md)及[双核分区和顶点缓存](docs/updates/2026-12-19-opt5/result.md)。此前 0.5.6 的同步、`drawRGB` 借用像素及 Item/Gauge/M3G 兼容修复保留在 [2026-11-10 更新记录](docs/updates/2026-11-10/result.txt)；性能演进另见 [双核、SIMD 与二维 DMA 优化](docs/DUALCORE.md)、[继续优化记录](docs/REFINEMENT.md)、[显示优化记录](docs/FRAME_PIPELINE.md)、[鲁宾逊修复记录](docs/ROBINSON.md) 与 [2D 性能分析](docs/2D_PERFORMANCE.md)。
 
 ## 实机性能（JBenchmark）
+
+2026-12-19 在同一块板上复测，640 次全屏不透明 `drawRGB` 从 2,391 ms 降至 1,683 ms，M3G 最近邻纹理阶段从 2,161 ms 降至 1,971 ms。7 项测试的原始画面和 LCD 校验值均与上一轮一致。JBenchmark 3D 高画质 192 → 195，低画质 322 → 330，三角形吞吐 33,249 → 35,027 个/秒。2,024 份去重 MIDI 中有 2,013 份能完成渲染。详见[图形、音色与实机复测](docs/updates/2026-12-19-opt9/result.md)。
+
+2026-12-19 纯解释器对照中，8 个整数内核共耗时 1061 → 582 毫秒，混合运算 215 → 93 毫秒。120 帧绘制任务只快了约 0.7%。板端和 nano_j2me 核心共用原创 MIT 音色，已用 2,024 份去重 MIDI 做离线检查。详见[解释器、原创 GM 音源与多游戏实测](docs/updates/2026-12-19-opt8/result.md)。
+
+2026-12-19 继续优化短循环后，纯解释执行的 120 帧固定任务从 3.962 秒降到 3.086 秒，混合运算从 375.5 毫秒降到 215 毫秒。《极品飞车16》同一路段约 5.86 FPS，3D 仍然偏慢。《帝国时代Ⅲ》主题曲因缓存预算不足而失败的发音从 12 次降到 0 次。详见[主题曲、纯解释器及 OpenJDK 对照](docs/updates/2026-12-19-opt7/result.md)。
+
+2026-12-19 后续对照中，关闭 JIT 后，板上 120 帧固定任务的中位耗时从 4.485 秒降到 3.962 秒，混合运算从 410 毫秒降到 375.5 毫秒。《极品飞车16》同一段赛道约 5.77 FPS，未见稳定提速。详见[解释器、JIT、游戏和 MIDI 实测](docs/updates/2026-12-19-opt6/result.md)。
 
 2026-12-19 在同一块板上以 240×320、PPA 等比缩放、双核开启、JIT 关闭重新对照。JBenchmark 3D 高画质从 184 升至 193，低画质从 304 升至 330，三角形吞吐从 30,168 升至 34,117 个/秒。《极品飞车16》旧金山赛道首轮从 5.37 升至 5.97 FPS，仍有明显卡顿。详见[本轮实机记录](docs/updates/2026-12-19-opt5/result.md)和[原始计时与校验值](docs/updates/2026-12-19-opt5/measurements.json)。
 
@@ -110,9 +118,11 @@ SD 卡使用 FAT 文件系统，扫描下列目录的 `.jar` 文件（不递归�
 
 主菜单顶部 `SETUP` 进入触摸设置界面：`PARALLEL`、`SIMD`、`PPA FILL`、`PPA SCALE`、`JIT`、`JIT MEMORY`、`SCALE`、`RESOLUTION`、`FPS OVERLAY` 与 `VOLUME -/+`，改动立即保存，`BACK` 返回；截图见 [设置界面记录](docs/updates/2026-12-19-opt3/result.txt)。`PPA SCALE` 在 CPU 精确最近邻缩放（默认，`ppascale off`）与 PPA SRM 硬件缩放（`ppascale on`）之间切换。PPA 缩放系数只有 1/16 步进且使用插值，不保证与最近邻逐像素一致；`fit` 模式选用视野内最大硬件可达比例（240×320 时为 315×420，而非 CPU 模式的 324×432）。串口可用 `ppascale [on/off]`、`setup [close]` 与 `tap X Y` 控制或验证界面。
 
+虚拟键盘和串口按键支持 MIDP 的 `keyRepeated`。按住约 450 毫秒后开始连发，间隔约 100 毫秒，左右软键除外。松开或退出游戏时停止，慢帧后不会补发积压事件。
+
 游戏的 Form 菜单和结果页支持焦点跟随滚动；超过一屏的单项文字可用上下键逐段查看，触摸选择使用滚动后的坐标。长文本按实际宽度换行，多行标签和图片参与高度计算，内容不会覆盖标题与软键栏。进度条不会再吞掉上下键。可用 `python3 tools/build_parallel_fixture.py --kind form` 生成长表单演示 JAR。
 
-默认设备身份为核心自带的 `nokia6230` 档案。PCM/WAV、Espressif 组件解码的音频，以及官方 MIDI 库的合成输出，经重采样转换为 48 kHz 立体声，再送入 ES8389；`playTone` 使用板级音调输出。网络、蓝牙、相机及传感器后端没有在本适配中实现。游戏兼容性取决于上游 VM 和类库，支持的 API 不等于每款游戏都可正常游玩。
+默认设备身份为核心自带的 `nokia6230` 档案。PCM/WAV、Espressif 组件解码的音频，以及内置 GM 或官方 MIDI 库的合成输出，经重采样转换为 48 kHz 立体声，再送入 ES8389；`playTone` 使用板级音调输出。网络、蓝牙、相机及传感器后端没有在本适配中实现。游戏兼容性取决于上游 VM 和类库，支持的 API 不等于每款游戏都可正常游玩。
 
 ## Espressif 图片与音频组件
 
@@ -132,15 +142,17 @@ SD 卡使用 FAT 文件系统，扫描下列目录的 `.jar` 文件（不递归�
 
 PNG 的工作内存与输出图像使用 VM 分配回调，JPEG 输出和适配层缓冲也使用这些回调，退出时按核心约定回收；官方二进制库自行管理内部工作内存。图片上限为 4,194,304 像素，JPEG 输出满足 16 字节对齐要求。音频回调按核心约定解码两次：首次计算完整 PCM 大小，第二次写入 VM 提供的缓冲区；每次均关闭解码句柄。完整 PCM 上限为 Java 堆配置的一半，当前为 3 MiB，长 MP3/AAC 等音频仍受这个接口及可用 Java 堆限制。PCM 重采样沿用现有实现。
 
-MIDI 使用独立播放任务进行流式合成，无需预先展开为完整 PCM。提供暂停/恢复、循环、音量、播放位置和重新合成快进式跳转；退出时等待播放任务结束后释放句柄。每个 MIDI 输入上限为 512 KiB，格式 0/1、最多 32 轨；无法打开的文件交给核心合成器。板级输出同时播放一个 MIDI Player，启动另一个会停止前一个的输出。SDK 未提供总时长查询，MMAPI 总时长返回未知；MIDIControl 单事件交由核心接管。
+MIDI 使用独立播放任务进行流式合成，无需预先展开为完整 PCM。提供暂停/恢复、循环、音量、播放位置和重新合成快进式跳转；退出时等待播放任务结束后释放句柄。每个板级 MIDI 输入上限为 512 KiB，支持格式 0/1、最多 64 轨。板级无法打开的文件交给核心合成器。板级输出同时播放一个 MIDI Player，启动另一个会停止前一个的输出。适配层合并轨道时按速度事件和最后一轨的结束时间计算 MMAPI 总时长。无法表示的时长仍返回未知。MIDIControl 单事件交由核心接管。
 
 官方 SDK 只处理第一轨。平台先把格式 1 的各轨按绝对 tick 合并为格式 0，保留 tempo、控制事件和每轨 running status，避免《孤岛余生2》这类第一轨只有速度信息的游戏无声。另对 `esp_midi` 的 Note Off 入口增加保护：已经耗尽采样或没有对应活动音符时直接忽略，避免库在循环音符池中无限查找，造成播放中断和退出卡住；正常音符仍使用 SDK 的 RELEASE 路径。该保护在 1.2.0 上继续保留并参与编译链接。
 
 实机验证同时修复了核心 `nj_lib_media.c` 的短 PCM 生命周期问题：设备在 `Player.start()` 中接受全部样本后，Player 仍需进入帧泵，才能关闭 PCM 并发出 `endOfMedia`。该通用修复已包含在子模块的 `main` 中。JPEG 的默认 ARGB8888 输出则在主工程中适配，避免 MIDP 按 Java `int[]` 复制 RGB565 数据。
 
-默认使用随固件生成的小型波表音源，不占用独立音色分区。每个音符先按音高展开为 22,050 Hz、最长 4 秒的采样；官方混音器要求采样率完全相同，不会自行重采样或重复单个波形周期。将自己的 SF2 放在 `/sdcard/j2me/soundfont.sf2` 或 `/flash/j2me/soundfont.sf2` 后，下次创建 MIDI Player 时优先加载，SD 优先；SF2 样本按根音和实际音高转换为相同采样率。SF2 文件上限为 32 MiB，单个音符的源样本及转换后样本各上限 512 KiB，活动样本预算合计 2 MiB；实际还受存储容量限制。未提供、损坏或缺少相应乐器时使用内置波表。内置音源不是完整的 General MIDI 采样音色库，持续音超过 4 秒会自然结束，实际音色需实机试听验证。
+默认使用 nano_j2me 的原创 GM 音源。构建时由 Python 3.8+ 标准库根据项目内的振荡器、谐波、滤波和鼓膜模型生成 91 份波形，覆盖 128 个旋律乐器和第 10 通道的 61 个打击乐键（27–87）。旋律音色用六档波表抑制高音混叠，预设颤音在起音 250 毫秒后渐入。程序从映射 Flash 读取波形，最多 128 层同时发声，使用 32 位累加和软限幅。旋律持续音支持循环，支持延音踏板、弯音、调制、声像、音量和表情。板端流式输出 22,050 Hz 单声道，每块 256 帧。桌面核心保留 44,100 Hz、声像立体声和混响、合唱发送。音色生成器、参数、波形和新增适配代码的许可见 [MIT 声明](LICENSE-MIDI)及[核心音源说明](third_party/nano_j2me/docs/GM_BANK.md)。
 
-串口 `MIDI_SIGNAL` 和 `MIDI_PCM` 输出合成后的非零样本数、峰值与平均绝对幅度，用于区分正常波形和静音计时；仅有播放位置增长或 codec 写入成功不足以证明 MIDI 出声。
+将自己的 SF2 放在 `/sdcard/j2me/soundfont.sf2` 或 `/flash/j2me/soundfont.sf2` 后，下次创建 MIDI Player 时优先加载，SD 优先。外部 SF2 继续走 SDK，文件上限 32 MiB，单个音符源样本和转换后样本各上限 512 KiB，活动样本预算合计 2 MiB。无有效 SF2 时使用内置音源。构建时传 `-DKORVO_GM_BANK=OFF` 可省去约 1.11 MiB 波形数据，此时采用原来的 32 组谐波参数与 SDK 缓存，单个内置旋律音符最长 4 秒。内置 GM 流式合成不受这个上限约束。
+
+用 `python3 tools/build_perf_fixtures.py --midi song.mid` 可生成只播放该曲的测试程序 `build/performance/fixtures/perf-song.jar`。也支持[从本地 JAR 读取指定偏移的 MIDI](docs/updates/2026-12-19-opt7/result.md#复测其他曲目)。串口 `MIDI_GM` 显示发音数、同时发声层数峰值、抢占、限幅和控制事件数。SDK 路径下 `MIDI_NOTES` 记录样本加载请求、成功、失败和超出缓存预算的次数，`MIDI_CACHE` 记录复用情况和峰值字节数。串口 `MIDI_SIGNAL` 和 `MIDI_PCM` 输出合成后的非零样本数、峰值与平均绝对幅度。`raw_full_scale` 记录音量处理前到达 16 位正负端点的样本数，`AUDIO_DETAIL underruns` 记录输出队列欠载次数。
 
 2026-10-23 的组件烧录、媒体回归及 MIDI 静音修复见 [实机验证记录](docs/ESPRESSIF_MEDIA.md)。
 
@@ -160,6 +172,8 @@ cmake -S tests/media -B build-media-host -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build-media-host -j 3
 ctest --test-dir build-media-host --output-on-failure
 ```
+
+另可运行 `python3 tools/game_midi.py /path/to/jars --player build-media-host/korvo_gm_test --output build/midi-check.json`。工具在本地扫描 JAR 内的 SMF，去重并调用同一套板端混音器。报告保留来源、偏移、音符数、峰值、抢占和静音情况，临时 MIDI 文件在程序结束后清理。此检查不涵盖游戏自行解包的压缩或加密资源。
 
 实机媒体夹具覆盖 PNG 透明度/调色板、奇数尺寸 JPEG、CMYK 回退、WAV/MP3/AAC/AMR-NB/AMR-WB/MIDI，以及 MIDI 暂停、跳转和循环：
 
@@ -228,7 +242,7 @@ git add third_party/nano_j2me
 | `main/korvo_board.c` | RGB 帧缓冲、触摸、SD、ES8389 和异步音频队列 |
 | `main/korvo_port.c` | `nj_port` 回调、PSRAM、RGB565 缩放、文件与时钟 |
 | `main/korvo_image.c`、`main/korvo_media.c` | Espressif PNG/JPEG 图片提供器与音频解码回调 |
-| `main/korvo_midi.c`、`main/korvo_soundfont.c` | 官方 MIDI 库、播放任务、内置波表与 SF2 加载 |
+| `main/korvo_midi.c`、`main/korvo_midi_file.c`、`main/korvo_gm.c`、`main/korvo_voice.c`、`main/korvo_soundfont.c` | MIDI 播放、轨道合并与计时、内置合成和 SF2 加载 |
 | `main/korvo_font.c`、`main/korvo_inflate.c` | FreeType 字形与 zlib 解压适配 |
 | `main/main.c` | 游戏列表、虚拟按键、串口命令、VM 生命周期 |
 | `tests/midlet/KorvoDemo.java` | 内置演示源代码 |
@@ -242,9 +256,11 @@ git add third_party/nano_j2me
 
 显示端使用坐标表和内部 RAM 行缓冲进行整数倍最近邻缩放，保持 RGB565 像素结果；跳过重复画面，仅同步变化区域。RGB LCD 由 GDMA 持续扫描，使用两个 PSRAM 帧缓冲和 64 字节突发；提交后等待驱动的帧缓冲释放事件，再用 PPA/DMA 把脏矩形同步到释放的缓冲区，避免改写正在扫描的画面。PPA 无法使用时回退到 CPU 复制；不会在等待超时后复用扫描中的缓冲区。`display` 查看提交、完成、DMA/CPU 同步和超时计数，菜单下可用 `displaytest 90` 检查 90 次局部更新后两块完整帧缓冲的一致性。解释器热循环由主工程链接脚本放入 IRAM，子模块无需添加任何属性或补丁。内部 RAM 常用小块预算为 96 KiB，栈尺寸分配可用至 160 KiB，分配前检查驱动余量；失败自动使用 PSRAM。
 
+启动时用已知像素验证 PPA 的 ARGB8888 到 RGB565 转换。检查通过后，连续且不需要混合的大块 `drawRGB` 由 PPA 转换完整缓存行，CPU 处理首尾。加速失败时回退到原有路径。串口 `SIMD` 行的 `ppa_blits` 显示成功次数。
+
 大块 3D 像素绘制分到两个核心，大块不透明填充可以使用 Core 1 的 128 位 SIMD；Java VM 和 GC 留在 Core 0。屏幕脏区同步优先直接使用二维 DMA，保留 PPA/CPU 回退；PPA 的整数缩放会先做像素等价检查。`parallel on/off`、`simd on/off`、`ppafill on/off` 在菜单下选择加速路径，设置写入 NVS。适用范围和实测对照见 [双核与硬件加速记录](docs/DUALCORE.md)。
 
-音频在第二个 CPU 核心上异步输出，缓存 codec 音量设置；PCM 按实际队列容量完整分包，允许 MIDI 启动时的首批突发数据，后续补充以约 160 毫秒为水位。播放结束排空队列，退出游戏中断输出；空缓冲用静音填充，音调使用带短淡入淡出的正弦波。重采样消除每个声道的 64 位除法，结果与原算法逐样本一致。
+音频在第二个 CPU 核心上异步输出，缓存 codec 音量设置；PCM 按实际队列容量完整分包，允许 MIDI 启动时的首批突发数据，普通 PCM 和 MIDI 的后续补充目标分别约为 160 和 210 毫秒。播放结束排空队列，退出游戏中断输出；空缓冲用静音填充，音调使用带短淡入淡出的正弦波。重采样消除每个声道的 64 位除法，结果与原算法逐样本一致。
 
 初始核心的实测数据见 [性能记录](docs/PERFORMANCE.md)，当前 JIT 分支见 [缓存修复记录](third_party/nano_j2me/docs/JIT_CACHE_LOOKUP.md)，历史 2D/3D 测试见 [c6b1595 记录](docs/JIT_C6B1595.md)，`fe974fc` 数据见 [旧版记录](docs/LATEST_3D.md)，此前 FPS 开关验证见 [升级与游戏测试记录](docs/UPSTREAM_GAMES.md)。`bench INDEX FRAMES [keys]` 使用独立临时 RMS 目录，不改正常游戏存档；按键脚本名称采用上游格式，例如 `30:fire,90:soft1,150:5`。日志中的 `PERF` 区分画面提交次数与实际更新次数，并检查最终缩放画面和内存回收。
 

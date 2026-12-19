@@ -1,0 +1,1784 @@
+{
+  "board": "ESP32-S31-Korvo-1",
+  "settings": {
+    "res": "240x320",
+    "volume": 30,
+    "fps": "on",
+    "scale": "fit",
+    "jit": "off",
+    "memory": "mapped",
+    "parallel": "on",
+    "simd": "on",
+    "ppafill": "on",
+    "ppascale": "on"
+  },
+  "core": "d03f52e97d142763200f25ed55dfcd06cc36ee99",
+  "firmware_sha256": "a4d4a3b924344a2df12eb5e77ed4a83228d1cc65dc7cbd5d8ed987705f6657a5",
+  "firmware_bytes": 8042256,
+  "app_partition_bytes": 8388608,
+  "bank_source_sha256": "4dddaa7d964eaecb9a8caaf59d1f22c85a5a09e303204fd9b19f6ddaf30313bf",
+  "pcm_bytes": 1490866,
+  "fixtures": {
+    "perf-m3g": {
+      "base": {
+        "perf": {
+          "elapsed_us": 10144454,
+          "presents": 30,
+          "present_us": 111470,
+          "present_max_us": 12238,
+          "poll_us": 3181,
+          "poll_calls": 30,
+          "sleep_us": 0,
+          "native_crc": "c4e65f9a",
+          "lcd_crc": "53b6d46e",
+          "updated": 2,
+          "unchanged": 28,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 16664,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 577,
+          "worker_us": 8049081,
+          "main_us": 7955691,
+          "wait_us": 129182,
+          "stack_free": 6832
+        },
+        "simd": {
+          "enabled": 1,
+          "core": 1,
+          "fills": 0,
+          "blocks128": 0
+        },
+        "run_end": {
+          "rc": 0,
+          "presents": 30,
+          "input": 0,
+          "psram_before": 15215616,
+          "psram_after": 15215616,
+          "delta": 0
+        },
+        "phases": [
+          {
+            "phase": "flat",
+            "frames": 36,
+            "draws": 144,
+            "checksum": "90d8f7d5",
+            "elapsed_ms": 1118
+          },
+          {
+            "phase": "gouraud",
+            "frames": 36,
+            "draws": 144,
+            "checksum": "7258cc7a",
+            "elapsed_ms": 1291
+          },
+          {
+            "phase": "nearest",
+            "frames": 36,
+            "draws": 144,
+            "checksum": "b5434e2f",
+            "elapsed_ms": 2161
+          },
+          {
+            "phase": "linear-alpha",
+            "frames": 36,
+            "draws": 144,
+            "checksum": "ea2871f1",
+            "elapsed_ms": 4856
+          }
+        ]
+      },
+      "ship": {
+        "perf": {
+          "elapsed_us": 9706783,
+          "presents": 30,
+          "present_us": 110959,
+          "present_max_us": 12232,
+          "poll_us": 4358,
+          "poll_calls": 30,
+          "sleep_us": 0,
+          "native_crc": "c4e65f9a",
+          "lcd_crc": "53b6d46e",
+          "updated": 2,
+          "unchanged": 28,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 16664,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 577,
+          "worker_us": 7688894,
+          "main_us": 7595367,
+          "wait_us": 125494,
+          "stack_free": 6848
+        },
+        "simd": {
+          "enabled": 1,
+          "core": 1,
+          "fills": 0,
+          "blocks128": 0,
+          "ppa_blits": 0
+        },
+        "run_end": {
+          "rc": 0,
+          "presents": 30,
+          "input": 0,
+          "psram_before": 15216180,
+          "psram_after": 15215616,
+          "delta": -564
+        },
+        "phases": [
+          {
+            "phase": "flat",
+            "frames": 36,
+            "draws": 144,
+            "checksum": "90d8f7d5",
+            "elapsed_ms": 1094
+          },
+          {
+            "phase": "gouraud",
+            "frames": 36,
+            "draws": 144,
+            "checksum": "7258cc7a",
+            "elapsed_ms": 1268
+          },
+          {
+            "phase": "nearest",
+            "frames": 36,
+            "draws": 144,
+            "checksum": "b5434e2f",
+            "elapsed_ms": 1971
+          },
+          {
+            "phase": "linear-alpha",
+            "frames": 36,
+            "draws": 144,
+            "checksum": "ea2871f1",
+            "elapsed_ms": 4657
+          }
+        ]
+      }
+    },
+    "perf-rgb-blit": {
+      "base": {
+        "perf": {
+          "elapsed_us": 7678955,
+          "presents": 176,
+          "present_us": 631919,
+          "present_max_us": 6402,
+          "poll_us": 12718,
+          "poll_calls": 177,
+          "sleep_us": 0,
+          "native_crc": "c38d6c75",
+          "lcd_crc": "92847880",
+          "updated": 162,
+          "unchanged": 14,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 128239,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 1408,
+          "worker_us": 5192402,
+          "main_us": 5525005,
+          "wait_us": 31848,
+          "stack_free": 6832
+        },
+        "simd": {
+          "enabled": 1,
+          "core": 1,
+          "fills": 0,
+          "blocks128": 0
+        },
+        "run_end": {
+          "rc": 0,
+          "presents": 176,
+          "input": 0,
+          "psram_before": 15215616,
+          "psram_after": 15215616,
+          "delta": 0
+        },
+        "phases": [
+          {
+            "alpha": 0,
+            "draws": 640,
+            "blit_ms": 2391,
+            "pixels_per_draw": 76800
+          },
+          {
+            "alpha": 1,
+            "draws": 640,
+            "blit_ms": 2737,
+            "pixels_per_draw": 76800
+          }
+        ]
+      },
+      "ship": {
+        "perf": {
+          "elapsed_us": 6906353,
+          "presents": 176,
+          "present_us": 602088,
+          "present_max_us": 6263,
+          "poll_us": 13454,
+          "poll_calls": 177,
+          "sleep_us": 0,
+          "native_crc": "c38d6c75",
+          "lcd_crc": "92847880",
+          "updated": 162,
+          "unchanged": 14,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 128239,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 704,
+          "worker_us": 2612911,
+          "main_us": 2955784,
+          "wait_us": 1057,
+          "stack_free": 6848
+        },
+        "simd": {
+          "enabled": 1,
+          "core": 1,
+          "fills": 0,
+          "blocks128": 0,
+          "ppa_blits": 704
+        },
+        "run_end": {
+          "rc": 0,
+          "presents": 176,
+          "input": 0,
+          "psram_before": 15215616,
+          "psram_after": 15215616,
+          "delta": 0
+        },
+        "phases": [
+          {
+            "alpha": 0,
+            "draws": 640,
+            "blit_ms": 1683,
+            "pixels_per_draw": 76800
+          },
+          {
+            "alpha": 1,
+            "draws": 640,
+            "blit_ms": 2720,
+            "pixels_per_draw": 76800
+          }
+        ]
+      }
+    },
+    "perf-cpu": {
+      "base": {
+        "perf": {
+          "elapsed_us": 3125799,
+          "presents": 120,
+          "present_us": 1184104,
+          "present_max_us": 12928,
+          "poll_us": 47396,
+          "poll_calls": 120,
+          "sleep_us": 0,
+          "native_crc": "ab778424",
+          "lcd_crc": "e64c3d5e",
+          "updated": 120,
+          "unchanged": 0,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 7661,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6832
+        },
+        "simd": {
+          "enabled": 1,
+          "core": 1,
+          "fills": 0,
+          "blocks128": 0
+        },
+        "run_end": {
+          "rc": 0,
+          "presents": 120,
+          "input": 0,
+          "psram_before": 15215616,
+          "psram_after": 15215616,
+          "delta": 0
+        },
+        "phases": [
+          {
+            "frames": 120,
+            "work": 4000,
+            "checksum": "-1082513742"
+          }
+        ]
+      },
+      "ship": {
+        "perf": {
+          "elapsed_us": 3116282,
+          "presents": 120,
+          "present_us": 1166295,
+          "present_max_us": 12844,
+          "poll_us": 47444,
+          "poll_calls": 120,
+          "sleep_us": 0,
+          "native_crc": "ab778424",
+          "lcd_crc": "e64c3d5e",
+          "updated": 120,
+          "unchanged": 0,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 7661,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6848
+        },
+        "simd": {
+          "enabled": 1,
+          "core": 1,
+          "fills": 0,
+          "blocks128": 0,
+          "ppa_blits": 0
+        },
+        "run_end": {
+          "rc": 0,
+          "presents": 120,
+          "input": 0,
+          "psram_before": 15215616,
+          "psram_after": 15215616,
+          "delta": 0
+        },
+        "phases": [
+          {
+            "frames": 120,
+            "work": 4000,
+            "checksum": "-1082513742"
+          }
+        ]
+      }
+    },
+    "perf-render2": {
+      "base": {
+        "perf": {
+          "elapsed_us": 5920402,
+          "presents": 240,
+          "present_us": 3203364,
+          "present_max_us": 13985,
+          "poll_us": 9073,
+          "poll_calls": 241,
+          "sleep_us": 0,
+          "native_crc": "282f04ab",
+          "lcd_crc": "16296aa0",
+          "updated": 240,
+          "unchanged": 0,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 6454,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6832
+        },
+        "simd": {
+          "enabled": 1,
+          "core": 1,
+          "fills": 0,
+          "blocks128": 0
+        },
+        "run_end": {
+          "rc": 0,
+          "presents": 240,
+          "input": 0,
+          "psram_before": 15215616,
+          "psram_after": 15215616,
+          "delta": 0
+        },
+        "phases": [
+          {
+            "frames": 240,
+            "final": 240
+          }
+        ]
+      },
+      "ship": {
+        "perf": {
+          "elapsed_us": 5964033,
+          "presents": 240,
+          "present_us": 3484070,
+          "present_max_us": 17035,
+          "poll_us": 52584,
+          "poll_calls": 241,
+          "sleep_us": 0,
+          "native_crc": "282f04ab",
+          "lcd_crc": "16296aa0",
+          "updated": 240,
+          "unchanged": 0,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 6454,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6848
+        },
+        "simd": {
+          "enabled": 1,
+          "core": 1,
+          "fills": 0,
+          "blocks128": 0,
+          "ppa_blits": 0
+        },
+        "run_end": {
+          "rc": 0,
+          "presents": 240,
+          "input": 0,
+          "psram_before": 15215616,
+          "psram_after": 15215616,
+          "delta": 0
+        },
+        "phases": [
+          {
+            "frames": 240,
+            "final": 240
+          }
+        ]
+      }
+    },
+    "perf-simd": {
+      "base": {
+        "perf": {
+          "elapsed_us": 3964987,
+          "presents": 20,
+          "present_us": 78580,
+          "present_max_us": 12281,
+          "poll_us": 3817,
+          "poll_calls": 20,
+          "sleep_us": 0,
+          "native_crc": "e430c397",
+          "lcd_crc": "2b2d0877",
+          "updated": 2,
+          "unchanged": 18,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 1238,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 1,
+          "worker_us": 3690,
+          "main_us": 4135,
+          "wait_us": 2,
+          "stack_free": 6832
+        },
+        "simd": {
+          "enabled": 1,
+          "core": 1,
+          "fills": 0,
+          "blocks128": 0
+        },
+        "run_end": {
+          "rc": 0,
+          "presents": 20,
+          "input": 0,
+          "psram_before": 15215616,
+          "psram_after": 15215616,
+          "delta": 0
+        },
+        "phases": [
+          {
+            "phase": "full",
+            "frames": 240,
+            "draws": 1440,
+            "checksum": "f4602800",
+            "elapsed_ms": 1654
+          },
+          {
+            "phase": "clipped",
+            "frames": 240,
+            "draws": 1440,
+            "checksum": "5b483ec",
+            "elapsed_ms": 1840
+          }
+        ]
+      },
+      "ship": {
+        "perf": {
+          "elapsed_us": 3276277,
+          "presents": 20,
+          "present_us": 78531,
+          "present_max_us": 12316,
+          "poll_us": 3482,
+          "poll_calls": 20,
+          "sleep_us": 0,
+          "native_crc": "e430c397",
+          "lcd_crc": "2b2d0877",
+          "updated": 2,
+          "unchanged": 18,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 1238,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 1,
+          "worker_us": 3682,
+          "main_us": 4138,
+          "wait_us": 2,
+          "stack_free": 6848
+        },
+        "simd": {
+          "enabled": 1,
+          "core": 1,
+          "fills": 0,
+          "blocks128": 0,
+          "ppa_blits": 0
+        },
+        "run_end": {
+          "rc": 0,
+          "presents": 20,
+          "input": 0,
+          "psram_before": 15215616,
+          "psram_after": 15215616,
+          "delta": 0
+        },
+        "phases": [
+          {
+            "phase": "full",
+            "frames": 240,
+            "draws": 1440,
+            "checksum": "f4602800",
+            "elapsed_ms": 1440
+          },
+          {
+            "phase": "clipped",
+            "frames": 240,
+            "draws": 1440,
+            "checksum": "5b483ec",
+            "elapsed_ms": 1363
+          }
+        ]
+      }
+    },
+    "perf-fill565": {
+      "base": {
+        "perf": {
+          "elapsed_us": 2776503,
+          "presents": 1,
+          "present_us": 6252,
+          "present_max_us": 6252,
+          "poll_us": 824,
+          "poll_calls": 1,
+          "sleep_us": 0,
+          "native_crc": "e430c397",
+          "lcd_crc": "2b2d0877",
+          "updated": 1,
+          "unchanged": 0,
+          "hot_peak": 32800,
+          "hot_live": 0,
+          "scale_mismatch": 1238,
+          "stack_internal": 1,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6832
+        },
+        "simd": {
+          "enabled": 1,
+          "core": 1,
+          "fills": 0,
+          "blocks128": 0
+        },
+        "run_end": {
+          "rc": 0,
+          "presents": 1,
+          "input": 0,
+          "psram_before": 15215616,
+          "psram_after": 15215616,
+          "delta": 0
+        },
+        "phases": [
+          {
+            "phase": "full",
+            "frames": 240,
+            "draws": 1440,
+            "checksum": "not-read",
+            "elapsed_ms": 1309
+          },
+          {
+            "phase": "clipped",
+            "frames": 240,
+            "draws": 1440,
+            "checksum": "not-read",
+            "elapsed_ms": 1237
+          }
+        ]
+      },
+      "ship": {
+        "perf": {
+          "elapsed_us": 2643427,
+          "presents": 1,
+          "present_us": 6293,
+          "present_max_us": 6293,
+          "poll_us": 833,
+          "poll_calls": 1,
+          "sleep_us": 0,
+          "native_crc": "e430c397",
+          "lcd_crc": "2b2d0877",
+          "updated": 1,
+          "unchanged": 0,
+          "hot_peak": 32800,
+          "hot_live": 0,
+          "scale_mismatch": 1238,
+          "stack_internal": 1,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6848
+        },
+        "simd": {
+          "enabled": 1,
+          "core": 1,
+          "fills": 0,
+          "blocks128": 0,
+          "ppa_blits": 0
+        },
+        "run_end": {
+          "rc": 0,
+          "presents": 1,
+          "input": 0,
+          "psram_before": 15215616,
+          "psram_after": 15215616,
+          "delta": 0
+        },
+        "phases": [
+          {
+            "phase": "full",
+            "frames": 240,
+            "draws": 1440,
+            "checksum": "not-read",
+            "elapsed_ms": 1238
+          },
+          {
+            "phase": "clipped",
+            "frames": 240,
+            "draws": 1440,
+            "checksum": "not-read",
+            "elapsed_ms": 1175
+          }
+        ]
+      }
+    },
+    "perf-pipeline": {
+      "base": {
+        "perf": {
+          "elapsed_us": 4929277,
+          "presents": 192,
+          "present_us": 1898626,
+          "present_max_us": 17215,
+          "poll_us": 51514,
+          "poll_calls": 241,
+          "sleep_us": 0,
+          "native_crc": "e63265e6",
+          "lcd_crc": "f04541c0",
+          "updated": 192,
+          "unchanged": 0,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 3299,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6832
+        },
+        "simd": {
+          "enabled": 1,
+          "core": 1,
+          "fills": 0,
+          "blocks128": 0
+        },
+        "run_end": {
+          "rc": 0,
+          "presents": 192,
+          "input": 0,
+          "psram_before": 15215616,
+          "psram_after": 15215616,
+          "delta": 0
+        },
+        "phases": [
+          {
+            "work": 0,
+            "frames": 48,
+            "paints": 48,
+            "checksum": "1234abcd",
+            "elapsed_ms": 1173
+          },
+          {
+            "work": 2000,
+            "frames": 48,
+            "paints": 48,
+            "checksum": "5d5c986",
+            "elapsed_ms": 1162
+          },
+          {
+            "work": 6000,
+            "frames": 48,
+            "paints": 48,
+            "checksum": "cfb00fa2",
+            "elapsed_ms": 1139
+          },
+          {
+            "work": 12000,
+            "frames": 48,
+            "paints": 48,
+            "checksum": "23546799",
+            "elapsed_ms": 1225
+          }
+        ]
+      },
+      "ship": {
+        "perf": {
+          "elapsed_us": 4860652,
+          "presents": 192,
+          "present_us": 1883586,
+          "present_max_us": 15396,
+          "poll_us": 9923,
+          "poll_calls": 241,
+          "sleep_us": 0,
+          "native_crc": "e63265e6",
+          "lcd_crc": "f04541c0",
+          "updated": 192,
+          "unchanged": 0,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 3299,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6848
+        },
+        "simd": {
+          "enabled": 1,
+          "core": 1,
+          "fills": 0,
+          "blocks128": 0,
+          "ppa_blits": 0
+        },
+        "run_end": {
+          "rc": 0,
+          "presents": 192,
+          "input": 0,
+          "psram_before": 15215616,
+          "psram_after": 15215616,
+          "delta": 0
+        },
+        "phases": [
+          {
+            "work": 0,
+            "frames": 48,
+            "paints": 48,
+            "checksum": "1234abcd",
+            "elapsed_ms": 1129
+          },
+          {
+            "work": 2000,
+            "frames": 48,
+            "paints": 48,
+            "checksum": "5d5c986",
+            "elapsed_ms": 1138
+          },
+          {
+            "work": 6000,
+            "frames": 48,
+            "paints": 48,
+            "checksum": "cfb00fa2",
+            "elapsed_ms": 1139
+          },
+          {
+            "work": 12000,
+            "frames": 48,
+            "paints": 48,
+            "checksum": "23546799",
+            "elapsed_ms": 1224
+          }
+        ]
+      }
+    }
+  },
+  "midi_on_device": {
+    "pal": {
+      "midi_gm": {
+        "notes": 425,
+        "layers": 22,
+        "stolen": 0,
+        "peak_mix": 25837,
+        "limited": 14,
+        "controllers": 10
+      },
+      "midi_pcm": {
+        "samples": 1209601,
+        "nonzero": 1209498,
+        "peak": 25158,
+        "mean_abs": 3272,
+        "volume": 100,
+        "raw_full_scale": 0
+      },
+      "audio_bench_end": {
+        "time": 54857000,
+        "state": 300
+      },
+      "audio_detail": {
+        "offered": 1209601,
+        "accepted": 1209601,
+        "short": 0,
+        "io_us": 54133862,
+        "volume_calls": 1,
+        "queued": 0,
+        "underruns": 0,
+        "silence_frames": 1097
+      },
+      "origin": [
+        "仙剑奇侠传完美版_11857.jar",
+        "data.pak",
+        5234
+      ]
+    },
+    "aoe": {
+      "midi_gm": {
+        "notes": 1090,
+        "layers": 62,
+        "stolen": 0,
+        "peak_mix": 40245,
+        "limited": 2825,
+        "controllers": 336
+      },
+      "midi_pcm": {
+        "samples": 1198569,
+        "nonzero": 1168851,
+        "peak": 28914,
+        "mean_abs": 5336,
+        "volume": 100,
+        "raw_full_scale": 0
+      },
+      "audio_bench_end": {
+        "time": 54356000,
+        "state": 300
+      },
+      "audio_detail": {
+        "offered": 1198569,
+        "accepted": 1198569,
+        "short": 0,
+        "io_us": 53639632,
+        "volume_calls": 0,
+        "queued": 0,
+        "underruns": 0,
+        "silence_frames": 1048
+      },
+      "origin": [
+        "帝国时代Ⅲ汉化版_10379.jar",
+        "1.pak",
+        22423
+      ]
+    },
+    "pan": {
+      "midi_gm": {
+        "notes": 417,
+        "layers": 26,
+        "stolen": 0,
+        "peak_mix": 19047,
+        "limited": 0,
+        "controllers": 9
+      },
+      "midi_pcm": {
+        "samples": 503956,
+        "nonzero": 503886,
+        "peak": 19047,
+        "mean_abs": 2341,
+        "volume": 100,
+        "raw_full_scale": 0
+      },
+      "audio_bench_end": {
+        "time": 22855000,
+        "state": 300
+      },
+      "audio_detail": {
+        "offered": 503956,
+        "accepted": 503956,
+        "short": 0,
+        "io_us": 22555334,
+        "volume_calls": 0,
+        "queued": 0,
+        "underruns": 0,
+        "silence_frames": 1195
+      },
+      "origin": [
+        "CCTV贺岁游戏-三国演义_6527.jar",
+        "sd.hy",
+        9945
+      ]
+    },
+    "padded": {
+      "midi_gm": {
+        "notes": 365,
+        "layers": 17,
+        "stolen": 0,
+        "peak_mix": 38305,
+        "limited": 796,
+        "controllers": 25
+      },
+      "midi_pcm": {
+        "samples": 778758,
+        "nonzero": 750542,
+        "peak": 28668,
+        "mean_abs": 2508,
+        "volume": 100,
+        "raw_full_scale": 0
+      },
+      "audio_bench_end": {
+        "time": 35317000,
+        "state": 300
+      },
+      "audio_detail": {
+        "offered": 778758,
+        "accepted": 778758,
+        "short": 0,
+        "io_us": 34864086,
+        "volume_calls": 0,
+        "queued": 0,
+        "underruns": 0,
+        "silence_frames": 1514
+      },
+      "origin": [
+        "武林外传-明星斗地主增值版_3971.jar",
+        "mid/play1.mid",
+        0
+      ]
+    },
+    "kit": {
+      "midi_gm": {
+        "notes": 1038,
+        "layers": 28,
+        "stolen": 0,
+        "peak_mix": 29946,
+        "limited": 101,
+        "controllers": 5
+      },
+      "midi_pcm": {
+        "samples": 1675798,
+        "nonzero": 1625120,
+        "peak": 26921,
+        "mean_abs": 3804,
+        "volume": 100,
+        "raw_full_scale": 0
+      },
+      "audio_bench_end": {
+        "time": 75999000,
+        "state": 300
+      },
+      "audio_detail": {
+        "offered": 1675798,
+        "accepted": 1675798,
+        "short": 0,
+        "io_us": 75011777,
+        "volume_calls": 0,
+        "queued": 0,
+        "underruns": 0,
+        "silence_frames": 1030
+      },
+      "origin": [
+        "苍穹默示录完美运行版_4035.jar",
+        "bin/sound/4.mid",
+        0
+      ]
+    }
+  },
+  "spectrum": {
+    "ac": {
+      "origin": [
+        "刺客信条兄弟会中文版_3668.jar",
+        "17",
+        38589
+      ],
+      "ref": {
+        "peak": 2676.8,
+        "db": 0.0,
+        "hz": 261,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 1816.0,
+        "db": -1.92,
+        "hz": 379,
+        "spectrum": 0.8987
+      },
+      "new": {
+        "peak": 2128.0,
+        "db": -1.53,
+        "hz": 341,
+        "spectrum": 0.9176
+      }
+    },
+    "aoe": {
+      "origin": [
+        "帝国时代Ⅲ汉化版_10379.jar",
+        "1.pak",
+        22423
+      ],
+      "ref": {
+        "peak": 32438.0,
+        "db": 0.0,
+        "hz": 931,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 28778.0,
+        "db": 0.04,
+        "hz": 922,
+        "spectrum": 0.9519
+      },
+      "new": {
+        "peak": 28914.0,
+        "db": 0.2,
+        "hz": 898,
+        "spectrum": 0.9557
+      }
+    },
+    "asphalt": {
+      "origin": [
+        "都市赛车6火线追击.jar",
+        "10",
+        127688
+      ],
+      "ref": {
+        "peak": 938.0,
+        "db": 0.0,
+        "hz": 514,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 964.0,
+        "db": -0.63,
+        "hz": 404,
+        "spectrum": 0.9116
+      },
+      "new": {
+        "peak": 892.0,
+        "db": -0.53,
+        "hz": 355,
+        "spectrum": 0.9074
+      }
+    },
+    "contra": {
+      "origin": [
+        "魂斗罗4中文版_2226.jar",
+        "135",
+        0
+      ],
+      "ref": {
+        "peak": 13847.0,
+        "db": 0.0,
+        "hz": 628,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 16123.0,
+        "db": 3.27,
+        "hz": 848,
+        "spectrum": 0.8203
+      },
+      "new": {
+        "peak": 17548.0,
+        "db": 3.71,
+        "hz": 787,
+        "spectrum": 0.8285
+      }
+    },
+    "diamond": {
+      "origin": [
+        "钻石狂潮_1335.jar",
+        "snd.f",
+        10434
+      ],
+      "ref": {
+        "peak": 32439.5,
+        "db": 0.0,
+        "hz": 249,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 30715.0,
+        "db": 0.54,
+        "hz": 317,
+        "spectrum": 0.9295
+      },
+      "new": {
+        "peak": 30783.0,
+        "db": 0.76,
+        "hz": 305,
+        "spectrum": 0.9336
+      }
+    },
+    "empire": {
+      "origin": [
+        "远古帝国2汉化版_10357.jar",
+        "battle_bad.mid",
+        0
+      ],
+      "ref": {
+        "peak": 12845.0,
+        "db": 0.0,
+        "hz": 184,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 8906.0,
+        "db": -2.73,
+        "hz": 265,
+        "spectrum": 0.9169
+      },
+      "new": {
+        "peak": 9521.0,
+        "db": -2.09,
+        "hz": 241,
+        "spectrum": 0.9277
+      }
+    },
+    "farm": {
+      "origin": [
+        "疯狂农场2_2375.jar",
+        "sound_0",
+        35057
+      ],
+      "ref": {
+        "peak": 27238.0,
+        "db": 0.0,
+        "hz": 298,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 19490.0,
+        "db": -3.51,
+        "hz": 799,
+        "spectrum": 0.8947
+      },
+      "new": {
+        "peak": 21582.0,
+        "db": -2.44,
+        "hz": 315,
+        "spectrum": 0.8871
+      }
+    },
+    "jet": {
+      "origin": [
+        "1942空战_10403.jar",
+        "res2",
+        55074
+      ],
+      "ref": {
+        "peak": 32419.0,
+        "db": 0.0,
+        "hz": 311,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 29020.0,
+        "db": -2.11,
+        "hz": 573,
+        "spectrum": 0.5931
+      },
+      "new": {
+        "peak": 28746.0,
+        "db": -1.96,
+        "hz": 556,
+        "spectrum": 0.5948
+      }
+    },
+    "kof": {
+      "origin": [
+        "拳皇98终极之战_7534.jar",
+        "2.mid",
+        0
+      ],
+      "ref": {
+        "peak": 32340.0,
+        "db": 0.0,
+        "hz": 699,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 30112.0,
+        "db": 1.95,
+        "hz": 618,
+        "spectrum": 0.8301
+      },
+      "new": {
+        "peak": 30208.0,
+        "db": 2.29,
+        "hz": 496,
+        "spectrum": 0.8211
+      }
+    },
+    "mech": {
+      "origin": [
+        "机甲风暴_7888.jar",
+        "02.mid",
+        0
+      ],
+      "ref": {
+        "peak": 26766.5,
+        "db": 0.0,
+        "hz": 596,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 12963.0,
+        "db": -1.64,
+        "hz": 926,
+        "spectrum": 0.8524
+      },
+      "new": {
+        "peak": 14630.0,
+        "db": -1.26,
+        "hz": 866,
+        "spectrum": 0.8669
+      }
+    },
+    "nfs": {
+      "origin": [
+        "极品飞车16：亡命狂飙.jar",
+        "police_siren.mid",
+        0
+      ],
+      "ref": {
+        "peak": 10484.0,
+        "db": 0.0,
+        "hz": 647,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 13202.0,
+        "db": -1.69,
+        "hz": 1049,
+        "spectrum": 0.8917
+      },
+      "new": {
+        "peak": 12213.0,
+        "db": -2.24,
+        "hz": 918,
+        "spectrum": 0.911
+      }
+    },
+    "pal": {
+      "origin": [
+        "仙剑奇侠传完美版_11857.jar",
+        "data.pak",
+        5234
+      ],
+      "ref": {
+        "peak": 20724.8,
+        "db": 0.0,
+        "hz": 802,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 19971.0,
+        "db": 0.4,
+        "hz": 520,
+        "spectrum": 0.9658
+      },
+      "new": {
+        "peak": 25158.0,
+        "db": 0.38,
+        "hz": 796,
+        "spectrum": 0.9803
+      }
+    },
+    "pvz": {
+      "origin": [
+        "植物大战僵尸BT版_650.jar",
+        "a",
+        15
+      ],
+      "ref": {
+        "peak": 7095.5,
+        "db": 0.0,
+        "hz": 428,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 5151.0,
+        "db": -2.1,
+        "hz": 470,
+        "spectrum": 0.9578
+      },
+      "new": {
+        "peak": 5215.0,
+        "db": -1.51,
+        "hz": 351,
+        "spectrum": 0.9545
+      }
+    },
+    "road": {
+      "origin": [
+        "急速公路狂飙－新年版_84.jar",
+        "res/win.mid",
+        0
+      ],
+      "ref": {
+        "peak": 30306.8,
+        "db": 0.0,
+        "hz": 327,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 25507.0,
+        "db": -3.43,
+        "hz": 729,
+        "spectrum": 0.924
+      },
+      "new": {
+        "peak": 24229.0,
+        "db": -2.42,
+        "hz": 590,
+        "spectrum": 0.9503
+      }
+    },
+    "stick": {
+      "origin": [
+        "格斗火柴人_3938.jar",
+        "sound/bgSound.mid",
+        0
+      ],
+      "ref": {
+        "peak": 18717.0,
+        "db": 0.0,
+        "hz": 460,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 13275.0,
+        "db": -3.52,
+        "hz": 300,
+        "spectrum": 0.9286
+      },
+      "new": {
+        "peak": 14581.0,
+        "db": -2.7,
+        "hz": 329,
+        "spectrum": 0.9558
+      }
+    },
+    "tower": {
+      "origin": [
+        "三国塔防－曹操传_1610.jar",
+        "story1.b",
+        1
+      ],
+      "ref": {
+        "peak": 32438.0,
+        "db": 0.0,
+        "hz": 729,
+        "spectrum": 1.0
+      },
+      "base": {
+        "peak": 28240.0,
+        "db": -1.86,
+        "hz": 981,
+        "spectrum": 0.9395
+      },
+      "new": {
+        "peak": 28925.0,
+        "db": -1.52,
+        "hz": 960,
+        "spectrum": 0.9591
+      }
+    }
+  },
+  "corpus": {
+    "jars": 405,
+    "unreadable": 1,
+    "unique": 2024,
+    "rendered": 2013,
+    "input_instances": 2445,
+    "invalid": 11,
+    "timeouts": 0,
+    "silent_with_notes": 0,
+    "notes": 1331335,
+    "stolen": 0,
+    "peak_layers": 106,
+    "seconds": 63874.656,
+    "repaired": {
+      "95f7c63d817f77dd": {
+        "sources": [
+          [
+            "CCTV贺岁游戏-三国演义_6527.jar",
+            "sd.hy",
+            21
+          ]
+        ],
+        "bytes": 7551,
+        "tracks": 12,
+        "status": "ok",
+        "frames": 721586,
+        "nonzero": 721507,
+        "peak": 20091,
+        "notes": 681,
+        "layers": 46,
+        "stolen": 0,
+        "limited": 0
+      },
+      "3bb1ff29d93114e7": {
+        "sources": [
+          [
+            "CCTV贺岁游戏-三国演义_6527.jar",
+            "sd.hy",
+            9945
+          ]
+        ],
+        "bytes": 3452,
+        "tracks": 6,
+        "status": "ok",
+        "frames": 503956,
+        "nonzero": 503886,
+        "peak": 19047,
+        "notes": 417,
+        "layers": 26,
+        "stolen": 0,
+        "limited": 0
+      },
+      "e9f83c29aa969bc9": {
+        "sources": [
+          [
+            "梦幻西游_4223.jar",
+            "music/begin_story.mid",
+            0
+          ]
+        ],
+        "bytes": 5648,
+        "tracks": 1,
+        "status": "ok",
+        "frames": 1083852,
+        "nonzero": 1070336,
+        "peak": 23909,
+        "notes": 684,
+        "layers": 20,
+        "stolen": 0,
+        "limited": 2
+      },
+      "e4ee80bedfb6832c": {
+        "sources": [
+          [
+            "武林外传-明星斗地主增值版_3971.jar",
+            "mid/play1.mid",
+            0
+          ]
+        ],
+        "bytes": 3083,
+        "tracks": 1,
+        "status": "ok",
+        "frames": 778758,
+        "nonzero": 750542,
+        "peak": 28668,
+        "notes": 365,
+        "layers": 17,
+        "stolen": 0,
+        "limited": 796
+      },
+      "e2ca20f30e8c7450": {
+        "sources": [
+          [
+            "苍穹默示录完美运行版_4035.jar",
+            "bin/sound/4.mid",
+            0
+          ]
+        ],
+        "bytes": 9832,
+        "tracks": 16,
+        "status": "ok",
+        "frames": 1675798,
+        "nonzero": 1625120,
+        "peak": 26921,
+        "notes": 1038,
+        "layers": 28,
+        "stolen": 0,
+        "limited": 101
+      }
+    },
+    "invalid_candidates": [
+      [
+        "1945空战英雄_6105.jar",
+        "resource3.dat",
+        37
+      ],
+      [
+        "1945空战英雄_6105.jar",
+        "resource3.dat",
+        1232
+      ],
+      [
+        "1945空战英雄_6105.jar",
+        "resource4.dat",
+        1905
+      ],
+      [
+        "1945空战英雄_6105.jar",
+        "resource4.dat",
+        24214
+      ],
+      [
+        "1945空战英雄_6105.jar",
+        "resource4.dat",
+        29830
+      ],
+      [
+        "1945空战英雄_6105.jar",
+        "resource5.dat",
+        15976
+      ],
+      [
+        "1945空战英雄_6105.jar",
+        "resource5.dat",
+        34380
+      ],
+      [
+        "1945空战英雄_6105.jar",
+        "resource5.dat",
+        54250
+      ],
+      [
+        "凤凰战机_10636.jar",
+        "resource2.dat",
+        1890
+      ],
+      [
+        "凤凰战机_10636.jar",
+        "resource2.dat",
+        6917
+      ],
+      [
+        "凤凰战机_10636.jar",
+        "resource3.dat",
+        2069
+      ]
+    ]
+  },
+  "portable": {
+    "tracks_with_notes": 2012,
+    "notes": 1331335,
+    "peak_layers": 106,
+    "stolen": 0,
+    "silent": 0,
+    "note_count_mismatches": 0,
+    "shorter_than_board": 0
+  },
+  "jbenchmark3d": {
+    "base": {
+      "hq": 192,
+      "lq": 322,
+      "triangles_s": 33249
+    },
+    "ship": {
+      "hq": 195,
+      "lq": 330,
+      "triangles_s": 35027
+    }
+  },
+  "race": {
+    "base": {
+      "updates": 98,
+      "seconds": 17.17011,
+      "fps": 5.708,
+      "series_s_updated_presents": [
+        [
+          0.0,
+          371,
+          1368
+        ],
+        [
+          2.16951,
+          383,
+          1380
+        ],
+        [
+          4.33975,
+          395,
+          1392
+        ],
+        [
+          6.46059,
+          407,
+          1404
+        ],
+        [
+          8.70296,
+          420,
+          1417
+        ],
+        [
+          10.80185,
+          432,
+          1429
+        ],
+        [
+          12.84932,
+          444,
+          1441
+        ],
+        [
+          15.04499,
+          457,
+          1454
+        ],
+        [
+          17.17011,
+          469,
+          1466
+        ]
+      ],
+      "end": {
+        "rc": 0,
+        "presents": 1468,
+        "input": 19,
+        "psram_before": 15215616,
+        "psram_after": 15215616,
+        "delta": 0
+      }
+    },
+    "ship": {
+      "updates": 100,
+      "seconds": 16.90182,
+      "fps": 5.917,
+      "series_s_updated_presents": [
+        [
+          0.0,
+          373,
+          1333
+        ],
+        [
+          2.09817,
+          385,
+          1345
+        ],
+        [
+          4.33249,
+          398,
+          1358
+        ],
+        [
+          6.39587,
+          410,
+          1370
+        ],
+        [
+          8.44498,
+          422,
+          1382
+        ],
+        [
+          10.61684,
+          435,
+          1395
+        ],
+        [
+          12.66435,
+          447,
+          1407
+        ],
+        [
+          14.86042,
+          461,
+          1421
+        ],
+        [
+          16.90182,
+          473,
+          1433
+        ]
+      ],
+      "end": {
+        "rc": 0,
+        "presents": 1435,
+        "input": 19,
+        "psram_before": 15215616,
+        "psram_after": 15215616,
+        "delta": 0
+      }
+    }
+  }
+}
