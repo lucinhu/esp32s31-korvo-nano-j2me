@@ -1,0 +1,2100 @@
+{
+  "board": "ESP32-S31-Korvo-1",
+  "cpu_mhz": 320,
+  "psram_mhz": 250,
+  "settings": "res=240x320 volume=40 fps=off scale=fit jit=off memory=mapped parallel=on simd=on ppafill=on ppascale=on",
+  "lcd_view": [
+    315,
+    420
+  ],
+  "nano_j2me_base": "d34f307dc0f5a470f7a75b65d1e706cae438ca13",
+  "firmware": {
+    "before": {
+      "bytes": 6505232,
+      "sha256": "f54344e74cbd23153782ec1dc8044182625e59cfc1cf10f54279cef0562c20e0"
+    },
+    "trial_b": {
+      "bytes": 6507232,
+      "sha256": "36842de996adcbc74460e0cba955995b20f6e65367d2cd8690b838022a99e80f"
+    },
+    "final": {
+      "bytes": 6506368,
+      "sha256": "8277138b33b20321aef429f4a4f9715b5feda365c3bf33ccdeff393cfc0a7d98"
+    }
+  },
+  "fixtures": {
+    "before": {
+      "cpu": {
+        "perf": {
+          "elapsed_us": 4496933,
+          "presents": 122,
+          "present_us": 408489,
+          "present_max_us": 11931,
+          "poll_us": 34712,
+          "poll_calls": 313,
+          "sleep_us": 0,
+          "native_crc": "ab778424",
+          "lcd_crc": "1744ffa2",
+          "updated": 122,
+          "unchanged": 0,
+          "hot_peak": 0,
+          "hot_live": 0,
+          "scale_mismatch": 8648,
+          "stack_internal": 0,
+          "stack_psram": 2
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6588
+        },
+        "end": {
+          "rc": 0,
+          "presents": 122,
+          "input": 0,
+          "psram_before": 15215628,
+          "psram_after": 15215628,
+          "delta": 0
+        },
+        "jit": {
+          "active": 0,
+          "compiled": 0,
+          "executed": 0,
+          "bytecodes": 0,
+          "declined": 0,
+          "code_bytes": 0
+        },
+        "jit_detail": {
+          "evictions": 0,
+          "method_map_evictions": 0,
+          "recompiled": 0,
+          "unsupported": 0,
+          "short": 0,
+          "faults": 0,
+          "memory_failures": 0,
+          "commit_failures": 0,
+          "peak_code": 0,
+          "metadata": 0,
+          "stats": 0,
+          "detailed": 0
+        },
+        "jit_memory": {
+          "allocations": 0,
+          "commits": 0,
+          "refused": 0,
+          "peak": 0,
+          "live": 0
+        },
+        "jit_pool": {
+          "memory": "mapped",
+          "reserved": 0,
+          "live": 0,
+          "map_failures": 0,
+          "commit_us": 0,
+          "code_hash": "811c9dc5",
+          "released": 1
+        },
+        "java_heap_KiB": 10240,
+        "vm": "stats: frames=313 paints=122 gfx=8174 tris=0 m3g=0 time=4.444s fps=70.4 bytecodes=11385053 (2.56 M/s) natives=17713 heap=223792/223792 bytes cpcache=2922081/36 findcache=8679/2280",
+        "checks": [
+          "PERF_BENCH frames=120 work=4000 checksum=-1082513742"
+        ]
+      },
+      "m3g": {
+        "perf": {
+          "elapsed_us": 11061023,
+          "presents": 74,
+          "present_us": 247991,
+          "present_max_us": 12026,
+          "poll_us": 2479,
+          "poll_calls": 74,
+          "sleep_us": 0,
+          "native_crc": "c4e65f9a",
+          "lcd_crc": "78420282",
+          "updated": 2,
+          "unchanged": 72,
+          "hot_peak": 0,
+          "hot_live": 0,
+          "scale_mismatch": 16722,
+          "stack_internal": 0,
+          "stack_psram": 2
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 577,
+          "worker_us": 8145778,
+          "main_us": 8104904,
+          "wait_us": 95306,
+          "stack_free": 6588
+        },
+        "end": {
+          "rc": 0,
+          "presents": 74,
+          "input": 0,
+          "psram_before": 15215628,
+          "psram_after": 15215628,
+          "delta": 0
+        },
+        "jit": {
+          "active": 0,
+          "compiled": 0,
+          "executed": 0,
+          "bytecodes": 0,
+          "declined": 0,
+          "code_bytes": 0
+        },
+        "jit_detail": {
+          "evictions": 0,
+          "method_map_evictions": 0,
+          "recompiled": 0,
+          "unsupported": 0,
+          "short": 0,
+          "faults": 0,
+          "memory_failures": 0,
+          "commit_failures": 0,
+          "peak_code": 0,
+          "metadata": 0,
+          "stats": 0,
+          "detailed": 0
+        },
+        "jit_memory": {
+          "allocations": 0,
+          "commits": 0,
+          "refused": 0,
+          "peak": 0,
+          "live": 0
+        },
+        "jit_pool": {
+          "memory": "mapped",
+          "reserved": 0,
+          "live": 0,
+          "map_failures": 0,
+          "commit_us": 0,
+          "code_hash": "811c9dc5",
+          "released": 1
+        },
+        "java_heap_KiB": 10240,
+        "vm": "stats: frames=74 paints=73 gfx=74 tris=576 m3g=576 time=11.008s fps=6.7 bytecodes=4360164 (0.40 M/s) natives=1798 heap=1092112/1092112 bytes cpcache=1385/71 findcache=64172/3666",
+        "checks": [
+          "PARALLEL_BENCH phase=flat frames=36 draws=144 checksum=90d8f7d5 elapsed_ms=1153",
+          "PARALLEL_BENCH phase=gouraud frames=36 draws=144 checksum=7258cc7a elapsed_ms=1330",
+          "PARALLEL_BENCH phase=nearest frames=36 draws=144 checksum=b5434e2f elapsed_ms=2225",
+          "PARALLEL_BENCH phase=linear-alpha frames=36 draws=144 checksum=ea2871f1 elapsed_ms=4818"
+        ]
+      },
+      "pipeline": {
+        "perf": {
+          "elapsed_us": 8567572,
+          "presents": 196,
+          "present_us": 1211514,
+          "present_max_us": 15770,
+          "poll_us": 115888,
+          "poll_calls": 721,
+          "sleep_us": 0,
+          "native_crc": "e63265e6",
+          "lcd_crc": "0db95d3c",
+          "updated": 194,
+          "unchanged": 2,
+          "hot_peak": 0,
+          "hot_live": 0,
+          "scale_mismatch": 4407,
+          "stack_internal": 0,
+          "stack_psram": 2
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6588
+        },
+        "end": {
+          "rc": 0,
+          "presents": 196,
+          "input": 0,
+          "psram_before": 15215628,
+          "psram_after": 15215628,
+          "delta": 0
+        },
+        "jit": {
+          "active": 0,
+          "compiled": 0,
+          "executed": 0,
+          "bytecodes": 0,
+          "declined": 0,
+          "code_bytes": 0
+        },
+        "jit_detail": {
+          "evictions": 0,
+          "method_map_evictions": 0,
+          "recompiled": 0,
+          "unsupported": 0,
+          "short": 0,
+          "faults": 0,
+          "memory_failures": 0,
+          "commit_failures": 0,
+          "peak_code": 0,
+          "metadata": 0,
+          "stats": 0,
+          "detailed": 0
+        },
+        "jit_memory": {
+          "allocations": 0,
+          "commits": 0,
+          "refused": 0,
+          "peak": 0,
+          "live": 0
+        },
+        "jit_pool": {
+          "memory": "mapped",
+          "reserved": 0,
+          "live": 0,
+          "map_failures": 0,
+          "commit_us": 0,
+          "code_hash": "811c9dc5",
+          "released": 1
+        },
+        "java_heap_KiB": 10240,
+        "vm": "stats: frames=721 paints=196 gfx=6664 tris=0 m3g=0 time=8.508s fps=84.7 bytecodes=23339572 (2.74 M/s) natives=27699 heap=212128/212128 bytes cpcache=4848641/37 findcache=37776/28200",
+        "checks": [
+          "PIPELINE_BENCH work=0 frames=48 paints=48 checksum=1234abcd elapsed_ms=1138",
+          "PIPELINE_BENCH work=2000 frames=48 paints=48 checksum=5d5c986 elapsed_ms=1138",
+          "PIPELINE_BENCH work=6000 frames=48 paints=48 checksum=cfb00fa2 elapsed_ms=2222",
+          "PIPELINE_BENCH work=12000 frames=48 paints=48 checksum=23546799 elapsed_ms=3829"
+        ]
+      },
+      "render2": {
+        "perf": {
+          "elapsed_us": 5936951,
+          "presents": 240,
+          "present_us": 3251115,
+          "present_max_us": 14178,
+          "poll_us": 8414,
+          "poll_calls": 241,
+          "sleep_us": 0,
+          "native_crc": "282f04ab",
+          "lcd_crc": "b51f5b61",
+          "updated": 240,
+          "unchanged": 0,
+          "hot_peak": 0,
+          "hot_live": 0,
+          "scale_mismatch": 7721,
+          "stack_internal": 0,
+          "stack_psram": 2
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6588
+        },
+        "end": {
+          "rc": 0,
+          "presents": 240,
+          "input": 0,
+          "psram_before": 15215628,
+          "psram_after": 15215628,
+          "delta": 0
+        },
+        "jit": {
+          "active": 0,
+          "compiled": 0,
+          "executed": 0,
+          "bytecodes": 0,
+          "declined": 0,
+          "code_bytes": 0
+        },
+        "jit_detail": {
+          "evictions": 0,
+          "method_map_evictions": 0,
+          "recompiled": 0,
+          "unsupported": 0,
+          "short": 0,
+          "faults": 0,
+          "memory_failures": 0,
+          "commit_failures": 0,
+          "peak_code": 0,
+          "metadata": 0,
+          "stats": 0,
+          "detailed": 0
+        },
+        "jit_memory": {
+          "allocations": 0,
+          "commits": 0,
+          "refused": 0,
+          "peak": 0,
+          "live": 0
+        },
+        "jit_pool": {
+          "memory": "mapped",
+          "reserved": 0,
+          "live": 0,
+          "map_failures": 0,
+          "commit_us": 0,
+          "code_hash": "811c9dc5",
+          "released": 1
+        },
+        "java_heap_KiB": 10240,
+        "vm": "stats: frames=241 paints=240 gfx=15840 tris=0 m3g=0 time=5.882s fps=41.0 bytecodes=704929 (0.12 M/s) natives=64579 heap=218768/218768 bytes cpcache=112074/27 findcache=73474/64467",
+        "checks": [
+          "RENDER_BENCH frames=240 final=240"
+        ]
+      }
+    },
+    "final": {
+      "cpu": {
+        "perf": {
+          "elapsed_us": 4486908,
+          "presents": 122,
+          "present_us": 411403,
+          "present_max_us": 11859,
+          "poll_us": 35670,
+          "poll_calls": 313,
+          "sleep_us": 0,
+          "native_crc": "ab778424",
+          "lcd_crc": "1744ffa2",
+          "updated": 122,
+          "unchanged": 0,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 8648,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6832
+        },
+        "end": {
+          "rc": 0,
+          "presents": 122,
+          "input": 0,
+          "psram_before": 15215760,
+          "psram_after": 15215760,
+          "delta": 0
+        },
+        "jit": {
+          "active": 0,
+          "compiled": 0,
+          "executed": 0,
+          "bytecodes": 0,
+          "declined": 0,
+          "code_bytes": 0
+        },
+        "jit_detail": {
+          "evictions": 0,
+          "method_map_evictions": 0,
+          "recompiled": 0,
+          "unsupported": 0,
+          "short": 0,
+          "faults": 0,
+          "memory_failures": 0,
+          "commit_failures": 0,
+          "peak_code": 0,
+          "metadata": 0,
+          "stats": 0,
+          "detailed": 0
+        },
+        "jit_memory": {
+          "allocations": 0,
+          "commits": 0,
+          "refused": 0,
+          "peak": 0,
+          "live": 0
+        },
+        "jit_pool": {
+          "memory": "mapped",
+          "reserved": 0,
+          "live": 0,
+          "map_failures": 0,
+          "commit_us": 0,
+          "code_hash": "811c9dc5",
+          "released": 1
+        },
+        "java_heap_KiB": 10240,
+        "vm": "stats: frames=313 paints=122 gfx=8174 tris=0 m3g=0 time=4.434s fps=70.6 bytecodes=11385053 (2.57 M/s) natives=17713 heap=223792/223792 bytes cpcache=2922081/36 findcache=8922/2037",
+        "checks": [
+          "PERF_BENCH frames=120 work=4000 checksum=-1082513742"
+        ]
+      },
+      "m3g": {
+        "perf": {
+          "elapsed_us": 10849428,
+          "presents": 74,
+          "present_us": 247310,
+          "present_max_us": 12000,
+          "poll_us": 3208,
+          "poll_calls": 74,
+          "sleep_us": 0,
+          "native_crc": "c4e65f9a",
+          "lcd_crc": "78420282",
+          "updated": 2,
+          "unchanged": 72,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 16722,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 577,
+          "worker_us": 8097368,
+          "main_us": 8000829,
+          "wait_us": 131947,
+          "stack_free": 6832
+        },
+        "end": {
+          "rc": 0,
+          "presents": 74,
+          "input": 0,
+          "psram_before": 15215760,
+          "psram_after": 15215760,
+          "delta": 0
+        },
+        "jit": {
+          "active": 0,
+          "compiled": 0,
+          "executed": 0,
+          "bytecodes": 0,
+          "declined": 0,
+          "code_bytes": 0
+        },
+        "jit_detail": {
+          "evictions": 0,
+          "method_map_evictions": 0,
+          "recompiled": 0,
+          "unsupported": 0,
+          "short": 0,
+          "faults": 0,
+          "memory_failures": 0,
+          "commit_failures": 0,
+          "peak_code": 0,
+          "metadata": 0,
+          "stats": 0,
+          "detailed": 0
+        },
+        "jit_memory": {
+          "allocations": 0,
+          "commits": 0,
+          "refused": 0,
+          "peak": 0,
+          "live": 0
+        },
+        "jit_pool": {
+          "memory": "mapped",
+          "reserved": 0,
+          "live": 0,
+          "map_failures": 0,
+          "commit_us": 0,
+          "code_hash": "811c9dc5",
+          "released": 1
+        },
+        "java_heap_KiB": 10240,
+        "vm": "stats: frames=74 paints=73 gfx=74 tris=576 m3g=576 time=10.797s fps=6.9 bytecodes=4360164 (0.40 M/s) natives=1798 heap=1092112/1092112 bytes cpcache=1385/71 findcache=64173/3665",
+        "checks": [
+          "PARALLEL_BENCH phase=flat frames=36 draws=144 checksum=90d8f7d5 elapsed_ms=1093",
+          "PARALLEL_BENCH phase=gouraud frames=36 draws=144 checksum=7258cc7a elapsed_ms=1277",
+          "PARALLEL_BENCH phase=nearest frames=36 draws=144 checksum=b5434e2f elapsed_ms=2151",
+          "PARALLEL_BENCH phase=linear-alpha frames=36 draws=144 checksum=ea2871f1 elapsed_ms=4864"
+        ]
+      },
+      "pipeline": {
+        "perf": {
+          "elapsed_us": 8562494,
+          "presents": 196,
+          "present_us": 1209165,
+          "present_max_us": 15654,
+          "poll_us": 118537,
+          "poll_calls": 721,
+          "sleep_us": 0,
+          "native_crc": "e63265e6",
+          "lcd_crc": "0db95d3c",
+          "updated": 194,
+          "unchanged": 2,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 4407,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6832
+        },
+        "end": {
+          "rc": 0,
+          "presents": 196,
+          "input": 0,
+          "psram_before": 15215760,
+          "psram_after": 15215760,
+          "delta": 0
+        },
+        "jit": {
+          "active": 0,
+          "compiled": 0,
+          "executed": 0,
+          "bytecodes": 0,
+          "declined": 0,
+          "code_bytes": 0
+        },
+        "jit_detail": {
+          "evictions": 0,
+          "method_map_evictions": 0,
+          "recompiled": 0,
+          "unsupported": 0,
+          "short": 0,
+          "faults": 0,
+          "memory_failures": 0,
+          "commit_failures": 0,
+          "peak_code": 0,
+          "metadata": 0,
+          "stats": 0,
+          "detailed": 0
+        },
+        "jit_memory": {
+          "allocations": 0,
+          "commits": 0,
+          "refused": 0,
+          "peak": 0,
+          "live": 0
+        },
+        "jit_pool": {
+          "memory": "mapped",
+          "reserved": 0,
+          "live": 0,
+          "map_failures": 0,
+          "commit_us": 0,
+          "code_hash": "811c9dc5",
+          "released": 1
+        },
+        "java_heap_KiB": 10240,
+        "vm": "stats: frames=721 paints=196 gfx=6664 tris=0 m3g=0 time=8.503s fps=84.8 bytecodes=23339572 (2.74 M/s) natives=27699 heap=212128/212128 bytes cpcache=4848641/37 findcache=37776/28200",
+        "checks": [
+          "PIPELINE_BENCH work=0 frames=48 paints=48 checksum=1234abcd elapsed_ms=1144",
+          "PIPELINE_BENCH work=2000 frames=48 paints=48 checksum=5d5c986 elapsed_ms=1138",
+          "PIPELINE_BENCH work=6000 frames=48 paints=48 checksum=cfb00fa2 elapsed_ms=2222",
+          "PIPELINE_BENCH work=12000 frames=48 paints=48 checksum=23546799 elapsed_ms=3828"
+        ]
+      },
+      "render2": {
+        "perf": {
+          "elapsed_us": 5911607,
+          "presents": 240,
+          "present_us": 3250338,
+          "present_max_us": 14225,
+          "poll_us": 9112,
+          "poll_calls": 241,
+          "sleep_us": 0,
+          "native_crc": "282f04ab",
+          "lcd_crc": "b51f5b61",
+          "updated": 240,
+          "unchanged": 0,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 7721,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6832
+        },
+        "end": {
+          "rc": 0,
+          "presents": 240,
+          "input": 0,
+          "psram_before": 15215760,
+          "psram_after": 15215760,
+          "delta": 0
+        },
+        "jit": {
+          "active": 0,
+          "compiled": 0,
+          "executed": 0,
+          "bytecodes": 0,
+          "declined": 0,
+          "code_bytes": 0
+        },
+        "jit_detail": {
+          "evictions": 0,
+          "method_map_evictions": 0,
+          "recompiled": 0,
+          "unsupported": 0,
+          "short": 0,
+          "faults": 0,
+          "memory_failures": 0,
+          "commit_failures": 0,
+          "peak_code": 0,
+          "metadata": 0,
+          "stats": 0,
+          "detailed": 0
+        },
+        "jit_memory": {
+          "allocations": 0,
+          "commits": 0,
+          "refused": 0,
+          "peak": 0,
+          "live": 0
+        },
+        "jit_pool": {
+          "memory": "mapped",
+          "reserved": 0,
+          "live": 0,
+          "map_failures": 0,
+          "commit_us": 0,
+          "code_hash": "811c9dc5",
+          "released": 1
+        },
+        "java_heap_KiB": 10240,
+        "vm": "stats: frames=241 paints=240 gfx=15840 tris=0 m3g=0 time=5.856s fps=41.2 bytecodes=704929 (0.12 M/s) natives=64579 heap=218768/218768 bytes cpcache=112074/27 findcache=73474/64467",
+        "checks": [
+          "RENDER_BENCH frames=240 final=240"
+        ]
+      }
+    },
+    "final_mapped": {
+      "cpu": {
+        "perf": {
+          "elapsed_us": 3080402,
+          "presents": 120,
+          "present_us": 1517752,
+          "present_max_us": 13572,
+          "poll_us": 4695,
+          "poll_calls": 120,
+          "sleep_us": 0,
+          "native_crc": "ab778424",
+          "lcd_crc": "1744ffa2",
+          "updated": 120,
+          "unchanged": 0,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 8648,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6736
+        },
+        "end": {
+          "rc": 0,
+          "presents": 120,
+          "input": 0,
+          "psram_before": 15215760,
+          "psram_after": 15215760,
+          "delta": 0
+        },
+        "jit": {
+          "active": 1,
+          "compiled": 22,
+          "executed": 16761,
+          "bytecodes": 11234783,
+          "declined": 29,
+          "code_bytes": 4648
+        },
+        "jit_detail": {
+          "evictions": 0,
+          "method_map_evictions": 0,
+          "recompiled": 0,
+          "unsupported": 3,
+          "short": 26,
+          "faults": 0,
+          "memory_failures": 0,
+          "commit_failures": 0,
+          "peak_code": 4648,
+          "metadata": 410688,
+          "stats": 1,
+          "detailed": 0
+        },
+        "jit_memory": {
+          "allocations": 22,
+          "commits": 22,
+          "refused": 0,
+          "peak": 5312,
+          "live": 0
+        },
+        "jit_pool": {
+          "memory": "mapped",
+          "reserved": 262144,
+          "live": 0,
+          "map_failures": 0,
+          "commit_us": 237,
+          "code_hash": "50c388fd",
+          "released": 1
+        },
+        "java_heap_KiB": 9572,
+        "vm": "stats: frames=120 paints=120 gfx=8040 tris=0 m3g=0 time=3.026s fps=39.7 bytecodes=11379435 (3.76 M/s) natives=17427 heap=222704/222704 bytes cpcache=27501/36 findcache=7845/1826",
+        "checks": [
+          "PERF_BENCH frames=120 work=4000 checksum=-1082513742"
+        ]
+      },
+      "mixed": {
+        "perf": {
+          "elapsed_us": 323521,
+          "presents": 6,
+          "present_us": 28091,
+          "present_max_us": 11786,
+          "poll_us": 965,
+          "poll_calls": 7,
+          "sleep_us": 0,
+          "native_crc": "066e64a1",
+          "lcd_crc": "90f0bcb0",
+          "updated": 1,
+          "unchanged": 5,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 0,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 1,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6736
+        },
+        "end": {
+          "rc": 0,
+          "presents": 6,
+          "input": 0,
+          "psram_before": 15215760,
+          "psram_after": 15215760,
+          "delta": 0
+        },
+        "jit": {
+          "active": 1,
+          "compiled": 13,
+          "executed": 270,
+          "bytecodes": 2082671,
+          "declined": 5,
+          "code_bytes": 5002
+        },
+        "jit_detail": {
+          "evictions": 0,
+          "method_map_evictions": 0,
+          "recompiled": 0,
+          "unsupported": 3,
+          "short": 2,
+          "faults": 0,
+          "memory_failures": 0,
+          "commit_failures": 0,
+          "peak_code": 5002,
+          "metadata": 410688,
+          "stats": 1,
+          "detailed": 0
+        },
+        "jit_memory": {
+          "allocations": 13,
+          "commits": 13,
+          "refused": 0,
+          "peak": 5504,
+          "live": 0
+        },
+        "jit_pool": {
+          "memory": "mapped",
+          "reserved": 262144,
+          "live": 0,
+          "map_failures": 0,
+          "commit_us": 122,
+          "code_hash": "111a9dd6",
+          "released": 1
+        },
+        "java_heap_KiB": 9572,
+        "vm": "stats: frames=7 paints=6 gfx=6 tris=0 m3g=0 time=0.270s fps=25.9 bytecodes=2086194 (7.73 M/s) natives=53 heap=164976/164976 bytes cpcache=435/33 findcache=730/690",
+        "checks": [
+          "MIXED iterations=50000 checksum=553f49c9 elapsed_ms=30"
+        ]
+      }
+    },
+    "final_serial": {
+      "m3g": {
+        "perf": {
+          "elapsed_us": 18259144,
+          "presents": 74,
+          "present_us": 247431,
+          "present_max_us": 12063,
+          "poll_us": 3231,
+          "poll_calls": 74,
+          "sleep_us": 0,
+          "native_crc": "c4e65f9a",
+          "lcd_crc": "78420282",
+          "updated": 2,
+          "unchanged": 72,
+          "hot_peak": 65600,
+          "hot_live": 0,
+          "scale_mismatch": 16722,
+          "stack_internal": 2,
+          "stack_psram": 0
+        },
+        "parallel": {
+          "enabled": 0,
+          "worker_core": 1,
+          "jobs": 0,
+          "worker_us": 0,
+          "main_us": 0,
+          "wait_us": 0,
+          "stack_free": 6604
+        },
+        "end": {
+          "rc": 0,
+          "presents": 74,
+          "input": 0,
+          "psram_before": 15215760,
+          "psram_after": 15215760,
+          "delta": 0
+        },
+        "jit": {
+          "active": 0,
+          "compiled": 0,
+          "executed": 0,
+          "bytecodes": 0,
+          "declined": 0,
+          "code_bytes": 0
+        },
+        "jit_detail": {
+          "evictions": 0,
+          "method_map_evictions": 0,
+          "recompiled": 0,
+          "unsupported": 0,
+          "short": 0,
+          "faults": 0,
+          "memory_failures": 0,
+          "commit_failures": 0,
+          "peak_code": 0,
+          "metadata": 0,
+          "stats": 0,
+          "detailed": 0
+        },
+        "jit_memory": {
+          "allocations": 0,
+          "commits": 0,
+          "refused": 0,
+          "peak": 0,
+          "live": 0
+        },
+        "jit_pool": {
+          "memory": "mapped",
+          "reserved": 0,
+          "live": 0,
+          "map_failures": 0,
+          "commit_us": 0,
+          "code_hash": "811c9dc5",
+          "released": 1
+        },
+        "java_heap_KiB": 10240,
+        "vm": "stats: frames=74 paints=73 gfx=74 tris=576 m3g=576 time=18.207s fps=4.1 bytecodes=4360164 (0.24 M/s) natives=1798 heap=1092112/1092112 bytes cpcache=1385/71 findcache=64173/3665",
+        "checks": [
+          "PARALLEL_BENCH phase=flat frames=36 draws=144 checksum=90d8f7d5 elapsed_ms=1568",
+          "PARALLEL_BENCH phase=gouraud frames=36 draws=144 checksum=7258cc7a elapsed_ms=2085",
+          "PARALLEL_BENCH phase=nearest frames=36 draws=144 checksum=b5434e2f elapsed_ms=3901",
+          "PARALLEL_BENCH phase=linear-alpha frames=36 draws=144 checksum=ea2871f1 elapsed_ms=9244"
+        ]
+      }
+    }
+  },
+  "jbenchmark3d": {
+    "before": {
+      "perf": {
+        "elapsed_us": 210273890,
+        "presents": 561,
+        "present_us": 1807012,
+        "present_max_us": 11935,
+        "poll_us": 22733,
+        "poll_calls": 840,
+        "sleep_us": 0,
+        "native_crc": "9462c5cd",
+        "lcd_crc": "8847bf53",
+        "updated": 19,
+        "unchanged": 542,
+        "hot_peak": 0,
+        "hot_live": 0,
+        "scale_mismatch": 8279,
+        "stack_internal": 0,
+        "stack_psram": 2
+      },
+      "parallel": {
+        "enabled": 1,
+        "worker_core": 1,
+        "jobs": 13737,
+        "worker_us": 34715223,
+        "main_us": 48838092,
+        "wait_us": 7272276,
+        "stack_free": 6588
+      },
+      "end": {
+        "rc": 0,
+        "presents": 561,
+        "input": 3,
+        "psram_before": 15215628,
+        "psram_after": 15215628,
+        "delta": 0
+      },
+      "jit": {
+        "active": 0,
+        "compiled": 0,
+        "executed": 0,
+        "bytecodes": 0,
+        "declined": 0,
+        "code_bytes": 0
+      },
+      "jit_detail": {
+        "evictions": 0,
+        "method_map_evictions": 0,
+        "recompiled": 0,
+        "unsupported": 0,
+        "short": 0,
+        "faults": 0,
+        "memory_failures": 0,
+        "commit_failures": 0,
+        "peak_code": 0,
+        "metadata": 0,
+        "stats": 0,
+        "detailed": 0
+      },
+      "jit_memory": {
+        "allocations": 0,
+        "commits": 0,
+        "refused": 0,
+        "peak": 0,
+        "live": 0
+      },
+      "jit_pool": {
+        "memory": "mapped",
+        "reserved": 0,
+        "live": 0,
+        "map_failures": 0,
+        "commit_us": 0,
+        "code_hash": "811c9dc5",
+        "released": 1
+      },
+      "java_heap_KiB": 10240,
+      "vm": "stats: frames=836 paints=547 gfx=67064 tris=213398 m3g=11304 time=210.217s fps=4.0 bytecodes=11304461 (0.05 M/s) natives=452763 heap=2151328/329920 bytes cpcache=1054906/306 findcache=2484002/141713",
+      "checks": []
+    },
+    "final": {
+      "perf": {
+        "elapsed_us": 210109095,
+        "presents": 562,
+        "present_us": 1813557,
+        "present_max_us": 12038,
+        "poll_us": 26899,
+        "poll_calls": 837,
+        "sleep_us": 0,
+        "native_crc": "616ba201",
+        "lcd_crc": "33dac0be",
+        "updated": 20,
+        "unchanged": 542,
+        "hot_peak": 65600,
+        "hot_live": 0,
+        "scale_mismatch": 8224,
+        "stack_internal": 2,
+        "stack_psram": 0
+      },
+      "parallel": {
+        "enabled": 1,
+        "worker_core": 1,
+        "jobs": 15099,
+        "worker_us": 33576285,
+        "main_us": 52124895,
+        "wait_us": 4103149,
+        "stack_free": 6736
+      },
+      "end": {
+        "rc": 0,
+        "presents": 562,
+        "input": 3,
+        "psram_before": 15215760,
+        "psram_after": 15215760,
+        "delta": 0
+      },
+      "jit": {
+        "active": 0,
+        "compiled": 0,
+        "executed": 0,
+        "bytecodes": 0,
+        "declined": 0,
+        "code_bytes": 0
+      },
+      "jit_detail": {
+        "evictions": 0,
+        "method_map_evictions": 0,
+        "recompiled": 0,
+        "unsupported": 0,
+        "short": 0,
+        "faults": 0,
+        "memory_failures": 0,
+        "commit_failures": 0,
+        "peak_code": 0,
+        "metadata": 0,
+        "stats": 0,
+        "detailed": 0
+      },
+      "jit_memory": {
+        "allocations": 0,
+        "commits": 0,
+        "refused": 0,
+        "peak": 0,
+        "live": 0
+      },
+      "jit_pool": {
+        "memory": "mapped",
+        "reserved": 0,
+        "live": 0,
+        "map_failures": 0,
+        "commit_us": 0,
+        "code_hash": "811c9dc5",
+        "released": 1
+      },
+      "java_heap_KiB": 10240,
+      "vm": "stats: frames=833 paints=547 gfx=67165 tris=238741 m3g=12101 time=210.058s fps=4.0 bytecodes=11207168 (0.05 M/s) natives=459460 heap=2151328/329920 bytes cpcache=1059392/306 findcache=2618486/144828",
+      "checks": []
+    }
+  },
+  "nfs16": {
+    "before": {
+      "perf": {
+        "elapsed_us": 77349752,
+        "presents": 1455,
+        "present_us": 5662875,
+        "present_max_us": 14002,
+        "poll_us": 347304,
+        "poll_calls": 22916,
+        "sleep_us": 956076,
+        "native_crc": "f824c885",
+        "lcd_crc": "59f40e27",
+        "updated": 461,
+        "unchanged": 994,
+        "hot_peak": 0,
+        "hot_live": 0,
+        "scale_mismatch": 39631,
+        "stack_internal": 0,
+        "stack_psram": 21
+      },
+      "parallel": {
+        "enabled": 1,
+        "worker_core": 1,
+        "jobs": 11390,
+        "worker_us": 16097350,
+        "main_us": 11534822,
+        "wait_us": 6186644,
+        "stack_free": 6588
+      },
+      "end": {
+        "rc": 0,
+        "presents": 1455,
+        "input": 19,
+        "psram_before": 15215628,
+        "psram_after": 15215628,
+        "delta": 0
+      },
+      "jit": {
+        "active": 0,
+        "compiled": 0,
+        "executed": 0,
+        "bytecodes": 0,
+        "declined": 0,
+        "code_bytes": 0
+      },
+      "jit_detail": {
+        "evictions": 0,
+        "method_map_evictions": 0,
+        "recompiled": 0,
+        "unsupported": 0,
+        "short": 0,
+        "faults": 0,
+        "memory_failures": 0,
+        "commit_failures": 0,
+        "peak_code": 0,
+        "metadata": 0,
+        "stats": 0,
+        "detailed": 0
+      },
+      "jit_memory": {
+        "allocations": 0,
+        "commits": 0,
+        "refused": 0,
+        "peak": 0,
+        "live": 0
+      },
+      "jit_pool": {
+        "memory": "mapped",
+        "reserved": 0,
+        "live": 0,
+        "map_failures": 0,
+        "commit_us": 0,
+        "code_hash": "811c9dc5",
+        "released": 1
+      },
+      "java_heap_KiB": 10240,
+      "vm": "stats: frames=22896 paints=1445 gfx=145919 tris=86535 m3g=7082 time=77.171s fps=296.7 bytecodes=75164113 (0.97 M/s) natives=860771 heap=8956672/326288 bytes cpcache=6998020/2648 findcache=3240130/71188",
+      "checks": [],
+      "frames": 91,
+      "seconds": 16.951116,
+      "updated_fps": 5.368378,
+      "samples": [
+        {
+          "updated": 11,
+          "seconds": 2.110103
+        },
+        {
+          "updated": 12,
+          "seconds": 2.298215
+        },
+        {
+          "updated": 11,
+          "seconds": 2.039793
+        },
+        {
+          "updated": 11,
+          "seconds": 2.046064
+        },
+        {
+          "updated": 12,
+          "seconds": 2.201425
+        },
+        {
+          "updated": 11,
+          "seconds": 2.080706
+        },
+        {
+          "updated": 12,
+          "seconds": 2.13318
+        },
+        {
+          "updated": 11,
+          "seconds": 2.041629
+        }
+      ],
+      "execution": "off",
+      "firmware": "before"
+    },
+    "trial_b_off": {
+      "perf": {
+        "elapsed_us": 77595650,
+        "presents": 1515,
+        "present_us": 5903438,
+        "present_max_us": 14514,
+        "poll_us": 348816,
+        "poll_calls": 30432,
+        "sleep_us": 975025,
+        "native_crc": "44173218",
+        "lcd_crc": "751958ce",
+        "updated": 475,
+        "unchanged": 1040,
+        "hot_peak": 65600,
+        "hot_live": 0,
+        "scale_mismatch": 38443,
+        "stack_internal": 2,
+        "stack_psram": 19
+      },
+      "parallel": {
+        "enabled": 1,
+        "worker_core": 1,
+        "jobs": 11894,
+        "worker_us": 14670073,
+        "main_us": 14547444,
+        "wait_us": 2229408,
+        "stack_free": 6720
+      },
+      "end": {
+        "rc": 0,
+        "presents": 1515,
+        "input": 19,
+        "psram_before": 15215760,
+        "psram_after": 15215760,
+        "delta": 0
+      },
+      "jit": {
+        "active": 0,
+        "compiled": 0,
+        "executed": 0,
+        "bytecodes": 0,
+        "declined": 0,
+        "code_bytes": 0
+      },
+      "jit_detail": {
+        "evictions": 0,
+        "method_map_evictions": 0,
+        "recompiled": 0,
+        "unsupported": 0,
+        "short": 0,
+        "faults": 0,
+        "memory_failures": 0,
+        "commit_failures": 0,
+        "peak_code": 0,
+        "metadata": 0,
+        "stats": 0,
+        "detailed": 0
+      },
+      "jit_memory": {
+        "allocations": 0,
+        "commits": 0,
+        "refused": 0,
+        "peak": 0,
+        "live": 0
+      },
+      "jit_pool": {
+        "memory": "mapped",
+        "reserved": 0,
+        "live": 0,
+        "map_failures": 0,
+        "commit_us": 0,
+        "code_hash": "811c9dc5",
+        "released": 1
+      },
+      "java_heap_KiB": 10240,
+      "vm": "stats: frames=30412 paints=1504 gfx=151376 tris=91153 m3g=7486 time=77.417s fps=392.8 bytecodes=77331365 (1.00 M/s) natives=890994 heap=8973008/326288 bytes cpcache=7217224/2648 findcache=3420278/80776",
+      "checks": [],
+      "frames": 96,
+      "seconds": 17.169449,
+      "updated_fps": 5.591327,
+      "samples": [
+        {
+          "updated": 11,
+          "seconds": 2.049463
+        },
+        {
+          "updated": 12,
+          "seconds": 2.179558
+        },
+        {
+          "updated": 12,
+          "seconds": 2.173752
+        },
+        {
+          "updated": 12,
+          "seconds": 2.128494
+        },
+        {
+          "updated": 13,
+          "seconds": 2.329068
+        },
+        {
+          "updated": 12,
+          "seconds": 2.107454
+        },
+        {
+          "updated": 12,
+          "seconds": 2.087315
+        },
+        {
+          "updated": 12,
+          "seconds": 2.114345
+        }
+      ],
+      "execution": "off",
+      "firmware": "trial_b"
+    },
+    "trial_b_mapped": {
+      "perf": {
+        "elapsed_us": 77048594,
+        "presents": 1355,
+        "present_us": 5279225,
+        "present_max_us": 11987,
+        "poll_us": 286861,
+        "poll_calls": 25709,
+        "sleep_us": 908817,
+        "native_crc": "1273cd4c",
+        "lcd_crc": "f7ae51bf",
+        "updated": 432,
+        "unchanged": 923,
+        "hot_peak": 65600,
+        "hot_live": 0,
+        "scale_mismatch": 43090,
+        "stack_internal": 2,
+        "stack_psram": 19
+      },
+      "parallel": {
+        "enabled": 1,
+        "worker_core": 1,
+        "jobs": 10831,
+        "worker_us": 13668724,
+        "main_us": 13416481,
+        "wait_us": 2251929,
+        "stack_free": 6720
+      },
+      "end": {
+        "rc": 0,
+        "presents": 1355,
+        "input": 19,
+        "psram_before": 15215760,
+        "psram_after": 15215760,
+        "delta": 0
+      },
+      "jit": {
+        "active": 1,
+        "compiled": 986,
+        "executed": 3188268,
+        "bytecodes": 48984130,
+        "declined": 2249,
+        "code_bytes": 222518
+      },
+      "jit_detail": {
+        "evictions": 193,
+        "method_map_evictions": 0,
+        "recompiled": 0,
+        "unsupported": 200,
+        "short": 2049,
+        "faults": 1,
+        "memory_failures": 0,
+        "commit_failures": 0,
+        "peak_code": 222622,
+        "metadata": 410688,
+        "stats": 1,
+        "detailed": 0
+      },
+      "jit_memory": {
+        "allocations": 986,
+        "commits": 986,
+        "refused": 0,
+        "peak": 247552,
+        "live": 0
+      },
+      "jit_pool": {
+        "memory": "mapped",
+        "reserved": 262144,
+        "live": 0,
+        "map_failures": 0,
+        "commit_us": 9865,
+        "code_hash": "a839479f",
+        "released": 1
+      },
+      "java_heap_KiB": 9572,
+      "vm": "stats: frames=25689 paints=1348 gfx=133655 tris=80088 m3g=6692 time=76.865s fps=334.2 bytecodes=71104105 (0.93 M/s) natives=815829 heap=8925760/326288 bytes cpcache=3551162/2647 findcache=3112977/71199",
+      "checks": [],
+      "frames": 86,
+      "seconds": 17.183329,
+      "updated_fps": 5.004851,
+      "samples": [
+        {
+          "updated": 10,
+          "seconds": 2.187386
+        },
+        {
+          "updated": 10,
+          "seconds": 2.205193
+        },
+        {
+          "updated": 10,
+          "seconds": 2.056051
+        },
+        {
+          "updated": 11,
+          "seconds": 2.14517
+        },
+        {
+          "updated": 12,
+          "seconds": 2.309611
+        },
+        {
+          "updated": 11,
+          "seconds": 2.093727
+        },
+        {
+          "updated": 11,
+          "seconds": 2.121332
+        },
+        {
+          "updated": 11,
+          "seconds": 2.064859
+        }
+      ],
+      "execution": "mapped",
+      "firmware": "trial_b"
+    },
+    "trial_b_internal": {
+      "perf": {
+        "elapsed_us": 77105153,
+        "presents": 1358,
+        "present_us": 5393008,
+        "present_max_us": 14475,
+        "poll_us": 304316,
+        "poll_calls": 28509,
+        "sleep_us": 825815,
+        "native_crc": "2738c362",
+        "lcd_crc": "2a83a5b4",
+        "updated": 459,
+        "unchanged": 899,
+        "hot_peak": 0,
+        "hot_live": 0,
+        "scale_mismatch": 45249,
+        "stack_internal": 0,
+        "stack_psram": 21
+      },
+      "parallel": {
+        "enabled": 1,
+        "worker_core": 1,
+        "jobs": 10840,
+        "worker_us": 14027759,
+        "main_us": 13815220,
+        "wait_us": 2298673,
+        "stack_free": 6720
+      },
+      "end": {
+        "rc": 0,
+        "presents": 1358,
+        "input": 19,
+        "psram_before": 15215760,
+        "psram_after": 15215760,
+        "delta": 0
+      },
+      "jit": {
+        "active": 1,
+        "compiled": 125,
+        "executed": 21764,
+        "bytecodes": 485181,
+        "declined": 2860,
+        "code_bytes": 29958
+      },
+      "jit_detail": {
+        "evictions": 2,
+        "method_map_evictions": 0,
+        "recompiled": 0,
+        "unsupported": 140,
+        "short": 1806,
+        "faults": 0,
+        "memory_failures": 914,
+        "commit_failures": 0,
+        "peak_code": 30050,
+        "metadata": 410688,
+        "stats": 1,
+        "detailed": 0
+      },
+      "jit_memory": {
+        "allocations": 125,
+        "commits": 125,
+        "refused": 914,
+        "peak": 32768,
+        "live": 0
+      },
+      "jit_pool": {
+        "memory": "internal",
+        "reserved": 0,
+        "live": 0,
+        "map_failures": 0,
+        "commit_us": 0,
+        "code_hash": "55ce422c",
+        "released": 1
+      },
+      "java_heap_KiB": 9836,
+      "vm": "stats: frames=28489 paints=1350 gfx=131025 tris=84214 m3g=6982 time=76.922s fps=370.4 bytecodes=67147849 (0.87 M/s) natives=823360 heap=8926448/326288 bytes cpcache=6287622/2648 findcache=3199340/74408",
+      "checks": [],
+      "frames": 89,
+      "seconds": 17.200812,
+      "updated_fps": 5.174174,
+      "samples": [
+        {
+          "updated": 10,
+          "seconds": 2.152761
+        },
+        {
+          "updated": 10,
+          "seconds": 2.111437
+        },
+        {
+          "updated": 11,
+          "seconds": 2.157403
+        },
+        {
+          "updated": 11,
+          "seconds": 2.126034
+        },
+        {
+          "updated": 12,
+          "seconds": 2.236858
+        },
+        {
+          "updated": 11,
+          "seconds": 2.036571
+        },
+        {
+          "updated": 12,
+          "seconds": 2.245926
+        },
+        {
+          "updated": 12,
+          "seconds": 2.133822
+        }
+      ],
+      "execution": "internal",
+      "firmware": "trial_b"
+    },
+    "final": {
+      "perf": {
+        "elapsed_us": 77575525,
+        "presents": 1524,
+        "present_us": 5939363,
+        "present_max_us": 15248,
+        "poll_us": 330920,
+        "poll_calls": 30478,
+        "sleep_us": 959247,
+        "native_crc": "9a38ea40",
+        "lcd_crc": "02602cf4",
+        "updated": 484,
+        "unchanged": 1040,
+        "hot_peak": 65600,
+        "hot_live": 0,
+        "scale_mismatch": 39209,
+        "stack_internal": 2,
+        "stack_psram": 19
+      },
+      "parallel": {
+        "enabled": 1,
+        "worker_core": 1,
+        "jobs": 12070,
+        "worker_us": 14539044,
+        "main_us": 14049094,
+        "wait_us": 2458873,
+        "stack_free": 6784
+      },
+      "end": {
+        "rc": 0,
+        "presents": 1524,
+        "input": 19,
+        "psram_before": 15215760,
+        "psram_after": 15215760,
+        "delta": 0
+      },
+      "jit": {
+        "active": 0,
+        "compiled": 0,
+        "executed": 0,
+        "bytecodes": 0,
+        "declined": 0,
+        "code_bytes": 0
+      },
+      "jit_detail": {
+        "evictions": 0,
+        "method_map_evictions": 0,
+        "recompiled": 0,
+        "unsupported": 0,
+        "short": 0,
+        "faults": 0,
+        "memory_failures": 0,
+        "commit_failures": 0,
+        "peak_code": 0,
+        "metadata": 0,
+        "stats": 0,
+        "detailed": 0
+      },
+      "jit_memory": {
+        "allocations": 0,
+        "commits": 0,
+        "refused": 0,
+        "peak": 0,
+        "live": 0
+      },
+      "jit_pool": {
+        "memory": "mapped",
+        "reserved": 0,
+        "live": 0,
+        "map_failures": 0,
+        "commit_us": 0,
+        "code_hash": "811c9dc5",
+        "released": 1
+      },
+      "java_heap_KiB": 10240,
+      "vm": "stats: frames=30458 paints=1515 gfx=155558 tris=92918 m3g=8082 time=77.397s fps=393.5 bytecodes=78968910 (1.02 M/s) natives=930180 heap=8989696/326288 bytes cpcache=7366634/2648 findcache=3636829/82442",
+      "checks": [],
+      "frames": 103,
+      "seconds": 17.245388,
+      "updated_fps": 5.972611,
+      "samples": [
+        {
+          "updated": 12,
+          "seconds": 2.084153
+        },
+        {
+          "updated": 12,
+          "seconds": 2.065752
+        },
+        {
+          "updated": 13,
+          "seconds": 2.201282
+        },
+        {
+          "updated": 13,
+          "seconds": 2.148309
+        },
+        {
+          "updated": 14,
+          "seconds": 2.325685
+        },
+        {
+          "updated": 13,
+          "seconds": 2.137741
+        },
+        {
+          "updated": 14,
+          "seconds": 2.232741
+        },
+        {
+          "updated": 12,
+          "seconds": 2.049724
+        }
+      ],
+      "execution": "off",
+      "firmware": "final"
+    },
+    "final_mapped": {
+      "perf": {
+        "elapsed_us": 77088244,
+        "presents": 1362,
+        "present_us": 5294229,
+        "present_max_us": 12110,
+        "poll_us": 290152,
+        "poll_calls": 25334,
+        "sleep_us": 936204,
+        "native_crc": "0eec2b21",
+        "lcd_crc": "59f4e41b",
+        "updated": 452,
+        "unchanged": 910,
+        "hot_peak": 65600,
+        "hot_live": 0,
+        "scale_mismatch": 39732,
+        "stack_internal": 2,
+        "stack_psram": 19
+      },
+      "parallel": {
+        "enabled": 1,
+        "worker_core": 1,
+        "jobs": 10959,
+        "worker_us": 13547914,
+        "main_us": 13088229,
+        "wait_us": 2240659,
+        "stack_free": 6736
+      },
+      "end": {
+        "rc": 0,
+        "presents": 1362,
+        "input": 19,
+        "psram_before": 15215760,
+        "psram_after": 15215760,
+        "delta": 0
+      },
+      "jit": {
+        "active": 1,
+        "compiled": 990,
+        "executed": 3200919,
+        "bytecodes": 49435411,
+        "declined": 2269,
+        "code_bytes": 223258
+      },
+      "jit_detail": {
+        "evictions": 199,
+        "method_map_evictions": 0,
+        "recompiled": 0,
+        "unsupported": 202,
+        "short": 2067,
+        "faults": 1,
+        "memory_failures": 0,
+        "commit_failures": 0,
+        "peak_code": 223258,
+        "metadata": 410688,
+        "stats": 1,
+        "detailed": 0
+      },
+      "jit_memory": {
+        "allocations": 990,
+        "commits": 990,
+        "refused": 0,
+        "peak": 248256,
+        "live": 0
+      },
+      "jit_pool": {
+        "memory": "mapped",
+        "reserved": 262144,
+        "live": 0,
+        "map_failures": 0,
+        "commit_us": 9882,
+        "code_hash": "137c7edb",
+        "released": 1
+      },
+      "java_heap_KiB": 9572,
+      "vm": "stats: frames=25314 paints=1356 gfx=139488 tris=90585 m3g=7447 time=76.904s fps=329.2 bytecodes=72647797 (0.94 M/s) natives=869378 heap=8950272/326288 bytes cpcache=3703914/2648 findcache=3372586/72873",
+      "checks": [],
+      "frames": 97,
+      "seconds": 17.18709,
+      "updated_fps": 5.643771,
+      "samples": [
+        {
+          "updated": 11,
+          "seconds": 2.041634
+        },
+        {
+          "updated": 12,
+          "seconds": 2.145948
+        },
+        {
+          "updated": 13,
+          "seconds": 2.314136
+        },
+        {
+          "updated": 12,
+          "seconds": 2.091128
+        },
+        {
+          "updated": 12,
+          "seconds": 2.141786
+        },
+        {
+          "updated": 12,
+          "seconds": 2.094061
+        },
+        {
+          "updated": 13,
+          "seconds": 2.214642
+        },
+        {
+          "updated": 12,
+          "seconds": 2.143757
+        }
+      ],
+      "execution": "mapped",
+      "firmware": "final"
+    },
+    "final_serial": {
+      "perf": {
+        "elapsed_us": 77679087,
+        "presents": 1360,
+        "present_us": 5209441,
+        "present_max_us": 14904,
+        "poll_us": 264133,
+        "poll_calls": 28011,
+        "sleep_us": 955742,
+        "native_crc": "9cbed4c1",
+        "lcd_crc": "7e31876b",
+        "updated": 395,
+        "unchanged": 965,
+        "hot_peak": 65600,
+        "hot_live": 0,
+        "scale_mismatch": 40583,
+        "stack_internal": 2,
+        "stack_psram": 19
+      },
+      "parallel": {
+        "enabled": 0,
+        "worker_core": 1,
+        "jobs": 0,
+        "worker_us": 0,
+        "main_us": 0,
+        "wait_us": 0,
+        "stack_free": 6604
+      },
+      "end": {
+        "rc": 0,
+        "presents": 1360,
+        "input": 19,
+        "psram_before": 15215760,
+        "psram_after": 15215760,
+        "delta": 0
+      },
+      "jit": {
+        "active": 0,
+        "compiled": 0,
+        "executed": 0,
+        "bytecodes": 0,
+        "declined": 0,
+        "code_bytes": 0
+      },
+      "jit_detail": {
+        "evictions": 0,
+        "method_map_evictions": 0,
+        "recompiled": 0,
+        "unsupported": 0,
+        "short": 0,
+        "faults": 0,
+        "memory_failures": 0,
+        "commit_failures": 0,
+        "peak_code": 0,
+        "metadata": 0,
+        "stats": 0,
+        "detailed": 0
+      },
+      "jit_memory": {
+        "allocations": 0,
+        "commits": 0,
+        "refused": 0,
+        "peak": 0,
+        "live": 0
+      },
+      "jit_pool": {
+        "memory": "mapped",
+        "reserved": 0,
+        "live": 0,
+        "map_failures": 0,
+        "commit_us": 0,
+        "code_hash": "811c9dc5",
+        "released": 1
+      },
+      "java_heap_KiB": 10240,
+      "vm": "stats: frames=27991 paints=1349 gfx=125112 tris=63291 m3g=5246 time=77.503s fps=361.2 bytecodes=67002443 (0.86 M/s) natives=725100 heap=8886992/326288 bytes cpcache=6214091/2647 findcache=2612230/69711",
+      "checks": [],
+      "frames": 71,
+      "seconds": 16.95703,
+      "updated_fps": 4.187054,
+      "samples": [
+        {
+          "updated": 10,
+          "seconds": 2.14621
+        },
+        {
+          "updated": 10,
+          "seconds": 2.199167
+        },
+        {
+          "updated": 10,
+          "seconds": 2.106455
+        },
+        {
+          "updated": 9,
+          "seconds": 2.155926
+        },
+        {
+          "updated": 8,
+          "seconds": 2.11582
+        },
+        {
+          "updated": 8,
+          "seconds": 2.113148
+        },
+        {
+          "updated": 8,
+          "seconds": 2.080293
+        },
+        {
+          "updated": 8,
+          "seconds": 2.040011
+        }
+      ],
+      "execution": "off",
+      "firmware": "final"
+    },
+    "final_repeat": {
+      "counter_fps": 5.987123130914624,
+      "counter_seconds": 16.869537804974243,
+      "updated_frames": 101,
+      "samples": [
+        {
+          "sample": 0,
+          "time_seconds": 2.0032155179651454,
+          "updated": 389,
+          "delta": 12,
+          "interval_seconds": 2.0635649219620973,
+          "fps": 5.815179291083342
+        },
+        {
+          "sample": 1,
+          "time_seconds": 4.152863553958014,
+          "updated": 402,
+          "delta": 13,
+          "interval_seconds": 2.238246977038216,
+          "fps": 5.808116858132603
+        },
+        {
+          "sample": 2,
+          "time_seconds": 6.304338001995347,
+          "updated": 414,
+          "delta": 12,
+          "interval_seconds": 2.045146143005695,
+          "fps": 5.867551343966025
+        },
+        {
+          "sample": 3,
+          "time_seconds": 8.349569826968946,
+          "updated": 427,
+          "delta": 13,
+          "interval_seconds": 2.1124112409888767,
+          "fps": 6.154104725325334
+        },
+        {
+          "sample": 4,
+          "time_seconds": 10.564540638995823,
+          "updated": 440,
+          "delta": 13,
+          "interval_seconds": 2.1677770229871385,
+          "fps": 5.996926742071631
+        },
+        {
+          "sample": 5,
+          "time_seconds": 12.629829905985389,
+          "updated": 453,
+          "delta": 13,
+          "interval_seconds": 2.110808485012967,
+          "fps": 6.158777592709998
+        },
+        {
+          "sample": 6,
+          "time_seconds": 14.792549395002425,
+          "updated": 466,
+          "delta": 13,
+          "interval_seconds": 2.092637146997731,
+          "fps": 6.2122571123478645
+        },
+        {
+          "sample": 7,
+          "time_seconds": 16.834113132965285,
+          "updated": 478,
+          "delta": 12,
+          "interval_seconds": 2.0389458669815212,
+          "fps": 5.885394111892209
+        }
+      ],
+      "settings": "SETTINGS res=240x320 volume=40 fps=off scale=fit jit=off memory=mapped parallel=on simd=on ppafill=on ppascale=on",
+      "parallel": "PARALLEL enabled=1 worker_core=1 jobs=12021 worker_us=14485721 main_us=13958123 wait_us=2461438 stack_free=6736",
+      "perf": "PERF elapsed_us=77081549 presents=1519 present_us=5918964 present_max_us=14712 poll_us=339389 poll_calls=30455 sleep_us=981807 native_crc=e88d4daa lcd_crc=f5b08a2c updated=481 unchanged=1038 hot_peak=65600 hot_live=0 scale_mismatch=39938 stack_internal=2 stack_psram=19",
+      "end": "I (434797) korvo-j2me: RUN_END rc=0 presents=1519 input=19 psram_before=15215760 psram_after=15215760 delta=0",
+      "vm": "stats: frames=30435 paints=1509 gfx=154535 tris=92880 m3g=7941 time=76.903s fps=395.8 bytecodes=78638061 (1.02 M/s) natives=922209 heap=8986128/326288 bytes cpcache=7329391/2648 findcache=3591501/82024",
+      "keys": "softr,wait:3.8,fire,wait:2.8,fire,wait:2.8,fire,wait:1.8,fire,wait:1.8,fire,wait:15.8,fire,wait:5.8,fire,wait:3.8,fire"
+    }
+  },
+  "scores": {
+    "source": "JBenchmark3D 3.1.0, result screens, one timed run per firmware",
+    "before": {
+      "hq": 184,
+      "lq": 304,
+      "triangles_per_second": 30168,
+      "screen": "before-jb3d.png"
+    },
+    "final": {
+      "hq": 193,
+      "lq": 330,
+      "triangles_per_second": 34117,
+      "screen": "final-jb3d.png"
+    }
+  },
+  "m3g_repeat": [
+    {
+      "case": "m3g-0",
+      "perf": {
+        "elapsed_us": "10847423",
+        "presents": "74",
+        "present_us": "247722",
+        "present_max_us": "12046",
+        "poll_us": "3234",
+        "poll_calls": "74",
+        "sleep_us": "0",
+        "native_crc": "c4e65f9a",
+        "lcd_crc": "78420282",
+        "updated": "2",
+        "unchanged": "72",
+        "hot_peak": "65600",
+        "hot_live": "0",
+        "scale_mismatch": "16722",
+        "stack_internal": "2",
+        "stack_psram": "0"
+      },
+      "parallel": "PARALLEL enabled=1 worker_core=1 jobs=577 worker_us=8095875 main_us=7999520 wait_us=132494 stack_free=6736",
+      "jit": "JIT_STATS active=0 compiled=0 executed=0 bytecodes=0 declined=0 code_bytes=0",
+      "jit_memory": "JIT_MEMORY allocations=0 commits=0 refused=0 peak=0 live=0",
+      "jit_detail": "JIT_DETAIL evictions=0 method_map_evictions=0 recompiled=0 unsupported=0 short=0 faults=0 memory_failures=0 commit_failures=0 peak_code=0 metadata=0 stats=0 detailed=0",
+      "end": "I (343781) korvo-j2me: RUN_END rc=0 presents=74 input=0 psram_before=15215760 psram_after=15215760 delta=0",
+      "audio": [
+        "I (343781) korvo-board: AUDIO writes=0 frames=0 errors=0 tones=0 volume=40",
+        "I (343787) korvo-board: AUDIO_DETAIL offered=0 accepted=0 short=0 io_us=0 volume_calls=0 queued=0 underruns=0 silence_frames=0"
+      ],
+      "vm": "stats: frames=74 paints=73 gfx=74 tris=576 m3g=576 time=10.795s fps=6.9 bytecodes=4360164 (0.40 M/s) natives=1798 heap=1092112/1092112 bytes cpcache=1385/71 findcache=64173/3665",
+      "checks": [
+        "PARALLEL_BENCH phase=flat frames=36 draws=144 checksum=90d8f7d5 elapsed_ms=1093",
+        "PARALLEL_BENCH phase=gouraud frames=36 draws=144 checksum=7258cc7a elapsed_ms=1279",
+        "PARALLEL_BENCH phase=nearest frames=36 draws=144 checksum=b5434e2f elapsed_ms=2151",
+        "PARALLEL_BENCH phase=linear-alpha frames=36 draws=144 checksum=ea2871f1 elapsed_ms=4863",
+        "PARALLEL_BENCH_DONE"
+      ],
+      "settings": "SETTINGS res=240x320 volume=40 fps=off scale=fit jit=off memory=mapped parallel=on simd=on ppafill=on ppascale=on"
+    },
+    {
+      "case": "m3g-1",
+      "perf": {
+        "elapsed_us": "10841269",
+        "presents": "74",
+        "present_us": "247587",
+        "present_max_us": "12061",
+        "poll_us": "3217",
+        "poll_calls": "74",
+        "sleep_us": "0",
+        "native_crc": "c4e65f9a",
+        "lcd_crc": "78420282",
+        "updated": "2",
+        "unchanged": "72",
+        "hot_peak": "65600",
+        "hot_live": "0",
+        "scale_mismatch": "16722",
+        "stack_internal": "2",
+        "stack_psram": "0"
+      },
+      "parallel": "PARALLEL enabled=1 worker_core=1 jobs=577 worker_us=8095973 main_us=7999333 wait_us=132422 stack_free=6736",
+      "jit": "JIT_STATS active=0 compiled=0 executed=0 bytecodes=0 declined=0 code_bytes=0",
+      "jit_memory": "JIT_MEMORY allocations=0 commits=0 refused=0 peak=0 live=0",
+      "jit_detail": "JIT_DETAIL evictions=0 method_map_evictions=0 recompiled=0 unsupported=0 short=0 faults=0 memory_failures=0 commit_failures=0 peak_code=0 metadata=0 stats=0 detailed=0",
+      "end": "I (355378) korvo-j2me: RUN_END rc=0 presents=74 input=0 psram_before=15215760 psram_after=15215760 delta=0",
+      "audio": [
+        "I (355378) korvo-board: AUDIO writes=0 frames=0 errors=0 tones=0 volume=40",
+        "I (355384) korvo-board: AUDIO_DETAIL offered=0 accepted=0 short=0 io_us=0 volume_calls=0 queued=0 underruns=0 silence_frames=0"
+      ],
+      "vm": "stats: frames=74 paints=73 gfx=74 tris=576 m3g=576 time=10.789s fps=6.9 bytecodes=4360164 (0.40 M/s) natives=1798 heap=1092112/1092112 bytes cpcache=1385/71 findcache=64173/3665",
+      "checks": [
+        "PARALLEL_BENCH phase=flat frames=36 draws=144 checksum=90d8f7d5 elapsed_ms=1093",
+        "PARALLEL_BENCH phase=gouraud frames=36 draws=144 checksum=7258cc7a elapsed_ms=1278",
+        "PARALLEL_BENCH phase=nearest frames=36 draws=144 checksum=b5434e2f elapsed_ms=2152",
+        "PARALLEL_BENCH phase=linear-alpha frames=36 draws=144 checksum=ea2871f1 elapsed_ms=4862",
+        "PARALLEL_BENCH_DONE"
+      ],
+      "settings": "SETTINGS res=240x320 volume=40 fps=off scale=fit jit=off memory=mapped parallel=on simd=on ppafill=on ppascale=on"
+    }
+  ],
+  "smoke": [
+    "SMOKE_PASS psram_after=[15215760, 15215760, 15215760]"
+  ],
+  "endchecks": [
+    "DISPLAY_TEST frames=90 mismatches=0",
+    "DISPLAY buffers=2 rgb_dma=1 burst=64 submitted=2444 completed=2444 dma_copies=265 cpu_copies=0 copy_skips=2179 timeouts=0 dma2d_copies=265 game_blits=0 ppa_scalings=2247 wait_us=6031564 sync_us=482679",
+    "PARALLEL_TEST rounds=300 mismatches=0 caller_core=0 worker_core=1",
+    "SIMD_TEST rounds=128 mismatches=0 core=1 blocks128=83776",
+    "SETTINGS res=240x320 volume=40 fps=off scale=fit jit=off memory=mapped parallel=on simd=on ppafill=on ppascale=on",
+    "STATUS running=0 res=240x320 presents=94 input=7 psram=15215760 internal=218263 updated=32 unchanged=62 idle=175"
+  ],
+  "after-serial": [
+    "DISPLAY_TEST frames=90 mismatches=0",
+    "DISPLAY buffers=2 rgb_dma=1 burst=64 submitted=2957 completed=2957 dma_copies=398 cpu_copies=0 copy_skips=2559 timeouts=0 dma2d_copies=398 game_blits=0 ppa_scalings=2644 wait_us=7147657 sync_us=586981",
+    "PARALLEL_TEST rounds=300 mismatches=0 caller_core=0 worker_core=1",
+    "SIMD_TEST rounds=128 mismatches=0 core=1 blocks128=83776",
+    "SETTINGS res=240x320 volume=40 fps=off scale=fit jit=off memory=mapped parallel=on simd=on ppafill=on ppascale=on",
+    "STATUS running=0 res=240x320 presents=1360 input=19 psram=15215760 internal=218263 updated=395 unchanged=965 idle=26631"
+  ]
+}

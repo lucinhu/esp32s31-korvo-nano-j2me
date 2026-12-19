@@ -43,6 +43,8 @@ static int screen_width = 240, screen_height = 320;
 static bool running, pumping, touch_latched, quit_requested;
 static int pending_game = -1, active_game;
 static bool pixel_perfect;
+static bool ppa_scale;
+static bool settings_open;
 static korvo_settings preferences;
 static unsigned run_frames;
 static bool benchmark;
@@ -76,20 +78,33 @@ static void save_preferences(void)
 
 static void report_preferences(void)
 {
-    printf("SETTINGS res=%dx%d volume=%d fps=%s scale=%s jit=%s memory=%s parallel=%s simd=%s ppafill=%s\n",
+    printf("SETTINGS res=%dx%d volume=%d fps=%s scale=%s jit=%s memory=%s parallel=%s simd=%s ppafill=%s ppascale=%s\n",
            screen_width, screen_height, korvo_get_volume(), fps_enabled ? "on" : "off",
            pixel_perfect ? "pixel" : "fit", korvo_jit_mode_name(), korvo_jit_memory_name(),
            korvo_parallel_enabled() ? "on" : "off", korvo_simd_enabled() ? "on" : "off",
-           korvo_ppa_enabled() ? "on" : "off");
+           korvo_ppa_enabled() ? "on" : "off", ppa_scale ? "on" : "off");
 }
 
 static bool inside(int x, int y, int bx, int by, int w, int h)
 { return x >= bx && y >= by && x < bx + w && y < by + h; }
 
+static int current_jit_mode(void)
+{
+    const char *mode = korvo_jit_mode_name();
+    return !strcmp(mode, "on") ? 1 : !strcmp(mode, "probe") ? 2 : 0;
+}
+
+void launcher_view_scale(int width, int height, int *x, int *y, int *w, int *h,
+                         int *scale_int, int *scale_frac)
+{
+    launcher_rect view = launcher_game_rect_scale(width, height, pixel_perfect,
+                                                  ppa_scale, scale_int, scale_frac);
+    *x = view.x; *y = view.y; *w = view.w; *h = view.h;
+}
+
 void launcher_view(int width, int height, int *x, int *y, int *w, int *h)
 {
-    launcher_rect view = launcher_game_rect(width, height, pixel_perfect);
-    *x = view.x; *y = view.y; *w = view.w; *h = view.h;
+    launcher_view_scale(width, height, x, y, w, h, NULL, NULL);
 }
 
 static void draw_fps_button(void) { launcher_ui_fps(fps_enabled); }
@@ -134,7 +149,7 @@ static const char *basename_of(const char *path)
 
 static void draw_game(int index)
 {
-    launcher_ui_game(screen_width, screen_height, fps_enabled, pixel_perfect);
+    launcher_ui_game(screen_width, screen_height, fps_enabled, pixel_perfect, ppa_scale);
     const char *title = index ? (game_titles[index][0] ? game_titles[index] : basename_of(games[index]))
                               : "HARDWARE DEMO";
     korvo_filename_clipped(148, 10, title, 350);
@@ -155,6 +170,30 @@ static void draw_menu(void)
     korvo_flush();
 }
 
+static void draw_settings(void)
+{
+    launcher_settings_state state = {
+        .parallel = korvo_parallel_enabled(),
+        .simd = korvo_simd_enabled(),
+        .ppafill = korvo_ppa_enabled(),
+        .ppa_scale = ppa_scale,
+        .pixel_perfect = pixel_perfect,
+        .fps = fps_enabled,
+        .jit_mode = current_jit_mode(),
+        .jit_internal = !strcmp(korvo_jit_memory_name(), "internal"),
+        .width = screen_width, .height = screen_height,
+        .volume = korvo_get_volume(),
+    };
+    launcher_ui_settings(&state);
+    korvo_flush();
+}
+
+static void redraw_ui(void)
+{
+    if (settings_open) draw_settings();
+    else draw_menu();
+}
+
 static void change_volume(int volume)
 {
     korvo_volume(volume);
@@ -162,7 +201,7 @@ static void change_volume(int volume)
     if (running) {
         launcher_ui_volume(korvo_get_volume());
         korvo_flush_rect(12, 408, 176, 58);
-    } else draw_menu();
+    } else redraw_ui();
 }
 
 static void set_fps(bool enabled)
@@ -176,7 +215,7 @@ static void set_fps(bool enabled)
         korvo_present(&port_state);
         draw_fps_button(); korvo_flush_rect(LAUNCHER_FPS_X, LAUNCHER_FPS_Y, LAUNCHER_FPS_W, LAUNCHER_FPS_H);
         launcher_fps_present(true);
-    } else draw_menu();
+    } else redraw_ui();
     printf("FPS_STATE %s\n", fps_enabled ? "on" : "off"); fflush(stdout);
 }
 
@@ -191,7 +230,7 @@ static void set_scale(bool pixel)
         korvo_present(&port_state);
         launcher_fps_present(true);
         korvo_display_end();
-    } else draw_menu();
+    } else redraw_ui();
     int x, y, w, h;
     launcher_view(screen_width, screen_height, &x, &y, &w, &h);
     printf("SCALE_STATE %s view=%d,%d,%d,%d\n", pixel ? "pixel" : "fit", x,y,w,h);
@@ -280,13 +319,113 @@ static void cycle_resolution(void)
     save_preferences();
 }
 
+static bool handle_ui_tap(int x, int y)
+{
+    if (running || x < 0 || y < 0 || x >= LCD_W || y >= LCD_H) return false;
+    if (!settings_open) {
+        if (inside(x, y, LAUNCHER_SETUP_X, LAUNCHER_SETUP_Y,
+                   LAUNCHER_SETUP_W, LAUNCHER_SETUP_H)) {
+            settings_open = true;
+            draw_settings();
+            return true;
+        }
+        return false;
+    }
+    if (inside(x, y, LAUNCHER_SETTINGS_BACK_X, LAUNCHER_SETTINGS_BACK_Y,
+               LAUNCHER_SETTINGS_BACK_W, LAUNCHER_SETTINGS_BACK_H)) {
+        settings_open = false;
+        draw_menu();
+        return true;
+    }
+    for (int i = 0; i < LAUNCHER_SET_COUNT; ++i) {
+        launcher_rect r = launcher_setting_card(i);
+        if (!inside(x, y, r.x, r.y, r.w, r.h)) continue;
+        switch (i) {
+        case LAUNCHER_SET_PARALLEL: {
+            bool value = !korvo_parallel_enabled();
+            korvo_parallel_enable(value);
+            if (korvo_settings_save_parallel(value) != ESP_OK)
+                ESP_LOGW(TAG, "Parallel setting save failed");
+            redraw_ui();
+            break;
+        }
+        case LAUNCHER_SET_SIMD: {
+            bool value = !korvo_simd_enabled();
+            korvo_simd_enable(value);
+            if (korvo_settings_save_simd(value) != ESP_OK)
+                ESP_LOGW(TAG, "SIMD setting save failed");
+            redraw_ui();
+            break;
+        }
+        case LAUNCHER_SET_PPAFILL: {
+            bool value = !korvo_ppa_enabled();
+            korvo_ppa_enable(value);
+            if (korvo_settings_save_ppa(value) != ESP_OK)
+                ESP_LOGW(TAG, "PPA fill setting save failed");
+            redraw_ui();
+            break;
+        }
+        case LAUNCHER_SET_PPASCALE: {
+            ppa_scale = !ppa_scale;
+            if (korvo_settings_save_ppa_scale(ppa_scale) != ESP_OK)
+                ESP_LOGW(TAG, "PPA scale setting save failed");
+            redraw_ui();
+            break;
+        }
+        case LAUNCHER_SET_JIT: {
+            int mode = (current_jit_mode() + 1) % 3;
+            if (mode == 1) korvo_jit_enable(true);
+            else if (mode == 2) korvo_jit_probe();
+            else korvo_jit_enable(false);
+            save_preferences();
+            draw_settings();
+            break;
+        }
+        case LAUNCHER_SET_JITMEM: {
+            const char *want = !strcmp(korvo_jit_memory_name(), "internal")
+                ? "mapped" : "internal";
+            (void)korvo_jit_memory_set(want);
+            save_preferences();
+            draw_settings();
+            break;
+        }
+        case LAUNCHER_SET_SCALE:
+            set_scale(!pixel_perfect);
+            break;
+        case LAUNCHER_SET_RES:
+            cycle_resolution();
+            redraw_ui();
+            break;
+        case LAUNCHER_SET_FPS:
+            set_fps(!fps_enabled);
+            break;
+        case LAUNCHER_SET_VOLUME: {
+            int by = r.y + LAUNCHER_SETTINGS_VOL_BTN_Y;
+            int bh = LAUNCHER_SETTINGS_VOL_BTN_H;
+            int volume = korvo_get_volume();
+            if (inside(x, y, r.x + LAUNCHER_SETTINGS_VOL_MINUS_DX, by,
+                       LAUNCHER_SETTINGS_VOL_BTN_W, bh))
+                change_volume(volume - 10);
+            else if (inside(x, y, r.x + LAUNCHER_SETTINGS_VOL_PLUS_DX, by,
+                            LAUNCHER_SETTINGS_VOL_BTN_W, bh))
+                change_volume(volume + 10);
+            break;
+        }
+        default:
+            break;
+        }
+        return true;
+    }
+    return false;
+}
+
 static void touch_poll(void)
 {
     uint16_t xs[5], ys[5];
     int count = korvo_touch(xs, ys, 5);
     bool fresh = !touch_latched;
     touch_latched = count > 0;
-    for (int n = 0; !benchmark && fresh && n < count; ++n)
+    for (int n = 0; !benchmark && !settings_open && fresh && n < count; ++n)
         if (inside(xs[n], ys[n], LAUNCHER_FPS_X, LAUNCHER_FPS_Y, LAUNCHER_FPS_W, LAUNCHER_FPS_H)) { set_fps(!fps_enabled); break; }
         else if (inside(xs[n], ys[n], running ? LAUNCHER_SCALE_X : LAUNCHER_MENU_SCALE_X,
                         running ? LAUNCHER_SCALE_Y : LAUNCHER_MENU_SCALE_Y,
@@ -295,6 +434,13 @@ static void touch_poll(void)
     if (!running) {
         if (!fresh || !count) return;
         int x = xs[0], y = ys[0];
+        if (settings_open) { (void)handle_ui_tap(x, y); return; }
+        if (inside(x, y, LAUNCHER_SETUP_X, LAUNCHER_SETUP_Y,
+                   LAUNCHER_SETUP_W, LAUNCHER_SETUP_H)) {
+            settings_open = true;
+            draw_settings();
+            return;
+        }
         for (unsigned i = 0; i < PAGE_SIZE; ++i) {
             unsigned index = page * PAGE_SIZE + i;
             if (index < game_count && inside(x, y, 20, LAUNCHER_ROW_Y + i * LAUNCHER_ROW_STEP, 760, LAUNCHER_ROW_H)) pending_game = index;
@@ -461,7 +607,7 @@ static void receive_jar(unsigned size, unsigned crc, const char *name, int trans
     ESP_ERROR_CHECK(uart_wait_tx_done(UART_NUM_0, pdMS_TO_TICKS(1000)));
     ESP_ERROR_CHECK(uart_set_baudrate(UART_NUM_0, console_baud));
     if (!ok) return;
-    scan_games(); draw_menu();
+    scan_games(); redraw_ui();
 }
 
 static void handle_command(char *line)
@@ -470,7 +616,7 @@ static void handle_command(char *line)
     int a = 0, b = 0;
     sscanf(line, "%23s %127s", op, arg);
     if (!strcmp(op, "help")) {
-        puts("COMMANDS list | storage | settings | reboot (menu) | scale pixel/fit | parallel [on/off] | paralleltest [rounds] | simd [on/off] | simdtest (menu) | delete INDEX (menu) | display | displaytest [frames] | acceltest (menu) | demo [frames] | run INDEX [frames] | bench INDEX FRAMES [keys] | stop | res W H | fps [on/off] | jit [on/off/probe] | jit memory [mapped/internal] (menu only) | key NAME down/up | pointer down/move/up X Y | volume N | stats | shot [game/lcd/full] [baud] | put SIZE CRC32 NAME.jar [baud]");
+        puts("COMMANDS list | storage | settings | setup [close] | tap X Y | reboot (menu) | scale pixel/fit | ppascale [on/off] | parallel [on/off] | paralleltest [rounds] | simd [on/off] | simdtest (menu) | delete INDEX (menu) | display | displaytest [frames] | acceltest (menu) | demo [frames] | run INDEX [frames] | bench INDEX FRAMES [keys] | stop | res W H | fps [on/off] | jit [on/off/probe] | jit memory [mapped/internal] (menu only) | key NAME down/up | pointer down/move/up X Y | volume N | stats | shot [game/lcd/full] [baud] | put SIZE CRC32 NAME.jar [baud]");
     } else if (!strcmp(op, "list")) { if (!running) scan_games(); list_games(); }
     else if (!strcmp(op, "delete")) {
         char *end;
@@ -481,9 +627,34 @@ static void handle_command(char *line)
         }
         if (remove(games[index])) { puts("DELETE_ERROR remove failed"); return; }
         printf("DELETE_OK %s\n", games[index]);
-        scan_games(); page = 0; draw_menu();
+        scan_games(); page = 0; redraw_ui();
     }
     else if (!strcmp(op, "settings")) { report_preferences(); }
+    else if (!strcmp(op, "setup")) {
+        if (running) { puts("ERROR setup requires menu"); return; }
+        settings_open = !*arg || strcmp(arg, "close");
+        redraw_ui();
+        printf("SETUP_STATE %s\n", settings_open ? "open" : "closed");
+    }
+    else if (!strcmp(op, "tap")) {
+        int tx = 0, ty = 0;
+        if (sscanf(line, "%*s %d %d", &tx, &ty) != 2 || running) { puts("ERROR tap X Y requires menu"); return; }
+        printf("TAP_%s %d %d\n", handle_ui_tap(tx, ty) ? "OK" : "MISS", tx, ty);
+    }
+    else if (!strcmp(op, "ppascale")) {
+        if (*arg && running) { puts("ERROR ppascale requires menu"); return; }
+        if (*arg) {
+            if (strcmp(arg, "on") && strcmp(arg, "off")) { puts("ERROR ppascale on/off"); return; }
+            ppa_scale = !strcmp(arg, "on");
+            esp_err_t rc = korvo_settings_save_ppa_scale(ppa_scale);
+            if (rc != ESP_OK) ESP_LOGW(TAG, "PPA scale setting save failed: %s", esp_err_to_name(rc));
+            redraw_ui();
+        }
+        int x, y, w, h;
+        launcher_view(screen_width, screen_height, &x, &y, &w, &h);
+        printf("PPA_SCALE_STATE %s view=%d,%d,%d,%d\n",
+               ppa_scale ? "ppa" : "cpu", x, y, w, h);
+    }
     else if (!strcmp(op, "ppafill")) {
         if (*arg && running) { puts("ERROR ppafill requires menu"); return; }
         if (*arg) {
@@ -492,6 +663,7 @@ static void handle_command(char *line)
             korvo_ppa_enable(enabled);
             esp_err_t rc = korvo_settings_save_ppa(enabled);
             if (rc != ESP_OK) ESP_LOGW(TAG, "PPA setting save failed: %s", esp_err_to_name(rc));
+            redraw_ui();
         }
         korvo_ppa_stats();
     }
@@ -507,6 +679,7 @@ static void handle_command(char *line)
             korvo_simd_enable(enabled);
             esp_err_t rc = korvo_settings_save_simd(enabled);
             if (rc != ESP_OK) ESP_LOGW(TAG, "SIMD setting save failed: %s", esp_err_to_name(rc));
+            redraw_ui();
         }
         korvo_simd_stats();
     }
@@ -523,6 +696,7 @@ static void handle_command(char *line)
             korvo_parallel_enable(enabled);
             esp_err_t rc = korvo_settings_save_parallel(enabled);
             if (rc != ESP_OK) ESP_LOGW(TAG, "Parallel setting save failed: %s", esp_err_to_name(rc));
+            redraw_ui();
         }
         korvo_parallel_stats();
     }
@@ -545,7 +719,7 @@ static void handle_command(char *line)
         unsigned frames = atoi(arg);
         if (!frames || frames > 300) frames = 90;
         korvo_display_test(frames);
-        draw_menu();
+        redraw_ui();
     }
     else if (!strcmp(op, "storage")) {
         uint64_t total_bytes, free_bytes;
@@ -567,7 +741,7 @@ static void handle_command(char *line)
     else if (!strcmp(op, "res")) {
         sscanf(line, "%*s %d %d", &a, &b);
         if (running || a < 64 || b < 64 || a > 320 || b > 320) { puts("ERROR res requires menu and 64..320 dimensions"); return; }
-        screen_width = a; screen_height = b; save_preferences(); draw_menu(); printf("RES_OK %d %d\n", a, b);
+        screen_width = a; screen_height = b; save_preferences(); redraw_ui(); printf("RES_OK %d %d\n", a, b);
     } else if (!strcmp(op, "volume")) { change_volume(atoi(arg)); printf("VOLUME %d\n", korvo_get_volume()); }
     else if (!strcmp(op, "fps")) {
         if (*arg && strcmp(arg, "on") && strcmp(arg, "off")) { puts("ERROR fps on/off"); return; }
@@ -581,7 +755,7 @@ static void handle_command(char *line)
             if (running || (*memory && !korvo_jit_memory_set(memory))) {
                 puts("ERROR jit memory internal/mapped requires menu"); return;
             }
-            if (*memory) save_preferences();
+            if (*memory) { save_preferences(); redraw_ui(); }
             printf("JIT_MEMORY_STATE %s\n", korvo_jit_memory_name());
             return;
         }
@@ -591,7 +765,7 @@ static void handle_command(char *line)
         if (*arg) {
             if (!strcmp(arg,"probe")) korvo_jit_probe(); else korvo_jit_enable(!strcmp(arg,"on"));
             save_preferences();
-            draw_menu();
+            redraw_ui();
         }
         printf("JIT_STATE %s available=%d\n", korvo_jit_mode_name(), NJ_ENABLE_JIT);
     }
@@ -670,6 +844,7 @@ static void cleanup_benchmark_rms(const char *path)
 
 static void run_game(int index)
 {
+    settings_open = false;
     korvo_audio_stop();
     vTaskDelay(pdMS_TO_TICKS(20));
     korvo_audio_reset_stats();
@@ -680,7 +855,7 @@ static void run_game(int index)
     korvo_port_init(&port, &port_state, screen_width, screen_height);
     port.rms_dir = rms;
     port.fs_dir = storage_files;
-    nj_run_opts opts = { .heap_bytes = NJ_MAX_HEAP, .stats = 1, .where = 1,
+    nj_run_opts opts = { .heap_bytes = korvo_java_heap_bytes(), .stats = 1, .where = 1,
                          .run_frames = run_frames, .device = nj_device_find("nokia6230") };
     if (benchmark) {
         snprintf(rms,sizeof(rms),"%s/j2me/bench/%016llx",korvo_storage_root() ?: "/unavailable",(unsigned long long)esp_timer_get_time());
@@ -729,6 +904,10 @@ static void launcher_task(void *arg)
     if (settings_rc != ESP_OK) ESP_LOGW(TAG, "Settings unavailable: %s", esp_err_to_name(settings_rc));
     screen_width = preferences.width; screen_height = preferences.height;
     fps_enabled = preferences.fps; pixel_perfect = preferences.pixel_perfect;
+    bool ppa_scale_setting = false;
+    esp_err_t ppa_scale_rc = korvo_settings_load_ppa_scale(&ppa_scale_setting);
+    if (ppa_scale_rc != ESP_OK) ESP_LOGW(TAG, "PPA scale setting unavailable: %s", esp_err_to_name(ppa_scale_rc));
+    ppa_scale = ppa_scale_setting;
     korvo_volume(preferences.volume);
     if (preferences.jit_mode == 2) korvo_jit_probe();
     else korvo_jit_enable(preferences.jit_mode == 1);
@@ -778,11 +957,24 @@ static void allocation_failed(size_t bytes, uint32_t caps, const char *function)
                    (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
 }
 
+/* Keep both J2ME tasks' stacks in internal high-speed DRAM explicitly.
+ * A dynamic stack with MALLOC_CAP_INTERNAL can fall into the 32 KiB LP/RTC
+ * RAM, which is slower and is not SIMD-capable for the PIE worker.  These
+ * static buffers live in .dram0.bss, which is high-speed and SIMD-capable. */
+static StaticTask_t j2me_task_ctl;
+static _Alignas(16) StackType_t j2me_task_stack[64 * 1024];
+static StaticTask_t render_task_ctl;
+static _Alignas(16) StackType_t render_task_stack[8192];
+
 void app_main(void)
 {
     heap_caps_register_failed_alloc_callback(allocation_failed);
     esp_log_level_set(TAG, ESP_LOG_INFO);
     esp_log_level_set("nano-j2me", ESP_LOG_INFO);
-    if (xTaskCreatePinnedToCore(launcher_task, "j2me", 32 * 1024, NULL, 4, NULL, 0) != pdPASS)
+    /* JIT analysis/emission uses several KB of C stack on the first compile;
+     * the original 32 KiB j2me task overflowed by 16 bytes in the probe/compile
+     * path. Keep ample room for native callbacks and the VM frame chain. */
+    if (xTaskCreateStaticPinnedToCore(launcher_task, "j2me", sizeof(j2me_task_stack),
+                                      NULL, 4, j2me_task_stack, &j2me_task_ctl, 0) == NULL)
         ESP_LOGE(TAG, "Cannot create J2ME task");
 }

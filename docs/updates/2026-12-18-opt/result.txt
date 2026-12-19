@@ -1,0 +1,42 @@
+性能优化记录，2026-12-18（在 0.5.68 同步与组件更新之后）
+
+基线与同步信息：
+- 核心基线：057c554e46bae628f7e70dcabc188ac4d814cadf（nano_j2me 0.5.68，`v0.5.68-5-g057c554e`）。
+- 本轮核心新增两个本地提交（仅存在于当前工作区和子模块 main，尚未推送到 GitHub）：
+  - c980a40f perf(m3g): tune parallel split and use port fill for opaque clears
+  - bbce0536 perf(lcdui): parallelize opaque drawRGB row conversion
+- 最终固件：6,460,384 字节，SHA-256 6ec083eaf4fd7c577c3cb2c544129d870a9d0664d63667e8f26c30536d4194d0。
+- 设备：ESP32-S31-Korvo-1 rev0，/dev/ttyUSB0；测试使用 240×320、MAX SIZE 等比 324×432、关闭 FPS 叠加、nokia6230 身份、10 MiB 堆、全新 RMS；JIT 默认关闭，parallel/SIMD/PPA 填充开启。
+
+本轮实现：
+1. JIT 栈溢出修复（main/main.c）：首次编译 PerfBench 时 j2me 任务在 32 KiB 栈上触发 Core 0 Stack protection fault（栈指针低于栈底 16 B）。将 j2me 任务栈增至 64 KiB；JIT 编译/执行与退出回收均恢复正常。这解除了此前“JIT 开启立即重启”的问题。
+2. 3D M3G 双核分段比例（子模块 c980a40f）：实测 Core 1 光栅吞吐约低于 Core 0（旧 50/50 分段的 worker_us=21.56 s、main_us=11.37 s、wait_us=10.23 s），新增 `NJ_PARALLEL_SPLIT_PERMILLE`（核心默认 500，主工程设为 625）。两段仍按原串行浮点累加顺序推进，像素与深度结果不变。调整后 worker_us=16.73 s、main_us=16.40 s、wait_us=0.335 s。
+3. M3G 不透明清屏接入端口填充（子模块 c980a40f）：`m3g_clear` 的 ARGB8888/RGB565 不透明颜色清除优先调用 `nj_port.gfx_fill_rect`，由现有 PPA 填充路径处理（本工程 144 次清除全部由 PPA 完成），被拒绝时保留原逐行 CPU 回退。像素与原实现一致。
+4. 2D 不透明 drawRGB 并行转换（子模块 bbce0536）：`Graphics.drawRGB(processAlpha=false)` 的 ARGB int[]→RGB565 直拷路径，在源数组与目标表面不重叠且区域 ≥16384 像素时按同一比例分段到两个核心，保留原四像素打包循环及全部裁剪/对齐语义；其余路径保持串行。
+5. 显示管线复制跳过（main/korvo_display.c + main/korvo_port.c + main/korvo_parallel.c + main/korvo_simd.c）：
+   - 新增 `korvo_display_will_update()`：当即将写入的新矩形完全覆盖上一帧脏矩形时，跳过双缓冲之间对旧帧脏矩形的 DMA2D/PPA/CPU 复制；不覆盖时保持原复制路径。`display` 统计新增 `copy_skips` 与 `wait_us`，`PARALLEL` 统计新增 `main_us`。
+   - 全屏变化帧不再在缩放前额外复制 150 KiB 阴影像素；探针仍用于判定变化，下一帧若静止则重建阴影并继续跳过重复帧。分辨率/缩放结果 CRC 与旧实现一致。
+   - CPU 缩放输出行循环只调用一次 `korvo_lcd()`，行缓冲 16 字节对齐。
+   - 双核矩形填充分段也按 `NJ_PARALLEL_SPLIT_PERMILLE=625` 分配给两核。
+6. 交互式测试记录：JBenchmark 1/2 在 JIT 关闭和开启下均确认结果页；`smoke`、`displaytest 90`、`paralleltest 300`、`simdtest` 通过。宿主适配测试 4/4、媒体宿主测试 4/4 通过；上游定向回归 test_m3g、test_gfx、test_gfx_triangles、test_m3g_parallel、test_lcdui 通过。
+
+固定工作量夹具前后对照（JIT 关闭，除注明外）：
+- 固定 CPU（120×4000）：5.528 s → 4.856 s（-12.1%）；present_us 1.457 s → 0.832 s。校验值 -1082513742 不变；native/lcd CRC ab778424/38635ddc 不变。JIT 开启时 3.109 s（相对 JIT 关闭 5.528 s 约 -43.7%）。
+- 字段与数组混合内核（原 50,000 次）：kernel 397–408 ms → JIT 开启 30 ms；整轮退出 0.700 s → 0.335 s；校验 553f49c9 不变。
+- drawRGB 640 次全屏转换：串行 alpha=0 3600 ms → 双核 2640 ms（-26.7%）；alpha=1 保持 4480 ms；native/lcd CRC c38d6c75/034e57c8 不变。
+- M3G ParallelRenderBench：串行 35.665 s；旧 50/50 双核 24.526 s；新分段+PPA 清屏 19.510 s（相对同步基线约 -20.4%）；平滑/纹理/双线性/线性 alpha 四阶段 23078 ms → 18034 ms；四阶段 Java checksum 与 native/lcd CRC c4e65f9a/658aacbb 不变。
+- FramePipelineBench 四阶段：9.892 s → 9.112 s（-7.9%）；present_us 2.464 s → 1.716 s（-30.4%）；各阶段 checksum、native/lcd CRC e63265e6/12a59829 不变。
+- 显示统计：一次组合夹具运行中 570 次提交、17 次 DMA2D 复制、553 次 copy_skips，sync_us 由约 2.68 s 降至 87 ms（等待 LCD 释放的 wait_us 另计）。
+
+JBenchmark 实机复测（最终固件，JIT 关闭）：
+- JBenchmark 1（1.1.1）：2069（优化前 0.5.68 基线 2061；Text 430、2D Shapes 423、3D Shapes 355、Fill Rate 264）。
+- JBenchmark 2（2.1.1）：218（优化前 212；Image manipulation 85、Text 283、Sprites 569、3D Transform 85）。
+- JBenchmark 3D（3.1.0）：HQ 132 / LQ 193；19,890 triangles/s、3,378 KTexels/s（优化前 135/193、15,892 triangles/s、3,629 KTexels/s；HQ 与纹理填充指标有波动，三角形吞吐提高约 25%，如实记录）。
+- JBenchmark HD（4.0.3）：平滑 25,845/s、纹理 24,427/s（优化前 18,260/17,370，分别约 +41.5%/+40.6%）；Gaming 76（2.5 fps，优化前 73/2.4）；双线性 92%（优化前 91%）、子像素透视 99%、三线性 Failed/Not supported、Z-buffer Failure (7 bit)、Fill rate Failed 保持原兼容性限制。
+- JBenchmark 1/2 的完整结果页截图见本目录 `jbenchmark1-result*.png`、`jbenchmark2-result*.png`，3D/HD 见对应文件；结构化数据见 `optimized-results.json`。
+
+JIT 实机说明：
+- JIT 开启后固定计算夹具与混合内核收益显著（见上）。最终固件同设置下，JBenchmark 1 关闭 JIT=2069、开启=2039（-1.5%）；JBenchmark 2 关闭=218、开启=287（+31.7%，Image manipulation 110、3D Transform 263）。家园6 实拍场景在 JIT 关闭/开启下约 15.5/18.0 与 15.2/17.5 FPS 波动，未观察到明确提升；故运行时默认仍保持 JIT 关闭，可在菜单发送 `jit on` 试用，JIT 不再是先前会栈溢出的版本。JIT 开启结果页见本目录 `jbenchmark1-jit-on-result.png`、`jbenchmark2-jit-on-result.png`。
+- 固定 CPU 夹具 JIT 开启 22 个块、执行 16,761 次、编译 4648 B 代码，退出 JIT_MEMORY live=0、JIT_POOL released=1；混合夹具 13 个块、270 次执行、退出全部回收。
+
+设备最终状态：测试后已恢复用户原有设置，设备位于菜单，240×320、MAX SIZE、音量 40、FPS 叠加开启、JIT 关闭、mapped、parallel/SIMD/PPA 填充开启；测试 JAR 与默认游戏保留（本次未重写游戏分区，仅 app-flash）。

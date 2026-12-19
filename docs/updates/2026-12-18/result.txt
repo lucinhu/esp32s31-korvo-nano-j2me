@@ -1,0 +1,52 @@
+nano-j2me 更新与实机验证，2026-12-18
+
+核心：https://github.com/lucinhu/nano_j2me.git，main
+更新前：c6c618ed（0.5.6）
+更新后：057c554e46bae628f7e70dcabc188ac4d814cadf（0.5.68，v0.5.68-5-g057c554e）
+快进：本机从 c6c618e 到 origin/main 共 740 个提交，子模块工作区干净，无本地独有提交需要保留或合入。
+
+上游主要变化（与本板相关的部分）：
+- 核心 VM/调度：定时器任务改为 Java 线程执行，`Thread.yield()` 等时钟自旋节流，帧节拍器接管空闲等待；静态字段区 NJ_MAX_STATICS 从 4096 提升到 16384；JIT 探针与 x86-64/MIPS32 源码补充，RV32 JIT 保留原有接口。
+- 图形与 M3G：不透明清除直写、Gouraud 纹理扫描线快速路径、扫描线不变量提升、裁剪与队列批次保护修复；新增可选 HD 渲染/GLES2/Vulkan 与 2D 加速接口，本板继续使用软件 RGB565 光栅和现有显示管线。
+- MIDP 类库：JSR-179 Location、JSR-177 PKI、Siemens/Sprint/Immersion 类库、Nokia UI TextEditor 与 CanvasGraphicsItem、Choice.POPUP、Boolean 常量、修正布局常量相关行为；补齐相应核心源文件。
+- 媒体与图片：AMR 系统后端接口、MP3/AAC/M4V/AMR 解码修复、MIDI 文件和 SoundFont 健壮性修复（由 esp_midi 1.2.0 同步带入），PNG/GIF 边界检查，短 PCM 生命周期修复已在核心。
+- 板级适配：未修改核心源码；在 components/nano_j2me/CMakeLists.txt 补齐 nj_cheat.c、nj_system_amr.c、nj_jit_mips32.c、nj_lib_siemens.c、nj_lib_sprint.c、nj_lib_immersion.c、nj_lib_pki.c、nj_hd_surfaces.c、nj_lib_location.c、nj_gfx_raster.c、nj_gfx_triangles.c。主工程原有 nj_port 回调、缩放、PPA、双核、SIMD、音频与 MIDI 适配全部保留，新增接口默认不启用。
+
+IDF 组件更新（idf.py update-dependencies，锁定到 dependencies.lock）：
+- espressif/esp_audio_codec 2.6.2 -> 2.7.0：修复 MP3/AAC/FLAC/AMR/LC3 等解码边界与长度检查，新增 G726/MS ADPCM 支持。
+- espressif/esp_midi 1.1.0 -> 1.2.0：修复无效 MIDI 头/轨道、Meta/SysEx 后 running status、SoundFont smpl 上限与循环校验、播放中关闭句柄等；主工程 Note Off 保护包装保留。
+- espressif/freetype 2.14.3~1 -> 2.15.0。
+- espressif/zlib 1.3.2~1 -> 1.4.0，并解析出 CONFIG_ZLIB_PREFER_PSRAM=y。
+- espressif/libpng 1.6.59 -> 1.6.59~1。
+- espressif/led_strip 3.0.3 -> 3.1.1。
+- 其余解析版本保持：esp_board_manager 0.5.15、esp_codec_dev 1.5.11、esp_new_jpeg 1.0.2、esp_lcd_touch 1.2.1、esp_lcd_touch_gt1151 1.1.1。
+- 同步更新 main/idf_component.yml 的最低版本与 sdkconfig（IDF 6.3 生成格式）。
+
+构建与宿主验证：
+- ESP-IDF 6.3，`bash tools/idf.sh build` 通过；固件 6,459,344 字节（0x628fd0），应用分区剩余 23%。
+- 主工程适配回归 `/tmp/opencode/adapter-tests`：4/4 通过（jit_code_pool、audio_resampler、display_buffers、display_buffers_sync，ASan/UBSan）。
+- 媒体宿主回归 `/tmp/opencode/media-host`：4/4 通过（korvo_media、lcdui_memory、short_pcm_lifecycle、upstream_audio）。`pcm_lifecycle_test` 的帧预算由 300 调整为 10000：新调度器使有限帧预算在 160 ms 的 MIDlet 线程休眠结束前就耗尽，属于测试竞态，最终回归通过。
+- 上游独立 CTest 207 项：192 通过/跳过、15 失败/超时。失败主要为缺少未生成的夹具（location/nokiaext/classinit 等）、测试硬编码期望 `third_party/nano_j2me/build/nj2me`、无夹具的 API 审计 300 秒超时，以及若干上游核心/宿主无头泄漏与阈值用例；不将其作为板级验证结论，主工程与媒体回归均通过。
+
+实机验证（/dev/ttyUSB0）：
+- 先执行全片 `flash` 更新 SDK 6.3 生成的 bootloader、partition table 与 app，再执行 `j2me-flash` 写入最新 FAT 镜像；随后通过串口上传 4 个 JBenchmark JAR 到 `/flash/j2me/`。
+- READY 日志确认 `nano_j2me 0.5.68`，Flash FAT 可用，设备菜单列出 10 个外部 JAR。
+- 内置演示 smoke 通过：三轮 90 帧演示退出后 PSRAM 均 15,216,016 字节，按键、指针、RMS 与音调通过；设置保持 240x320、volume=70、fps=off、scale=fit、jit=off、memory=mapped、parallel=on、simd=on、ppafill=on。
+- 音频（ES8389 队列）无错误，演示 RUN_END rc=0。
+
+JBenchmark 实机跑分（核心 0.5.68，JIT off，240x320，MAX SIZE 等比缩放 324x432）：
+- JBenchmark 1（1.1.1）：2061；Text 428、2D Shapes 422、3D Shapes 345、Fill Rate 231、Animation 635。
+- JBenchmark 2（2.1.1）：212；Image manipulation 85、Text 279、Sprites 575、3D Transform 73、User interface 421。
+- JBenchmark 3D（3.1.0）：HQ 135、LQ 193；15,892 triangles/s、3,629 KTexels/s。
+- JBenchmark HD（4.0.3）：平滑三角形 18,260/s、纹理三角形 17,370/s；Fill rate Failed；Gaming 73（2.4 fps，场景已能完成）；双线性 Success 91%、子像素透视校正 Success 99%、三线性 Failed/Not supported、Z-buffer 深度 Failure（7 bit）。
+- 4 项结果页均已逐张检查截图，无等待页或报错页；截图位于同目录 `jbenchmark*-result*.png`，结构化数据见 `jbenchmark-results.json`，包哈希见 `jbenchmark-packages.json`。
+- 与 0.5.6 历史记录（JBenchmark 1=1321、2=86、3D HQ/LQ=115/174，HD 部分完成）相比，1、2、3D 分数提高；HD 的 Gaming 场景从 NPE 失败变为可完成，但平滑/纹理三角形吞吐低于旧记录（18,260/17,370 对 26,498/25,159），此处只记录实测差异，不推断原因。
+
+固件信息：
+- build/esp32s31-korvo-nano-j2me.bin：6,459,344 字节
+- SHA-256：2ad0af0aadce63b6e6cf8440fa46f6db689243663453583932cd6feeca267b93
+
+设备最终状态：菜单界面（running=0），Flash `/j2me` 保留 6 个默认游戏与 4 个 JBenchmark JAR，设置未改动。
+
+用户提供的实机画面（docs/images/device-home6-20261218.jpg）：
+- 《家园6之革命完美汉化版_索爱 K790系列(240x320)》在 MAX SIZE 缩放、音量 40、FPS 叠加开启时约 17.0 FPS，已加入 README“实机画面示例”。

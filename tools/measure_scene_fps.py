@@ -31,6 +31,8 @@ parser.add_argument("--sample-interval", type=float, default=1, help="Seconds be
 parser.add_argument("--warmup", type=float, default=5)
 parser.add_argument("--counter-fps", action="store_true", help="Measure updated frame deltas with the FPS overlay disabled (requires updated STATUS telemetry)")
 parser.add_argument("--game-shots", action="store_true", help="Capture the raw game image before/after sampling")
+parser.add_argument("--ppa-fit", action="store_true",
+                    help="Require hardware fit mode and record differences from nearest-neighbour as telemetry")
 parser.add_argument("--strict-shots", action="store_true", help="Reject a run if screenshot transfer needed a retry")
 parser.add_argument("--port", default="/dev/ttyUSB0")
 args = parser.parse_args()
@@ -113,6 +115,11 @@ try:
         commands += [(f"jit {args.jit}",f"JIT_STATE {args.jit}"),("res 240 320","RES_OK"),("volume 40","VOLUME 40")]
     for command,marker in commands:
         c.send(command);c.until(marker,10)
+    if args.ppa_fit:
+        c.send("settings")
+        result["settings"] = c.until("SETTINGS ", 10)[-1]
+        if not {"res=240x320", "scale=fit", "ppascale=on"} <= set(result["settings"].split()):
+            raise RuntimeError("--ppa-fit requires 240x320, scale fit and ppascale on")
     c.send("list");listing=c.until("GAMES_END",10)
     entries=[(int(m[1]),Path(m[2]).name) for line in listing
              if (m:=re.match(r"(\d+) (\S+\.jar)(?: |$)",line))]
@@ -178,6 +185,12 @@ try:
     values=[s["fps"] for s in result["samples"]]
     result.update(mean=statistics.mean(values),median=statistics.median(values),
                   minimum=min(values),maximum=max(values))
+    if args.counter_fps:
+        # Long native draws can delay a status response by a whole frame.
+        # Weight each interval by its measured duration, including that delay.
+        result["updated_frames"] = sum(s["delta"] for s in result["samples"])
+        result["counter_seconds"] = sum(s["interval_seconds"] for s in result["samples"])
+        result["counter_fps"] = result["updated_frames"] / result["counter_seconds"]
     c.send("stats");result["active_status"]=c.until("STATUS ",10)[-1]
     result["sample_audio_after"]=c.until("AUDIO_DETAIL",10)
     for prefix,label in [("AUDIO_DETAIL","detail"),("AUDIO writes=","output")]:
@@ -193,12 +206,16 @@ try:
     result["end"]=lines[-1]
     for prefix,name in [("stats:","vm"),("PERF ","perf"),("JIT_STATS ","jit_stats"),
                         ("JIT_DETAIL ","jit_detail"),("JIT_MEMORY ","jit_memory"),("JIT_POOL ","jit_pool"),
-                        ("DISPLAY_IDLE ","display_idle")]:
+                        ("DISPLAY_IDLE ","display_idle"),("PARALLEL ","parallel")]:
         result[name]=next((line for line in lines if line.startswith(prefix)),"")
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
     if "rc=0" not in result["end"] or "delta=0" not in result["end"]:
         raise RuntimeError("Game failed or PSRAM was not recovered")
-    if "hot_live=0" not in result["perf"] or "scale_mismatch=0" not in result["perf"]:
+    perf = dict(re.findall(r"(\w+)=([^ ]+)", result["perf"]))
+    # A moving game has no fixed reference frame. Interpolation can affect
+    # every pixel. Keep the default nearest-neighbour check strict.
+    mismatch = int(perf.get("scale_mismatch", "-1"))
+    if perf.get("hot_live") != "0" or not 0 <= mismatch <= (315 * 420 if args.ppa_fit else 0):
         raise RuntimeError("Memory/scaler check failed")
     if "live=0" not in result["jit_memory"]:raise RuntimeError("Executable memory was not recovered")
     if args.jit_memory == "mapped" and args.jit == "on":
@@ -207,5 +224,7 @@ try:
     if args.jit=="on" and not re.search(r"executed=[1-9]\d*",result["jit_stats"]):
         raise RuntimeError("No generated code executed")
     print(f"SCENE_FPS mean={result['mean']:.3f} median={result['median']:.3f} min={result['minimum']} max={result['maximum']}",flush=True)
+    if args.counter_fps:
+        print(f"SCENE_UPDATED frames={result['updated_frames']} seconds={result['counter_seconds']:.3f} fps={result['counter_fps']:.3f}",flush=True)
 finally:
     c.serial.close()

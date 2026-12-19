@@ -8,6 +8,7 @@
 #include "korvo_midi.h"
 #include "korvo_test_games.h"
 #include "korvo_board.h"
+#include "korvo_display.h"
 #include <dirent.h>
 #include <errno.h>
 #include <stdio.h>
@@ -43,7 +44,7 @@ static void *alloc_mem(void *ud, nj_size n)
     bool stack = n >= stack_bytes && n <= stack_bytes + 4 * NJ_OBJ_ALIGN;
     /* Keep thousands of aligned metadata blocks out of the system heap.
      * Counting payload bytes alone does not bound allocator fragmentation. */
-    if (s->hot_heap && n <= 49152)
+    if (s->hot_heap && stack)
         p = multi_heap_aligned_alloc(s->hot_heap, bytes, NJ_OBJ_ALIGN);
     bool internal = p != NULL;
     if (!p) p = heap_caps_aligned_alloc(NJ_OBJ_ALIGN,bytes,MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
@@ -117,7 +118,8 @@ static int now_datetime(void *ud, nj_datetime *out)
 }
 void korvo_port_update_view(korvo_port_state *s)
 {
-    launcher_view(s->width,s->height,&s->view_x,&s->view_y,&s->view_w,&s->view_h);
+    launcher_view_scale(s->width,s->height,&s->view_x,&s->view_y,&s->view_w,&s->view_h,
+                        &s->view_scale_int,&s->view_scale_frac);
     for (int i=0;i<s->view_w;++i) s->xmap[i] = i * s->width / s->view_w;
     for (int i=0;i<s->view_h;++i) s->ymap[i] = i * s->height / s->view_h;
     s->previous_valid = false;
@@ -152,6 +154,47 @@ void korvo_present(korvo_port_state *s)
 }
 
 #if KORVO_FAST_RENDER
+/* Stage each scaled source row in the executing core's task RAM, then copy
+ * the completed row to the PSRAM LCD framebuffer in one burst. The two cores
+ * can build disjoint destination-row bands while the VM core idles. */
+typedef struct {
+    const uint16_t *pixels;
+    uint16_t *lcd;
+    const uint16_t *xmap, *ymap;
+    int source_width, dx0, dx1, row0, row1, view_x, view_y;
+} scale_job;
+
+static void scale_range(scale_job *job, int first, int last)
+{
+    int previous_row = -1;
+    _Alignas(16) uint16_t line[400];
+    int count = job->dx1 - job->dx0;
+    for (int row = first; row < last; ++row) {
+        int sy = job->ymap[row];
+        if (sy != previous_row) {
+            const uint16_t *src = job->pixels + sy * job->source_width;
+            for (int col = job->dx0; col < job->dx1; ++col)
+                line[col - job->dx0] = src[job->xmap[col]];
+            previous_row = sy;
+        }
+        uint16_t *dst = job->lcd + (size_t)(job->view_y + row) * LCD_W +
+                        job->view_x + job->dx0;
+        memcpy(dst, line, (size_t)count * 2u);
+    }
+}
+
+static void scale_band(void *context, nj_u4 part)
+{
+    scale_job *job = context;
+    int rows = job->row1 - job->row0;
+    int middle = rows / 2;
+    if (middle < 1) middle = 1;
+    if (part)
+        scale_range(job, job->row0 + middle, job->row1);
+    else
+        scale_range(job, job->row0, job->row0 + middle);
+}
+
 static void present_rect(korvo_port_state *s, int x, int y, int w, int h)
 {
     if (!s->pixels) return;
@@ -171,13 +214,14 @@ static void present_rect(korvo_port_state *s, int x, int y, int w, int h)
             if (s->probes_valid && probes[at]!=s->probes[at]) changed=true;
         }
     }
-    /* A changed sample proves a full update is needed, avoiding the row
-     * comparison. Keep the shadow current: invalidating it here would force
-     * a second LCD submission when the same frame is presented again. Samples
-     * never prove equality; skipping requires a complete byte comparison. */
+    /* A changed probe proves a full update is needed, avoiding the row
+     * comparison. Samples never prove equality; skipping requires a complete
+     * byte comparison. A changed full frame does not pay a 150 KiB shadow copy
+     * before scaling: the probe result already proves it changed, and leaving
+     * the shadow stale only costs one refresh when the next full frame is
+     * unchanged, which then rebuilds the shadow and may skip duplicates. */
     if (full && changed) {
-        memcpy(s->previous_pixels,s->pixels,s->width*s->height*2);
-        s->previous_valid=true;
+        s->previous_valid = false;
         first=y0; last=y1;
     } else if (!s->previous_valid) {
         first=y0; last=y1;
@@ -209,6 +253,31 @@ static void present_rect(korvo_port_state *s, int x, int y, int w, int h)
         ++s->updated_frames;
         return;
     }
+    if (s->view_scale_int > 0 &&
+        (s->view_w != s->width || s->view_h != s->height)) {
+        if (korvo_display_scale_ppa(s->pixels, s->width, s->height,
+                                    s->view_x, s->view_y,
+                                    s->view_scale_int, s->view_scale_frac)) {
+            korvo_flush_rect(s->view_x, s->view_y, s->view_w, s->view_h);
+            ++s->updated_frames;
+            return;
+        }
+        /* PPA refused or was unavailable after will_update skipped the old
+         * buffer copy: overwrite the complete view with the exact CPU scaler. */
+        uint16_t *lcd = korvo_lcd();
+        scale_job full = {
+            .pixels = s->pixels, .lcd = lcd, .xmap = s->xmap, .ymap = s->ymap,
+            .source_width = s->width, .dx0 = 0, .dx1 = s->view_w,
+            .row0 = 0, .row1 = s->view_h, .view_x = s->view_x, .view_y = s->view_y,
+        };
+        if (korvo_parallel_enabled() && (long long)s->view_w * s->view_h >= 8192)
+            korvo_parallel_run(NULL, scale_band, &full, 2u);
+        else
+            scale_range(&full, 0, s->view_h);
+        korvo_flush_rect(s->view_x, s->view_y, s->view_w, s->view_h);
+        ++s->updated_frames;
+        return;
+    }
     if (s->view_w == 2*s->width && s->view_h == 2*s->height &&
         korvo_display_scale2(s->pixels, s->width, s->height, x0, first,
                             x1-x0, last-first, s->view_x+dx0, s->view_y+dy0)) {
@@ -216,20 +285,17 @@ static void present_rect(korvo_port_state *s, int x, int y, int w, int h)
         ++s->updated_frames;
         return;
     }
-    int previous_row=-1;
-    /* Stage each scaled source row in internal task RAM. Bulk copies avoid
-     * slow individual halfword writes to the PSRAM LCD framebuffer. */
-    uint16_t line[400];
-    for (int row=dy0;row<dy1;++row) {
-        uint16_t *dst=korvo_lcd()+(s->view_y+row)*LCD_W+s->view_x+dx0;
-        int sy=s->ymap[row];
-        if (sy!=previous_row) {
-            const uint16_t *src=s->pixels+sy*s->width;
-            for (int col=dx0;col<dx1;++col) line[col-dx0]=src[s->xmap[col]];
-        }
-        memcpy(dst,line,(dx1-dx0)*2);
-        previous_row=sy;
-    }
+    korvo_display_will_update(s->view_x+dx0,s->view_y+dy0,dx1-dx0,dy1-dy0);
+    uint16_t *lcd = korvo_lcd();
+    scale_job job = {
+        .pixels = s->pixels, .lcd = lcd, .xmap = s->xmap, .ymap = s->ymap,
+        .source_width = s->width, .dx0 = dx0, .dx1 = dx1,
+        .row0 = dy0, .row1 = dy1, .view_x = s->view_x, .view_y = s->view_y,
+    };
+    if (korvo_parallel_enabled() && (dy1 - dy0) * (dx1 - dx0) >= 8192)
+        korvo_parallel_run(NULL, scale_band, &job, 2u);
+    else
+        scale_range(&job, dy0, dy1);
     korvo_flush_rect(s->view_x+dx0,s->view_y+dy0,dx1-dx0,dy1-dy0);
     ++s->updated_frames;
 }
@@ -405,12 +471,18 @@ void korvo_port_init(nj_port *p, korvo_port_state *s, int width, int height)
 {
     memset(s, 0, sizeof(*s)); s->width = width; s->height = height;
 #if KORVO_INTERNAL_HOT_DATA
-    /* A bounded private heap leaves a contiguous system reserve for file
-     * locks, queues and audio tasks, even after a sprite-heavy loading phase. */
+    /* Two operand stacks fit in the normal menu headroom. Reserve space
+     * for the allocation headers as well as the stack payload, and leave
+     * internal SRAM for audio, drivers and the optional internal JIT. */
     size_t free_internal = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-    size_t pool_bytes = free_internal >= 256 * 1024 ? 32 * 1024 : 0;
     size_t largest = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-    if (pool_bytes + 4096 > largest) pool_bytes = 0;
+    size_t reserve = 128u * 1024u;
+    if (korvo_jit_enabled() && !strcmp(korvo_jit_memory_name(), "internal"))
+        reserve += 32u * 1024u;
+    size_t per_stack = (size_t)NJ_MAX_STACK_SLOTS * sizeof(nj_value) + 2048u;
+    size_t pool_bytes = 2u * per_stack;
+    while (pool_bytes && (pool_bytes + reserve > free_internal || pool_bytes + 4096u > largest))
+        pool_bytes -= per_stack;
     if (pool_bytes) {
         s->hot_pool = heap_caps_malloc(pool_bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
         if (s->hot_pool) s->hot_heap = multi_heap_register(s->hot_pool, pool_bytes);
@@ -437,6 +509,10 @@ void korvo_port_init(nj_port *p, korvo_port_state *s, int width, int height)
     korvo_ppa_reset();
     if (korvo_parallel_enabled()) p->parallel_for = korvo_parallel_run;
     p->gfx_fill_rect = korvo_simd_fill_rect;
+#if NJ_ENABLE_GFX_ACCEL
+    p->gfx_accel = korvo_gfx_accel_get();
+    p->gfx_accel_ud = NULL;
+#endif
     korvo_jit_port(p);
     korvo_media_port(p);
     korvo_midi_port(p, s);

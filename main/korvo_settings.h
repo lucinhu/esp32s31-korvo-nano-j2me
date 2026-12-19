@@ -16,3 +16,5 @@ esp_err_t korvo_settings_load_simd(bool *enabled);
 esp_err_t korvo_settings_save_simd(bool enabled);
 esp_err_t korvo_settings_load_ppa(bool *enabled);
 esp_err_t korvo_settings_save_ppa(bool enabled);
+esp_err_t korvo_settings_load_ppa_scale(bool *enabled);
+esp_err_t korvo_settings_save_ppa_scale(bool enabled);

@@ -24,6 +24,7 @@ typedef struct korvo_port_state {
     uint16_t *previous_pixels;
     uint16_t xmap[LAUNCHER_VIEW_W], ymap[LAUNCHER_VIEW_H];
     int view_x, view_y, view_w, view_h;
+    int view_scale_int, view_scale_frac;
     bool previous_valid;
     bool probes_valid;
     uint16_t probes[9];
@@ -39,5 +40,7 @@ void launcher_pump(void);
 int launcher_event(nj_event *event);
 int launcher_push(const nj_event *event);
 void launcher_view(int width, int height, int *x, int *y, int *w, int *h);
+void launcher_view_scale(int width, int height, int *x, int *y, int *w, int *h,
+                         int *scale_int, int *scale_frac);
 void launcher_fps_present(bool frame_changed);
 bool launcher_fps_bounds(int *x, int *y, int *w, int *h);

@@ -1,0 +1,180 @@
+{
+  "conditions": {
+    "device": "ESP32-S31-Korvo-1 rev0",
+    "port": "/dev/ttyUSB0",
+    "screen": "240x320",
+    "scale": "fit (MAX SIZE, 324x432 view)",
+    "volume": 40,
+    "memory": "mapped (JIT pool)",
+    "parallel": true,
+    "simd": true,
+    "ppa_fill": true,
+    "jit": "off except jit_on entries",
+    "rms": "fresh per run",
+    "firmware": "6,498,016 bytes, SHA-256 9a9451b5e76b7849b690a2ad2541ceecdbe64bd7c0a6a7d3223a57483b078bf9"
+  },
+  "cpu_jit_off": {
+    "elapsed_us": 4729112,
+    "present_us": 574845,
+    "native_crc": "ab778424",
+    "lcd_crc": "38635ddc",
+    "checksum": "-1082513742",
+    "parallel": {
+      "jobs": 120,
+      "worker_us": 505113,
+      "main_us": 512864,
+      "wait_us": 326
+    },
+    "note": "Earlier repeats 4.614-4.735 s; canonical final round 4.729 s"
+  },
+  "cpu_jit_on": {
+    "elapsed_us": 3100375,
+    "present_us": 1472973,
+    "native_crc": "ab778424",
+    "lcd_crc": "38635ddc",
+    "checksum": "-1082513742",
+    "jit_stats": {
+      "compiled": 22,
+      "executed": 16761,
+      "bytecodes": 11234783,
+      "declined": 29,
+      "code_bytes": 4648
+    },
+    "jit_memory": {
+      "allocations": 22,
+      "commits": 22,
+      "live": 0
+    },
+    "jit_pool": {
+      "memory": "mapped",
+      "reserved": 262144,
+      "live": 0,
+      "released": 1
+    }
+  },
+  "mixed_jit_off": {
+    "elapsed_us": 706369,
+    "kernel_ms": 402,
+    "native_crc": "066e64a1",
+    "lcd_crc": "a90166e1",
+    "checksum": "553f49c9"
+  },
+  "mixed_jit_on": {
+    "elapsed_us": 337508,
+    "kernel_ms": 31,
+    "native_crc": "066e64a1",
+    "lcd_crc": "a90166e1",
+    "checksum": "553f49c9",
+    "jit_stats": {
+      "compiled": 13,
+      "executed": 270,
+      "bytecodes": 2082671,
+      "declined": 5,
+      "code_bytes": 5002
+    },
+    "jit_memory": {
+      "allocations": 13,
+      "commits": 13,
+      "live": 0
+    },
+    "jit_pool": {
+      "memory": "mapped",
+      "reserved": 262144,
+      "live": 0,
+      "released": 1
+    }
+  },
+  "render_jit_off": {
+    "elapsed_us": 5931010,
+    "present_us": 3085186,
+    "native_crc": "282f04ab",
+    "lcd_crc": "b941b13c",
+    "note": "240 frames; LCD refresh bound"
+  },
+  "rgb_blit_simd_on": {
+    "elapsed_us": 7857569,
+    "present_us": 805409,
+    "alpha0_ms": 2322,
+    "alpha1_ms": 2742,
+    "draws": 640,
+    "pixels_per_draw": 76800,
+    "native_crc": "c38d6c75",
+    "lcd_crc": "034e57c8",
+    "parallel": {
+      "jobs": 1570,
+      "worker_us": 5881865,
+      "main_us": 6239478,
+      "wait_us": 33194
+    }
+  },
+  "rgb_blit_simd_off": {
+    "elapsed_us": 8039548,
+    "present_us": 800769,
+    "alpha0_ms": 2480,
+    "alpha1_ms": 2868,
+    "native_crc": "c38d6c75",
+    "lcd_crc": "034e57c8"
+  },
+  "m3g_jit_off": {
+    "elapsed_us": 12342186,
+    "present_us": 246748,
+    "phases_ms": {
+      "flat": 1482,
+      "gouraud": 1701,
+      "nearest": 2563,
+      "linear_alpha": 5124
+    },
+    "phase_checksums": {
+      "flat": "90d8f7d5",
+      "gouraud": "7258cc7a",
+      "nearest": "b5434e2f",
+      "linear_alpha": "ea2871f1"
+    },
+    "native_crc": "c4e65f9a",
+    "lcd_crc": "658aacbb",
+    "parallel": {
+      "jobs": 579,
+      "worker_us": 9293080,
+      "main_us": 9376678,
+      "wait_us": 79867
+    }
+  },
+  "pipeline_jit_off": {
+    "elapsed_us": 8798214,
+    "present_us": 1396860,
+    "phases_ms": [
+      1135,
+      1209,
+      2244,
+      3964
+    ],
+    "phase_checksums": [
+      "1234abcd",
+      "5d5c986",
+      "cfb00fa2",
+      "23546799"
+    ],
+    "native_crc": "e63265e6",
+    "lcd_crc": "12a59829",
+    "parallel": {
+      "jobs": 194,
+      "worker_us": 814434,
+      "main_us": 826348,
+      "wait_us": 537
+    }
+  },
+  "device_tests": {
+    "displaytest": "DISPLAY_TEST frames=90 mismatches=0",
+    "paralleltest": [
+      "DISPLAY buffers=2 rgb_dma=1 burst=64 submitted=1119 completed=1119 dma_copies=125 cpu_copies=0 copy_skips=994 timeouts=0 dma2d_copies=125 game_blits=0 ppa_scalings=0 wait_us=4287699 sync_us=184777",
+      "PARALLEL_TEST rounds=300 mismatches=0 caller_core=0 worker_core=1"
+    ],
+    "simdtest": "SIMD_TEST rounds=128 mismatches=0 core=1 blocks128=83776",
+    "smoke_psram_after": [
+      15215760,
+      15215760,
+      15215760
+    ],
+    "smoke_key_pointer_audio": "PASS (SMOKE_PASS, DEMO_KEY_DOWN=-5, DEMO_KEY_UP=-5, DEMO_POINTER=100,140, audio tones=2)"
+  }
+}

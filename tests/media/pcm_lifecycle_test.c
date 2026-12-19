@@ -18,7 +18,9 @@ int main(int argc, char **argv)
     nj_port port;
     assert(nj_port_headless(&port) == NJ_OK);
     port.log = capture;
-    nj_run_opts opts = { .jar_path = argv[1], .heap_bytes = 1024 * 1024, .run_frames = 300 };
+    /* Leave enough frames for the MIDlet thread's 160 ms sleep to finish even
+     * on a fast headless host; 300 frames already ended before the sleep. */
+    nj_run_opts opts = { .jar_path = argv[1], .heap_bytes = 1024 * 1024, .run_frames = 10000 };
     assert(nj_run(&port, &opts) == 0);
     assert(completed);
     assert(nj_port_headless_pcm_frames(&port) == 32);

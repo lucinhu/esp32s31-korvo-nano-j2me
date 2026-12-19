@@ -27,10 +27,26 @@ static int x0, y0, x1, y1;
 static unsigned submitted, completed, dma_copies, cpu_copies, timeouts;
 static unsigned direct_copies, scaled_copies;
 static unsigned ppa_scalings;
-static uint64_t sync_us;
+static uint64_t sync_us, wait_us;
+static bool expect_update;
+static int expect_x0, expect_y0, expect_x1, expect_y1;
+static unsigned copy_skips;
 static bool exact_scale2;
 static bool pending_frame;
 static void finish_pending(void);
+
+/* Declare the rectangle the caller is about to overwrite. If it fully covers
+ * the previous frame's dirty rectangle, the new draw buffer needs no copy of
+ * the old contents there: the caller will replace every pixel in it. */
+void korvo_display_will_update(int x, int y, int w, int h)
+{
+    if (w <= 0 || h <= 0) return;
+    int left = x < 0 ? 0 : x, top = y < 0 ? 0 : y;
+    int right = x + w > LCD_W ? LCD_W : x + w;
+    int bottom = y + h > LCD_H ? LCD_H : y + h;
+    expect_update = left < right && top < bottom;
+    expect_x0 = left; expect_y0 = top; expect_x1 = right; expect_y1 = bottom;
+}
 
 static bool IRAM_ATTR copy_complete(async_color_convert_handle_t client,
                                     async_color_convert_event_data_t *event, void *context)
@@ -86,44 +102,55 @@ static bool IRAM_ATTR frame_complete(esp_lcd_panel_handle_t lcd,
  * while the LCD switches frames. No borrowed VM surface survives present. */
 static void finish_pending(void)
 {
+    bool covered = expect_update &&
+                   expect_x0 <= x0 && expect_y0 <= y0 &&
+                   expect_x1 >= x1 && expect_y1 >= y1;
+    expect_update = false;
     if (!pending_frame) return;
     uint16_t *ready = draw;
+    int64_t wait_start = esp_timer_get_time();
     if (xSemaphoreTake(frame_done, pdMS_TO_TICKS(250)) != pdTRUE) {
         ++timeouts;
         /* Reusing a queued/scanning buffer would tear: fail instead. */
         ESP_LOGE(TAG, "RGB framebuffer release timed out; refusing unsafe reuse");
         ESP_ERROR_CHECK(ESP_ERR_TIMEOUT);
     }
+    wait_us += esp_timer_get_time() - wait_start;
     ++completed;
     unsigned released = front;
     front ^= 1u;
     draw = frames[released];
     int w = x1 - x0, h = y1 - y0;
     int64_t sync_start = esp_timer_get_time();
-    bool copied = copy_rectangle(draw, ready, LCD_W, LCD_H, x0, y0,
-                                  LCD_W, LCD_H, x0, y0, w, h);
-    if (copied) ++direct_copies;
-    if (!copied && copy_client) {
-        ppa_srm_oper_config_t copy = {
-            .in = {.buffer = ready, .pic_w = LCD_W, .pic_h = LCD_H,
-                   .block_w = w, .block_h = h,
-                   .block_offset_x = x0, .block_offset_y = y0,
-                   .srm_cm = PPA_SRM_COLOR_MODE_RGB565},
-            .out = {.buffer = draw, .buffer_size = LCD_W * LCD_H * 2,
-                    .pic_w = LCD_W, .pic_h = LCD_H,
-                    .block_offset_x = x0, .block_offset_y = y0,
-                    .srm_cm = PPA_SRM_COLOR_MODE_RGB565},
-            .rotation_angle = PPA_SRM_ROTATION_ANGLE_0,
-            .scale_x = 1.0f, .scale_y = 1.0f,
-            .mode = PPA_TRANS_MODE_BLOCKING,
-        };
-        copied = ppa_do_scale_rotate_mirror(copy_client, &copy) == ESP_OK;
-    }
-    if (copied) ++dma_copies;
-    else {
-        ++cpu_copies;
-        for (int row = y0; row < y1; ++row)
-            memcpy(draw + row * LCD_W + x0, ready + row * LCD_W + x0, w * 2);
+    bool copied = false;
+    if (covered) {
+        ++copy_skips;
+    } else {
+        copied = copy_rectangle(draw, ready, LCD_W, LCD_H, x0, y0,
+                                LCD_W, LCD_H, x0, y0, w, h);
+        if (copied) ++direct_copies;
+        if (!copied && copy_client) {
+            ppa_srm_oper_config_t copy = {
+                .in = {.buffer = ready, .pic_w = LCD_W, .pic_h = LCD_H,
+                       .block_w = w, .block_h = h,
+                       .block_offset_x = x0, .block_offset_y = y0,
+                       .srm_cm = PPA_SRM_COLOR_MODE_RGB565},
+                .out = {.buffer = draw, .buffer_size = LCD_W * LCD_H * 2,
+                        .pic_w = LCD_W, .pic_h = LCD_H,
+                        .block_offset_x = x0, .block_offset_y = y0,
+                        .srm_cm = PPA_SRM_COLOR_MODE_RGB565},
+                .rotation_angle = PPA_SRM_ROTATION_ANGLE_0,
+                .scale_x = 1.0f, .scale_y = 1.0f,
+                .mode = PPA_TRANS_MODE_BLOCKING,
+            };
+            copied = ppa_do_scale_rotate_mirror(copy_client, &copy) == ESP_OK;
+        }
+        if (copied) ++dma_copies;
+        else {
+            ++cpu_copies;
+            for (int row = y0; row < y1; ++row)
+                memcpy(draw + row * LCD_W + x0, ready + row * LCD_W + x0, w * 2);
+        }
     }
     pending_frame = false;
     sync_us += esp_timer_get_time() - sync_start;
@@ -173,6 +200,7 @@ void korvo_flush(void) { korvo_flush_rect(0, 0, LCD_W, LCD_H); }
 bool korvo_display_blit(const uint16_t *source, int width, int height,
                         int sx, int sy, int w, int h, int dx, int dy)
 {
+    korvo_display_will_update(dx, dy, w, h);
     bool copied = copy_rectangle(korvo_lcd(), source, width, height, sx, sy,
                                   LCD_W, LCD_H, dx, dy, w, h);
     if (copied) ++scaled_copies;
@@ -200,8 +228,45 @@ static bool srm_rectangle(uint16_t *destination, int destination_width, int dest
 bool korvo_display_scale2(const uint16_t *source, int width, int height,
                           int sx, int sy, int w, int h, int dx, int dy)
 {
-    if (!exact_scale2 || !srm_rectangle(korvo_lcd(), LCD_W, LCD_H, source, width, height,
-                                        sx, sy, w, h, dx, dy, 2)) return false;
+    if (!exact_scale2) return false;
+    korvo_display_will_update(dx, dy, w * 2, h * 2);
+    if (!srm_rectangle(korvo_lcd(), LCD_W, LCD_H, source, width, height,
+                       sx, sy, w, h, dx, dy, 2)) return false;
+    ++ppa_scalings;
+    return true;
+}
+
+/* Scale a complete RGB565 source into the destination LCD rect with PPA SRM.
+ * S31 exposes only a 4-bit fractional scaling coefficient, so the caller
+ * chooses a view whose dimensions equal n*size + (k*size)/16.  PPA SRM is an
+ * interpolation path and intentionally differs from the CPU nearest sampler;
+ * it is only entered when ppascale is enabled. */
+bool korvo_display_scale_ppa(const uint16_t *source, int width, int height,
+                             int dx, int dy, int scale_int, int scale_frac)
+{
+    if (!copy_client || !source || width <= 0 || height <= 0 ||
+        scale_int < 1 || scale_frac < 0 || scale_frac > 15) return false;
+    int out_w = width * scale_int + (width * scale_frac) / 16;
+    int out_h = height * scale_int + (height * scale_frac) / 16;
+    if (out_w <= 0 || out_h <= 0 || dx < 0 || dy < 0 ||
+        dx + out_w > LCD_W || dy + out_h > LCD_H) return false;
+    korvo_display_will_update(dx, dy, out_w, out_h);
+    uint16_t *destination = korvo_lcd();
+    ppa_srm_oper_config_t scale = {
+        .in = {.buffer = source, .pic_w = width, .pic_h = height,
+               .block_w = width, .block_h = height,
+               .block_offset_x = 0, .block_offset_y = 0,
+               .srm_cm = PPA_SRM_COLOR_MODE_RGB565},
+        .out = {.buffer = destination, .buffer_size = LCD_W * LCD_H * 2,
+                .pic_w = LCD_W, .pic_h = LCD_H,
+                .block_offset_x = dx, .block_offset_y = dy,
+                .srm_cm = PPA_SRM_COLOR_MODE_RGB565},
+        .rotation_angle = PPA_SRM_ROTATION_ANGLE_0,
+        .scale_x = (float)scale_int + (float)scale_frac / 16.0f,
+        .scale_y = (float)scale_int + (float)scale_frac / 16.0f,
+        .mode = PPA_TRANS_MODE_BLOCKING,
+    };
+    if (ppa_do_scale_rotate_mirror(copy_client, &scale) != ESP_OK) return false;
     ++ppa_scalings;
     return true;
 }
@@ -271,9 +336,9 @@ void korvo_display_accel_test(void)
 void korvo_display_stats(void)
 {
     finish_pending();
-    printf("DISPLAY buffers=2 rgb_dma=1 burst=64 submitted=%u completed=%u dma_copies=%u cpu_copies=%u timeouts=%u dma2d_copies=%u game_blits=%u ppa_scalings=%u sync_us=%llu\n",
-           submitted, completed, dma_copies, cpu_copies, timeouts, direct_copies, scaled_copies,
-           ppa_scalings, (unsigned long long)sync_us);
+    printf("DISPLAY buffers=2 rgb_dma=1 burst=64 submitted=%u completed=%u dma_copies=%u cpu_copies=%u copy_skips=%u timeouts=%u dma2d_copies=%u game_blits=%u ppa_scalings=%u wait_us=%llu sync_us=%llu\n",
+           submitted, completed, dma_copies, cpu_copies, copy_skips, timeouts, direct_copies, scaled_copies,
+           ppa_scalings, (unsigned long long)wait_us, (unsigned long long)sync_us);
 }
 
 void korvo_display_test(unsigned count)

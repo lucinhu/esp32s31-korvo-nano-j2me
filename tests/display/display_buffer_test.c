@@ -177,6 +177,11 @@ int main(void)
     for (int y = 0; y < 34; ++y) for (int x = 0; x < 62; ++x)
         expected[(y+11)*LCD_W+x+13] = source[(y/2+5)*64+x/2+3];
     korvo_flush_rect(13, 11, 62, 34); coherent();
+    for (unsigned i = 0; i < 64*32; ++i) source[i] = (uint16_t)(i*37);
+    assert(korvo_display_scale_ppa(source, 64, 32, 13, 11, 2, 0));
+    for (int y = 0; y < 64; ++y) for (int x = 0; x < 128; ++x)
+        expected[(y+11)*LCD_W+x+13] = source[(y/2)*64+x/2];
+    korvo_flush_rect(13, 11, 128, 64); coherent();
     for (unsigned i = 0; i < 500; ++i) {
         unsigned before = submissions;
         korvo_display_begin(); korvo_display_begin();

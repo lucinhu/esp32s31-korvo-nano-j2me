@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-18",
+  "device": "ESP32-S31-Korvo-1 rev0",
+  "cpu_mhz": 320,
+  "psram_mhz": 250,
+  "core_base_commit": "057c554e46bae628f7e70dcabc188ac4d814cadf",
+  "core_local_commits": [
+    "c980a40f",
+    "bbce0536"
+  ],
+  "firmware_bytes": 6460384,
+  "firmware_sha256": "6ec083eaf4fd7c577c3cb2c544129d870a9d0664d63667e8f26c30536d4194d0",
+  "jbenchmark_optimized": {
+    "JBenchmark 1": {
+      "score": 2069,
+      "subscores": {
+        "Text": 430,
+        "2D Shapes": 423,
+        "3D Shapes": 355,
+        "Fill Rate": 264
+      }
+    },
+    "JBenchmark 2": {
+      "score": 218,
+      "subscores": {
+        "Image manipulation": 85,
+        "Text": 283,
+        "Sprites": 569,
+        "3D Transform": 85
+      }
+    },
+    "JBenchmark 3D": {
+      "HQ": 132,
+      "LQ": 193,
+      "triangles_per_second": 19890,
+      "ktexels_per_second": 3378
+    },
+    "JBenchmark HD": {
+      "smooth_triangles_per_second": 25845,
+      "textured_triangles_per_second": 24427,
+      "fill_rate": "Failed",
+      "gaming": 76,
+      "gaming_fps": 2.5,
+      "bilinear_percent": 92,
+      "subpixel_percent": 99,
+      "trilinear": "Failed/Not supported",
+      "z_buffer": "Failure (7 bit)"
+    }
+  },
+  "fixture_results": "fixture-results.json",
+  "device_tests": {
+    "displaytest_90_mismatches": 0,
+    "paralleltest_300_mismatches": 0,
+    "simdtest_128_mismatches": 0,
+    "smoke_psram_after": 15215888
+  },
+  "host_tests": {
+    "adapter": 4,
+    "media": 4,
+    "upstream_targeted": [
+      "test_m3g",
+      "test_gfx",
+      "test_gfx_triangles",
+      "test_m3g_parallel",
+      "test_lcdui"
+    ]
+  },
+  "jbenchmark_jit_on": {
+    "JBenchmark 1": {
+      "score": 2039,
+      "subscores": {
+        "Text": 429,
+        "2D Shapes": 427,
+        "3D Shapes": 345,
+        "Fill Rate": 233
+      }
+    },
+    "JBenchmark 2": {
+      "score": 287,
+      "subscores": {
+        "Image manipulation": 110,
+        "Text": 277,
+        "Sprites": 567,
+        "3D Transform": 263
+      }
+    }
+  },
+  "fixture_results_jit": {
+    "cpu_jit_off_us": 4856059,
+    "cpu_jit_on_us": 3109046,
+    "mixed_kernel_jit_off_ms": 397,
+    "mixed_kernel_jit_on_ms": 30
+  }
+}

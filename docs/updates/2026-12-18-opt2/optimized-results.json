@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-18",
+  "round": "opt2",
+  "device": "ESP32-S31-Korvo-1 rev0",
+  "cpu_mhz": 320,
+  "psram_mhz": 250,
+  "core_base_commit": "057c554e46bae628f7e70dcabc188ac4d814cadf",
+  "core_local_commits": [
+    "c980a40f9d7b3f42017c512b4bfedd5554308215",
+    "bbce0536cdb211101040602f4d3d49ba8e1283a6",
+    "6d3f129848be3a07bbebd232d2b2aaca01a62cc8",
+    "7be7d10233e66a953c19cc5a055f7e2f7b6a3301"
+  ],
+  "core_local_commits_unpushed": true,
+  "firmware_bytes": 6498016,
+  "firmware_sha256": "9a9451b5e76b7849b690a2ad2541ceecdbe64bd7c0a6a7d3223a57483b078bf9",
+  "conditions": {
+    "screen": "240x320",
+    "scale": "fit (MAX SIZE, 324x432)",
+    "volume": 40,
+    "fps_overlay": false,
+    "jit": "off except jbenchmark_jit_on",
+    "memory": "mapped",
+    "identity": "nokia6230",
+    "heap_mib": 10,
+    "rms": "fresh per run",
+    "parallel": true,
+    "simd": true,
+    "ppa_fill": true
+  },
+  "jbenchmark_optimized": {
+    "JBenchmark 1": {
+      "score": 2022,
+      "subscores": {
+        "Text": 429,
+        "2D Shapes": 427,
+        "3D Shapes": 342,
+        "Fill Rate": 205
+      }
+    },
+    "JBenchmark 2": {
+      "score": 236,
+      "subscores": {
+        "Image manipulation": 118,
+        "Text": 282,
+        "Sprites": 567,
+        "3D Transform": 90
+      }
+    },
+    "JBenchmark 3D": {
+      "HQ": 149,
+      "LQ": 221,
+      "triangles_per_second": 17104,
+      "ktexels_per_second": 3184
+    },
+    "JBenchmark HD": {
+      "smooth_triangles_per_second": 23382,
+      "textured_triangles_per_second": 23418,
+      "fill_rate": "Failed",
+      "gaming": 81,
+      "gaming_fps": 2.7,
+      "bilinear_percent": 92,
+      "subpixel_percent": 99,
+      "trilinear": "Failed/Not supported",
+      "z_buffer": "Failure (7 bit)",
+      "repeat_check": {
+        "smooth_triangles_per_second": 23379,
+        "textured_triangles_per_second": 23417,
+        "gaming": 81,
+        "gaming_fps": 2.7
+      }
+    }
+  },
+  "fixture_results": "fixture-results.json",
+  "device_tests": {
+    "displaytest_90_mismatches": 0,
+    "paralleltest_300_mismatches": 0,
+    "simdtest_128_mismatches": 0,
+    "smoke_psram_after": [
+      15215760,
+      15215760,
+      15215760
+    ],
+    "smoke_pass": true,
+    "final_device_state": {
+      "running": 0,
+      "res": "240x320",
+      "scale": "fit",
+      "volume": 40,
+      "fps": "on",
+      "jit": "off",
+      "memory": "mapped",
+      "parallel": "on",
+      "simd": "on",
+      "ppafill": "on"
+    }
+  },
+  "host_tests": {
+    "scaler_frames": 3600,
+    "adapter": 4,
+    "media": 4,
+    "upstream_targeted": [
+      "test_m3g",
+      "test_m3g_targets",
+      "test_gfx_triangles",
+      "test_m3g_parallel",
+      "test_m3g_depth",
+      "test_m3g_depth_compare",
+      "test_m3g_projection_depth",
+      "test_m3g_alpha",
+      "test_lcdui",
+      "test_gfx"
+    ],
+    "upstream_accel": [
+      "test_m3g",
+      "test_m3g_parallel",
+      "test_lcdui",
+      "test_gfx_accel_1"
+    ]
+  },
+  "jbenchmark_jit_on": {
+    "JBenchmark 1": {
+      "score": 1967,
+      "subscores": {
+        "Text": 430,
+        "2D Shapes": 424,
+        "3D Shapes": 323,
+        "Fill Rate": 189
+      }
+    },
+    "JBenchmark 2": {
+      "score": 295,
+      "subscores": {
+        "Image manipulation": 115,
+        "Text": 286,
+        "Sprites": 566,
+        "3D Transform": 284
+      }
+    }
+  },
+  "fixture_results_jit": {
+    "cpu_jit_off_us": 4729112,
+    "cpu_jit_on_us": 3100375,
+    "mixed_kernel_jit_off_ms": 402,
+    "mixed_kernel_jit_on_ms": 31
+  }
+}

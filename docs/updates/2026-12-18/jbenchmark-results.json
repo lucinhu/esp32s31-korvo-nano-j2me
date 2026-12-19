@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-18",
+  "device": "ESP32-S31-Korvo-1 rev0",
+  "cpu_mhz": 320,
+  "psram_mhz": 250,
+  "core_version": "0.5.68",
+  "core_commit": "057c554e46bae628f7e70dcabc188ac4d814cadf",
+  "core_describe": "v0.5.68-5-g057c554e",
+  "idf_version": "6.3.0",
+  "firmware_bytes": 6459344,
+  "firmware_sha256": "2ad0af0aadce63b6e6cf8440fa46f6db689243663453583932cd6feeca267b93",
+  "conditions": {
+    "resolution": [
+      240,
+      320
+    ],
+    "display_scaling": "aspect-fit MAX SIZE, 324x432",
+    "pixel_perfect": false,
+    "fps_overlay": false,
+    "jit": "off",
+    "device_profile": "nokia6230",
+    "java_heap_kib": 10240,
+    "rms": "fresh per benchmark run",
+    "screenshots": "captured after timed tests; native VM framebuffer, not LCD photograph",
+    "rendering": "software M3G, RGB GDMA double buffering and PPA DMA dirty-copy presenter",
+    "parallel": true,
+    "simd": true,
+    "ppa_fill": true,
+    "volume": 70
+  },
+  "packages_manifest": "jbenchmark-packages.json",
+  "results": [
+    {
+      "suite": "JBenchmark 1",
+      "version": "1.1.1",
+      "status": "completed",
+      "score": 2061,
+      "subscores": {
+        "Text": 428,
+        "2D Shapes": 422,
+        "3D Shapes": 345,
+        "Fill Rate": 231,
+        "Animation": 635
+      },
+      "image": "jbenchmark1-result.png",
+      "screenshots": "jbenchmark1-result*.png"
+    },
+    {
+      "suite": "JBenchmark 2",
+      "version": "2.1.1",
+      "status": "completed",
+      "score": 212,
+      "subscores": {
+        "Image manipulation": 85,
+        "Text": 279,
+        "Sprites": 575,
+        "3D Transform": 73,
+        "User interface": 421
+      },
+      "image": "jbenchmark2-result.png",
+      "screenshots": "jbenchmark2-result*.png"
+    },
+    {
+      "suite": "JBenchmark 3D",
+      "version": "3.1.0",
+      "status": "completed",
+      "scores": {
+        "HQ": 135,
+        "LQ": 193,
+        "triangles_per_second": 15892,
+        "ktexels_per_second": 3629
+      },
+      "image": "jbenchmark3d-result.png",
+      "screenshots": "jbenchmark3d-result*.png"
+    },
+    {
+      "suite": "JBenchmark HD",
+      "version": "4.0.3",
+      "status": "completed",
+      "scores": {
+        "smooth_triangles_per_second": 18260,
+        "textured_triangles_per_second": 17370,
+        "fill_rate": "Failed",
+        "gaming": 73,
+        "gaming_fps": 2.4
+      },
+      "quality": {
+        "bilinear": {
+          "status": "success",
+          "percent": 91
+        },
+        "trilinear": "failed/not supported",
+        "subpixel_perspective_correction": {
+          "status": "success",
+          "percent": 99
+        },
+        "z_buffer": {
+          "status": "failure",
+          "reported_bits": 7
+        }
+      },
+      "notes": [
+        "The Gaming scene now runs to completion and reports a score; it previously failed with a NullPointerException.",
+        "Fill rate reports Failed and the renderer still does not offer mipmapping or two texture units.",
+        "Form result rows are rendered as separate StringItems by the package; the result screenshots show each token on its own row."
+      ],
+      "image": "jbenchmarkhd-result.png",
+      "screenshots": "jbenchmarkhd-result*.png"
+    }
+  ]
+}

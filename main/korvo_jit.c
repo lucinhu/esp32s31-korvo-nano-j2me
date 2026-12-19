@@ -199,6 +199,21 @@ static void code_free(void *ud, void *p, nj_size n)
     heap_caps_free(header);
 }
 
+/* The Java arena and the JIT share PSRAM. Reserve the metadata and mapped
+ * pages before allocating the non-moving heap, including the page table's
+ * span bookkeeping. Internal code and probe-only runs need no mapped pool. */
+nj_size korvo_java_heap_bytes(void)
+{
+    if (!enabled) return NJ_MAX_HEAP;
+    size_t reserve = nj_jit_metadata_size();
+    if (mapped_memory && !probe_only) {
+        size_t page = CONFIG_MMU_PAGE_SIZE;
+        reserve += ((POOL_BYTES + page - 1) & ~(page - 1)) + sizeof(struct korvo_jit_arena);
+    }
+    reserve = (reserve + 4095u) & ~(size_t)4095u;
+    return reserve < NJ_MAX_HEAP / 2u ? NJ_MAX_HEAP - reserve : NJ_MAX_HEAP;
+}
+
 bool korvo_jit_enabled(void) { return enabled; }
 void korvo_jit_enable(bool value) { enabled = value; probe_only = false; }
 void korvo_jit_probe(void) { enabled = true; probe_only = true; }
@@ -207,6 +222,8 @@ void korvo_jit_port(nj_port *port)
 {
     ((korvo_port_state *)port->ud)->jit_mapped = mapped_memory;
     ((korvo_port_state *)port->ud)->jit_code_hash = 2166136261u;
+    /* No callbacks means the core skips construction of a disabled JIT. */
+    if (!enabled) return;
     port->code_alloc = code_alloc; port->code_commit = code_commit; port->code_free = code_free;
 }
 bool korvo_jit_memory_set(const char *name)
@@ -273,6 +290,7 @@ nj_u4 __wrap_nj_vm_destroy(nj_vm *vm)
     return __real_nj_vm_destroy(vm);
 }
 #else
+nj_size korvo_java_heap_bytes(void) { return NJ_MAX_HEAP; }
 bool korvo_jit_enabled(void) { return false; }
 void korvo_jit_enable(bool enabled) { (void)enabled; }
 void korvo_jit_probe(void) {}

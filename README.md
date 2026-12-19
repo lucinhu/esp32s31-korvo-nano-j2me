@@ -6,7 +6,34 @@ ESP32-S31（RISC-V）上的 J2ME 模拟器。板级配置来自 `esp32s31-korvo-
 
 未插 SD 卡时，启动日志会出现 SDMMC 超时，随后显示 `Flash FAT storage: /flash (ESP_OK)` 和 `FLASH READY`，继续使用 Flash。
 
-`third_party/nano_j2me` 是 [lucinhu/nano_j2me](https://github.com/lucinhu/nano_j2me) 的 Git 子模块。当前引用核心 `main` 的 `c6c618e`（0.5.6，2026-11-11）。最初从 `f835b44` 更新到 `e910b30`，保留并提交本地 `drawRGB` 借用像素、忽略源透明度及源目标重叠保护补丁（`00318b4`）；随后同步远程 0.5.6，并补齐 JBenchmark 所需的 Item 布局、Gauge 和 M3G 兼容修复。所有核心修改均已合入 `main`，临时分支已删除。板级适配仍放在主工程，已补齐新版 PIM、Samsung、UDP 和 x86-64 JIT 源码清单。版本对比、本地补丁、构建与实机验证记录见 [本次更新记录](docs/updates/2026-11-10/result.txt)，跑分见 [JBenchmark 实机记录](docs/JBENCHMARK.md)，双核、SIMD 和二维 DMA 优化见 [性能更新](docs/DUALCORE.md)。最新的 [继续优化记录](docs/REFINEMENT.md) 包含 Form 长列表滚动、控件硬件填充和 PPA 边缘填充优化；同一矩形填充测试较上一版耗时减少约 30%。2026-11-11 同步 Display 回调和蒙皮加载修复，并进一步优化 LCD 等待与重复帧提交，见 [显示优化记录](docs/FRAME_PIPELINE.md)。 同日修复慢速 GameCanvas 绘制与输入触发的地图闪烁，见 [鲁宾逊修复记录](docs/ROBINSON.md)。 随后的 [2D 性能分析](docs/2D_PERFORMANCE.md) 记录 GameCanvas 空闲提交优化、防闪烁回归、VM/JIT 执行方式及其他模拟器和论文的参考方向。
+`third_party/nano_j2me` 是 [lucinhu/nano_j2me](https://github.com/lucinhu/nano_j2me) 的 Git 子模块。主工程固定使用核心 [`e5a0f2d9`](https://github.com/lucinhu/nano_j2me/commit/e5a0f2d914f0cfc01c1d21d8258a2701b7d8bb5a)。该版本将 [Korvo 性能优化 `cdaa1e4c`](https://github.com/lucinhu/nano_j2me/commit/cdaa1e4c18563fba52b123640f780d850486f698) 与上游 `d79e9f4b` 的 Nokia 音频、音效和 Canvas 按键修复合并。下方 12 月 19 日的实机成绩来自合并前的 `cdaa1e4c`。
+
+2026-12-18 从 `c6c618e`（0.5.6）升级到 `057c554e`（0.5.68 后续版本），同时更新 IDF 组件依赖。详见[核心升级](docs/updates/2026-12-18/result.txt)、[首轮优化](docs/updates/2026-12-18-opt/result.txt)、[第二轮优化](docs/updates/2026-12-18-opt2/result.txt)、[设置和缩放开关](docs/updates/2026-12-19-opt3/result.txt)、[原像素渲染与内存优化](docs/updates/2026-12-19-opt4/result.md)及[双核分区和顶点缓存](docs/updates/2026-12-19-opt5/result.md)。此前 0.5.6 的同步、`drawRGB` 借用像素及 Item/Gauge/M3G 兼容修复保留在 [2026-11-10 更新记录](docs/updates/2026-11-10/result.txt)；性能演进另见 [双核、SIMD 与二维 DMA 优化](docs/DUALCORE.md)、[继续优化记录](docs/REFINEMENT.md)、[显示优化记录](docs/FRAME_PIPELINE.md)、[鲁宾逊修复记录](docs/ROBINSON.md) 与 [2D 性能分析](docs/2D_PERFORMANCE.md)。
+
+## 实机性能（JBenchmark）
+
+2026-12-19 在同一块板上以 240×320、PPA 等比缩放、双核开启、JIT 关闭重新对照。JBenchmark 3D 高画质从 184 升至 193，低画质从 304 升至 330，三角形吞吐从 30,168 升至 34,117 个/秒。《极品飞车16》旧金山赛道首轮从 5.37 升至 5.97 FPS，仍有明显卡顿。详见[本轮实机记录](docs/updates/2026-12-19-opt5/result.md)和[原始计时与校验值](docs/updates/2026-12-19-opt5/measurements.json)。
+
+2026-12-18 在 ESP32-S31-Korvo-1 rev0（CPU 320 MHz、PSRAM 250 MHz）上，以 nano_j2me 0.5.68 为基线，对同日首轮优化与第二轮最终固件分别实测；统一使用 240×320、MAX SIZE 等比缩放至 324×432、关闭 JIT 与 FPS 叠加、`nokia6230` 身份、10 MiB Java 堆、独立全新 RMS，3D 为软件渲染，parallel/SIMD/PPA 填充开启。结果均取自原生 VM 结果页截图并逐张确认，不是估算值；完整截图、子项与设置见 [实机跑分记录](docs/JBENCHMARK.md)、[首轮结构化数据](docs/updates/2026-12-18-opt/optimized-results.json) 与 [第二轮结构化数据](docs/updates/2026-12-18-opt2/optimized-results.json)。
+
+| 基准 | 版本 | 基线（0.5.68） | 首轮优化 | 第二轮优化（2026-12-18） |
+| --- | --- | --- | --- | --- |
+| JBenchmark 1 | 1.1.1 | 2061 | 2069 | **2022** |
+| JBenchmark 2 | 2.1.1 | 212 | 218 | **236** |
+| JBenchmark 3D | 3.1.0 | HQ 135 / LQ 193 | HQ 132 / LQ 193 | **HQ 149 / LQ 221** |
+| JBenchmark HD | 4.0.3 | 平滑 18,260/s、纹理 17,370/s、Gaming 73 | 平滑 25,845/s、纹理 24,427/s、Gaming 76 | **平滑 23,382/s、纹理 23,418/s、Gaming 81（2.7 fps）** |
+
+2026-12-18 第二轮最终固件为 nano_j2me 0.5.68 加四个本地核心提交 `c980a40f`、`bbce0536`、`6d3f1298`、`7be7d102`（当时尚未推送）。第二轮子项：JBenchmark 1 为 Text 429、2D Shapes 427、3D Shapes 342、Fill Rate 205；JBenchmark 2 为 Image manipulation 118、Text 282、Sprites 567、3D Transform 90；JBenchmark 3D 为 17,104 triangles/s、3,184 KTexels/s；JBenchmark HD 为双线性 92%、子像素透视 99%、三线性 Failed/Not supported、Z-buffer Failure (7 bit)、Fill rate Failed，复测为平滑 23,379/s、纹理 23,417/s、Gaming 81。JBenchmark 1 的 3D Shapes/Fill Rate 与 JBenchmark 2 的 Image manipulation 存在跨轮读数波动，表中按各轮结果页如实记录。
+
+固定夹具对照（JIT 关闭）：CPU 5.528 s→4.856 s→4.729 s；drawRGB 640 次 alpha=0 3.600 s→2.640 s→2.322 s、alpha=1 4.480 s→2.742 s；M3G 四阶段 23.078 s→18.034 s→12.342 s；FramePipelineBench 9.892 s→9.112 s→8.798 s（present_us 2.464 s→1.716 s→1.397 s）。JIT 开启时固定 CPU 夹具 3.100 s、混合内核 402 ms→31 ms；JBenchmark 1 为 1967、JBenchmark 2 为 295（3D Transform 90→284）。JIT 默认仍关闭，`jit on` 可在菜单启用。HD 的 Fill rate Failed、三线性过滤和 Z-buffer 7 bit 等兼容性限制保留。
+
+2026-12-19 固件更新（6,509,904 字节，SHA-256 `3c20ff5bcbffa865daadba982a4dcabdcf0917921f7da7ff2254ba010edec5ab`）新增主菜单设置界面、PPA 缩放/CPU 精确最近邻缩放开关，并吸收上游 JIT probe-mask 刷新与图像解码/HD 过滤优化；上表 JBenchmark 仍是 2026-12-18 第二轮固件（`9a9451...`）数据，未与新固件混用。2026-12-19 固定夹具（CPU 精确缩放，JIT 关）：CPU 4.629 s、FramePipelineBench 8.736 s、M3G 12.250 s；PPA 缩放模式下 `perf-cpu` 4.499 s（present 0.411 s，fit 视图为硬件可达的 315×420），详见 [2026-12-19 优化记录](docs/updates/2026-12-19-opt3/result.txt)。
+
+### 实机画面示例
+
+![ESP32-S31-Korvo-1 运行家园6](docs/images/device-home6-20261218.jpg)
+
+2026-12-18 用户提供的实拍画面：ESP32-S31-Korvo-1 运行《家园6之革命完美汉化版_索爱 K790系列(240x320)》，MAX SIZE 缩放、音量 40、FPS 叠加显示，画面约 17.0 FPS。
 
 ## 获取与编译
 
@@ -23,7 +50,7 @@ cd esp32s31-korvo-nano-j2me
 git submodule update --init --recursive
 ```
 
-需要支持 **esp32s31** 的 ESP-IDF，本机使用 `/home/lucinhu/esp/esp-idf/esp-idf-main`（IDF 6.2 开发版）。这不是 ESP32-S3 工程。
+需要支持 **esp32s31** 的 ESP-IDF，本机使用 `/home/lucinhu/esp/esp-idf/esp-idf-main`（IDF 6.3 开发版，当前解析版本 6.3.0）。这不是 ESP32-S3 工程。
 
 ```sh
 bash tools/idf.sh build
@@ -34,7 +61,9 @@ bash tools/idf.sh -p /dev/ttyUSB1 -b 115200 monitor
 
 烧录速率为 **2000000**，固件控制台为 **115200**。其他机器通过 `KORVO_IDF_PATH=/path/to/esp-idf` 指定工具链，或自行激活 IDF 后直接运行 `idf.py`。
 
-工程包含 `sdkconfig`、默认配置和 Board Manager 生成文件。LCD/SD/音频 GPIO 与参考工程一致。16 MiB Flash 的应用分区为 8 MiB；`j2me` FAT 分区从 `0x810000` 开始，大小为 `0x7f0000`（8128 KiB），使用磨损均衡。Java 堆默认分配 10 MiB，帧缓冲和大块数据使用 PSRAM；代码和静态资源保留在 Flash，避免整份固件复制占用游戏内存（解释器/JIT 热路径仍位于内部 RAM）；VM 小块宿主数据使用受限私有内存池：可用内部 RAM 至少 256 KiB 且连续空间足够时创建 32 KiB 池，否则使用 PSRAM。本轮双核配置中该池未启用；降低门槛的实测没有得到加速，保留原策略。CPU 320 MHz，PSRAM 250 MHz，沿用参考配置。
+工程包含 `sdkconfig`、默认配置和 Board Manager 生成文件。LCD/SD/音频 GPIO 与参考工程一致。16 MiB Flash 的应用分区为 8 MiB；`j2me` FAT 分区从 `0x810000` 开始，大小为 `0x7f0000`（8128 KiB），使用磨损均衡。关闭 JIT 时 Java 堆为 10 MiB，帧缓冲和大块数据使用 PSRAM，代码和静态资源保留在 Flash。启用 JIT 时，从这 10 MiB 中预留引擎元数据和可执行映射池的空间。当前 mapped 模式的 Java 堆为 9572 KiB，internal 和 probe 模式为 9836 KiB。这样能给大型资源加载保留更多连续 PSRAM，接近堆上限的游戏宜关闭 JIT。
+
+VM 最多将两块 Java 操作数栈放入片内私有池，每块预算 34 KiB，保留至少 128 KiB 给驱动和音频。启用片内 JIT 时再为代码多留 32 KiB。空间不足的栈回退到 PSRAM。CPU 320 MHz，PSRAM 250 MHz，沿用参考配置。
 
 `j2me-flash` **重写整个游戏分区及其中存档**，仅用于首次写入或主动更换测试镜像。后续更新固件使用 `flash` 或 `app-flash`，不会重写游戏分区。运行时挂载失败不会自动格式化。
 
@@ -79,6 +108,8 @@ SD 卡使用 FAT 文件系统，扫描下列目录的 `.jar` 文件（不递归�
 
 分辨率、音量、FPS、缩放模式、JIT 执行模式及代码内存选项会自动保存到 NVS，重启恢复；未改变的设置不重复写入。串口 `settings` 查看当前值，菜单下 `reboot` 可验证恢复。首次启动为 240×320、音量 70、FPS 关闭、最大尺寸缩放、JIT 关闭及 mapped 代码内存。
 
+主菜单顶部 `SETUP` 进入触摸设置界面：`PARALLEL`、`SIMD`、`PPA FILL`、`PPA SCALE`、`JIT`、`JIT MEMORY`、`SCALE`、`RESOLUTION`、`FPS OVERLAY` 与 `VOLUME -/+`，改动立即保存，`BACK` 返回；截图见 [设置界面记录](docs/updates/2026-12-19-opt3/result.txt)。`PPA SCALE` 在 CPU 精确最近邻缩放（默认，`ppascale off`）与 PPA SRM 硬件缩放（`ppascale on`）之间切换。PPA 缩放系数只有 1/16 步进且使用插值，不保证与最近邻逐像素一致；`fit` 模式选用视野内最大硬件可达比例（240×320 时为 315×420，而非 CPU 模式的 324×432）。串口可用 `ppascale [on/off]`、`setup [close]` 与 `tap X Y` 控制或验证界面。
+
 游戏的 Form 菜单和结果页支持焦点跟随滚动；超过一屏的单项文字可用上下键逐段查看，触摸选择使用滚动后的坐标。长文本按实际宽度换行，多行标签和图片参与高度计算，内容不会覆盖标题与软键栏。进度条不会再吞掉上下键。可用 `python3 tools/build_parallel_fixture.py --kind form` 生成长表单演示 JAR。
 
 默认设备身份为核心自带的 `nokia6230` 档案。PCM/WAV、Espressif 组件解码的音频，以及官方 MIDI 库的合成输出，经重采样转换为 48 kHz 立体声，再送入 ES8389；`playTone` 使用板级音调输出。网络、蓝牙、相机及传感器后端没有在本适配中实现。游戏兼容性取决于上游 VM 和类库，支持的 API 不等于每款游戏都可正常游玩。
@@ -90,18 +121,20 @@ SD 卡使用 FAT 文件系统，扫描下列目录的 `.jar` 文件（不递归�
 | 组件 | 接入用途 |
 | --- | --- |
 | [`espressif/esp_new_jpeg ^1.0.2`](https://components.espressif.com/components/espressif/esp_new_jpeg/versions/1.0.2/readme) | 优先解码 baseline JPEG；默认输出 MIDP 所需的 ARGB8888，原生调用可显式请求 RGB565/RGB888。官方解码器拒绝时尝试核心软件解码器，保留 CMYK 等兼容路径；不支持渐进式 JPEG |
-| [`espressif/libpng ^1.6.59`](https://components.espressif.com/components/espressif/libpng/versions/1.6.59/readme) | PNG 解码为 ARGB8888，保留透明度，支持调色板、灰度、16 位输入及 Adam7；与核心一样容许游戏修改调色板后留下的旧 CRC |
-| [`espressif/esp_audio_codec ^2.6.2`](https://components.espressif.com/components/espressif/esp_audio_codec/versions/2.6.2/readme) | 通过 Simple Decoder 接入 MP3、AAC/ADTS、AMR-NB/WB、FLAC、M4A，以及核心 PCM 读取器未处理的 WAV；接受 4–96 kHz、单/双声道、16 位 PCM 输出 |
-| [`espressif/esp_midi ^1.1.0`](https://components.espressif.com/components/espressif/esp_midi/versions/1.1.0/readme) | 通过 `nj_port.midi_*` 接入 SMF 解析与合成；在 Core 1 输出 22,050 Hz 单声道 PCM，接入已有音频队列 |
-| [`espressif/freetype ^2.14.3~1`](https://components.espressif.com/components/espressif/freetype/versions/2.14.3~1/readme) | 为六个 MIDP 字体槽提供 8 位抗锯齿字形；默认嵌入覆盖 GB2312 和 Latin-1 的 Noto 中文子集，保留核心位图字形作为缺字回退 |
-| [`espressif/zlib ^1.3.2~1`](https://components.espressif.com/components/espressif/zlib/versions/1.3.2~1/readme) | 通过 `inflate_raw` 解压 JAR 内的类与资源，通过 `inflate` 解压 M3G 的 zlib 数据流；检查输入输出长度，工作缓冲使用 PSRAM |
-| `espressif/esp_codec_dev ~1.5` | 继续负责 ES8389 硬件音频输出 |
+| [`espressif/libpng ^1.6.59`](https://components.espressif.com/components/espressif/libpng/versions/1.6.59~1/readme) | PNG 解码为 ARGB8888，保留透明度，支持调色板、灰度、16 位输入及 Adam7；与核心一样容许游戏修改调色板后留下的旧 CRC |
+| [`espressif/esp_audio_codec ^2.7.0`](https://components.espressif.com/components/espressif/esp_audio_codec/versions/2.7.0/readme) | 通过 Simple Decoder 接入 MP3、AAC/ADTS、AMR-NB/WB、FLAC、M4A，以及核心 PCM 读取器未处理的 WAV；接受 4–96 kHz、单/双声道、16 位 PCM 输出；2.7.0 修复多项解码边界与长度检查 |
+| [`espressif/esp_midi ^1.2.0`](https://components.espressif.com/components/espressif/esp_midi/versions/1.2.0/readme) | 通过 `nj_port.midi_*` 接入 SMF 解析与合成；在 Core 1 输出 22,050 Hz 单声道 PCM，接入已有音频队列；1.2.0 增强损坏 MIDI/SoundFont 校验与运行中关闭保护 |
+| [`espressif/freetype ^2.15.0`](https://components.espressif.com/components/espressif/freetype/versions/2.15.0/readme) | 为六个 MIDP 字体槽提供 8 位抗锯齿字形；默认嵌入覆盖 GB2312 和 Latin-1 的 Noto 中文子集，保留核心位图字形作为缺字回退 |
+| [`espressif/zlib ^1.4.0`](https://components.espressif.com/components/espressif/zlib/versions/1.4.0/readme) | 通过 `inflate_raw` 解压 JAR 内的类与资源，通过 `inflate` 解压 M3G 的 zlib 数据流；检查输入输出长度，工作缓冲使用 PSRAM |
+| `espressif/esp_codec_dev ~1.5` | 继续负责 ES8389 硬件音频输出（锁定 1.5.11） |
+
+本次同步同时将 `esp_board_manager` 更新至 0.5.15、`esp_lcd_touch` 更新至 1.2.1、`esp_lcd_touch_gt1151` 更新至 1.1.1、`esp_new_jpeg` 保持 1.0.2、`led_strip` 更新至 3.1.1；`dependencies.lock` 记录全部版本与哈希，可用 `bash tools/idf.sh update-dependencies` 重新解析。`CONFIG_ZLIB_PREFER_PSRAM=y` 已随 zlib 1.4.0 写入 sdkconfig。
 
 PNG 的工作内存与输出图像使用 VM 分配回调，JPEG 输出和适配层缓冲也使用这些回调，退出时按核心约定回收；官方二进制库自行管理内部工作内存。图片上限为 4,194,304 像素，JPEG 输出满足 16 字节对齐要求。音频回调按核心约定解码两次：首次计算完整 PCM 大小，第二次写入 VM 提供的缓冲区；每次均关闭解码句柄。完整 PCM 上限为 Java 堆配置的一半，当前为 3 MiB，长 MP3/AAC 等音频仍受这个接口及可用 Java 堆限制。PCM 重采样沿用现有实现。
 
 MIDI 使用独立播放任务进行流式合成，无需预先展开为完整 PCM。提供暂停/恢复、循环、音量、播放位置和重新合成快进式跳转；退出时等待播放任务结束后释放句柄。每个 MIDI 输入上限为 512 KiB，格式 0/1、最多 32 轨；无法打开的文件交给核心合成器。板级输出同时播放一个 MIDI Player，启动另一个会停止前一个的输出。SDK 未提供总时长查询，MMAPI 总时长返回未知；MIDIControl 单事件交由核心接管。
 
-官方 SDK 只处理第一轨。平台先把格式 1 的各轨按绝对 tick 合并为格式 0，保留 tempo、控制事件和每轨 running status，避免《孤岛余生2》这类第一轨只有速度信息的游戏无声。另对 `esp_midi 1.1.0` 的 Note Off 入口增加保护：已经耗尽采样或没有对应活动音符时直接忽略，避免库在循环音符池中无限查找，造成播放中断和退出卡住；正常音符仍使用 SDK 的 RELEASE 路径。
+官方 SDK 只处理第一轨。平台先把格式 1 的各轨按绝对 tick 合并为格式 0，保留 tempo、控制事件和每轨 running status，避免《孤岛余生2》这类第一轨只有速度信息的游戏无声。另对 `esp_midi` 的 Note Off 入口增加保护：已经耗尽采样或没有对应活动音符时直接忽略，避免库在循环音符池中无限查找，造成播放中断和退出卡住；正常音符仍使用 SDK 的 RELEASE 路径。该保护在 1.2.0 上继续保留并参与编译链接。
 
 实机验证同时修复了核心 `nj_lib_media.c` 的短 PCM 生命周期问题：设备在 `Player.start()` 中接受全部样本后，Player 仍需进入帧泵，才能关闭 PCM 并发出 `endOfMedia`。该通用修复已包含在子模块的 `main` 中。JPEG 的默认 ARGB8888 输出则在主工程中适配，避免 MIDP 按 Java `int[]` 复制 RGB565 数据。
 
@@ -231,7 +264,7 @@ python3 tools/benchmark.py build/performance/results.json
 
 本轮执行内存修复、缓存重构及 240×320 对照数据见 [优化记录](docs/JIT_EXEC_POOL_20261026.txt)。
 
-当前子模块包含上游的 RV32 JIT，主工程通过 `KORVO_JIT` 编译选项接入。编译支持默认开启，首次启动时关闭；在菜单发送 `jit on` 可对具体游戏启用。不同游戏中解释器、原生图形与热点管理的比例不同，不能把计算内核的提速直接换算成游戏帧率。旧版测量保留在 [历史测试记录](docs/JIT_C6B1595.md)。
+当前子模块包含上游的 RV32 JIT，主工程通过 `KORVO_JIT` 编译选项接入。编译支持默认开启，首次启动时关闭；在菜单发送 `jit on` 可对具体游戏启用。2026-12-18 将 j2me 任务栈从 32 KiB 增至 64 KiB，修复首次 JIT 编译/发射时栈溢出（原先会触发 Core 0 Stack protection fault）；最终固件实测固定 CPU 夹具 5.528 s→3.109 s、混合内核 397 ms→30 ms、JBenchmark 2 从 218 提升到 287，JBenchmark 1 为 2039（关闭时 2069），家园6 场景未见明确提升，因此仍默认关闭。不同游戏中解释器、原生图形与热点管理的比例不同，不能把计算内核的提速直接换算成游戏帧率。旧版测量保留在 [历史测试记录](docs/JIT_C6B1595.md)。
 
 适配层默认使用独立的 256 KiB 可执行映射池：数据分配只负责持有物理页，机器码写入和调用使用可执行映射。提交时先写回数据缓存，再失效对应指令缓存并执行指令同步；启动自检验证同一地址先返回 42、改写后返回 43。每块代码独占完整缓存行，分配表与机器码分离，退出 VM 后回收映射和整个池；关闭 JIT 或仅探测热点时不会创建代码池。保留 `jit memory internal` 原有 32 KiB 路径供受控对照，`jit memory mapped` 恢复默认路径，均须在菜单切换。
 

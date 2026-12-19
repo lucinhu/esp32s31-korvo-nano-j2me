@@ -1,0 +1,72 @@
+2026-12-19 第三轮优化记录（ESP32-S31-Korvo-1 rev0，nano_j2me 0.5.68，设置界面 / PPA 缩放开关 / 上游性能提交）
+
+最终固件：6,509,904 字节，SHA-256 3c20ff5bcbffa865daadba982a4dcabdcf0917921f7da7ff2254ba010edec5ab
+测试条件：240×320、MAX SIZE 等比 324×432（PPA 模式下为硬件可达的 315×420）、音量 40、JIT 关闭（注明除外）、mapped 内存、parallel/SIMD/PPA 填充开启、PPA 缩放默认关闭（CPU 精确最近邻）、独立全新 RMS。测试后设备恢复到菜单与用户设置。
+
+一、VeebhaOS 对照后的解释器配置 A/B（同板、独立固件）
+
+VeebhaOS 的 nano_j2me `Makefile` 使用 `NJ_THREADED_DISPATCH=1` 与 `NJ_ENABLE_SUPERINSTR=1`；当前工程两项均默认关闭。用同一核心在固定夹具上做同板 A/B（JIT 关闭、CPU 缩放）：
+
+| 配置 | perf-cpu | perf-mixed（JIT off） | perf-pipeline | perf-rgb-blit | perf-m3g | perf-render2 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| threaded=off, superinstr=off（采用） | 4.729 s | 0.706 s | 8.798 s | 7.858 s | 12.342 s | 5.931 s |
+| threaded=on, superinstr=off | 4.984 s | 0.733 s | 9.079 s | 7.872 s | 12.343 s | 5.945 s |
+| threaded=off, superinstr=on | 5.276 s | 0.823 s | 9.687 s | 7.950 s | 12.769 s | 5.934 s |
+
+两项开启在当前 RV32 核心/固件上均变慢（threaded 约 -5.4% CPU、superinstr 约 -11.6% CPU），因此保持两项 OFF，没有照搬 VeebhaOS 的编译配置。此前上游文档也已说明：threaded 在固定夹具上较慢，但在调用/循环微基准上可能略快；superinstr 的收益依赖具体架构与缓存。
+
+二、吸收的上游性能提交（third_party/nano_j2me，均未推送）
+
+在本地提交 `7be7d102` 之上新增：
+- `72489fe5` Optimize JIT probe-mask refresh：为已准入方法缓存 `NJ_METHOD_JIT_ADMITTED`，JIT 执行/探测模式下刷新帧不再重复走完整 mask 计算；分配退避与引擎切换会正确失效。
+- `d34f307d` Optimize image decoding and HD filtering：JPEG 全尺寸 IDCT 使用偶/奇对称分解，inflate 匹配拷贝按跨度批量处理（含重叠/RLE 情况），HD 资产过滤为不透明源增加快速 RGB 插值路径（逐像素/舍入语义与原路径一致，测试覆盖）。
+两项均来自上游 `main` 的后续提交，主要影响 JIT 探测开销、图像解码和 HD 纹理过滤。当前子模块 `main` 共有六个本地提交（`c980a40f`、`bbce0536`、`6d3f1298`、`7be7d102`、`72489fe5`、`d34f307d`），均未推送上游。
+
+三、新增 PPA 缩放 / CPU 精确最近邻缩放开关
+
+- NVS 独立键 `ppascale`（默认 `off`，保持 CPU 精确最近邻缩放，兼容旧固件偏好设置）；串口命令 `ppascale [on/off]`、`settings` 新增 `ppascale=...`，并在设置界面提供触摸开关。
+- `on` 时 `present_rect` 对非 1:1 视图调用 PPA SRM（`korvo_display_scale_ppa`）：`korvo_lcd()` 取得目标缓冲前先标记全视图覆盖，PPA 输出完整 315×420 或像素模式下的整数倍视图；若 PPA 不可用/拒绝，回退 CPU 时强制重绘完整视图，避免跳过旧缓冲复制后出现残影。
+- **硬件限制如实说明**：S31 PPA SRM 缩放系数只有 4 位小数（1/16 步进），且采用插值而非最近邻。`fit` 模式只能在视野内选择最大可达比例：240×320 为 1+5/16=1.3125 → **315×420**（视图 242,50,315,420），CPU 模式仍是 324×432（238,44,324,432）；`pixel` 模式 176×208 等使用 2× PPA 缩放。`ppascale on` 的 `scale_mismatch` 非零是预期现象（与精确最近邻不同），不代表显示故障；`acceltest` 的精确 2× 校验仍只用于 CPU 路径的 PPA 加速资格。
+- 实测（相同测试条件、独立临时 RMS）：
+  - 240×320 fit：CPU 模式最终夹具 `perf-cpu` 4.629 s、present 0.579 s；PPA 模式同一夹具 **4.499 s、present 0.411 s**（视图 315×420，`ppa_scalings=122`，native CRC `ab778424` 一致，LCD CRC 因缩放算法不同而变化，`scale_mismatch=8648`）。PPA 收益含视图略小（315×420 vs 324×432）与硬件缩放共同作用，不把它当作同像素数纯加速。
+  - `pixel` 模式 176×208 + `ppascale on`：视图 352×416，2× PPA 缩放 122 次、`ppa_scalings=244` 累计，`perf-cpu` 4.280 s、present 0.432 s，正常退出、PSRAM delta=0。
+  - 1:1 视图仍走 DMA2D 直接复制（无缩放）；`ppascale` 切换不改变 1:1 复制路径。
+
+四、主菜单设置界面（触摸 + 串口验证）
+
+- 主菜单顶部新增 `SETUP` 按钮；设置界面（800×480）提供 10 项触摸设置，所有修改立即保存到 NVS，`BACK` 返回主菜单：
+  - `PARALLEL` ON/OFF
+  - `SIMD` ON/OFF
+  - `PPA FILL` ON/OFF
+  - `PPA SCALE` CPU/PPA
+  - `JIT` OFF/ON/PROBE
+  - `JIT MEMORY` MAPPED/INTERNAL
+  - `SCALE` MAX SIZE/PIXEL
+  - `RESOLUTION` 240×320 / 176×208 / 128×160 / 320×240
+  - `FPS OVERLAY` ON/OFF
+  - `VOLUME` `-` / 当前值 / `+`（±10）
+- 设置页代码位于 `main/launcher_ui.c`、`main/launcher_layout.h`；菜单/触摸路由与 NVS 保存位于 `main/main.c`、`main/korvo_settings.c`。截图见本目录 `settings-screen.png`。
+- 为无物理触摸的串口/自动化验证新增 `setup [close]` 与 `tap X Y` 命令；`tap` 与触摸屏点击共用同一个 `handle_ui_tap` 路径。已通过 `tap` 逐项验证：
+  - PPA SCALE 从 CPU→PPA→CPU，`PPA_SCALE_STATE ppa view=242,50,315,420` / `cpu view=238,44,324,432`；
+  - SCALE MAX SIZE↔PIXEL、RESOLUTION 240×320→176×208（随后恢复）、VOLUME 40→30→40；
+  - JIT OFF→ON→PROBE→OFF；
+  - `BACK` 返回主菜单，主菜单 `SETUP` 按钮点击可重新打开设置页。
+- 重启持久化验证：`ppascale on` 重启后仍为 `ppascale=on` 且视图 242,50,315,420；再设 off 并重启后恢复 `ppascale=off` 与 238,44,324,432。最终设备设置：res=240x320、volume=40、fps=on、scale=fit、jit=off、memory=mapped、parallel=on、simd=on、ppafill=on、ppascale=off，菜单 `running=0`。
+
+五、最终固件固定夹具（CPU 精确缩放，JIT 关闭；最终测量）
+
+- perf-cpu.jar：4.629 s，present 0.579 s，PERF_BENCH checksum=-1082513742，native/lcd CRC ab778424/38635ddc；并行 worker/main=0.505/0.513 s。
+- perf-pipeline.jar：8.736 s，present 1.411 s，四阶段 1146/1199/2271/3878 ms，checksum 与 CRC e63265e6/12a59829 一致。
+- perf-m3g.jar：12.250 s，present 0.247 s，四阶段 1443/1676/2563/5084 ms，四个 Java checksum 与 CRC c4e65f9a/658aacbb 一致；worker/main=9.157/9.326 s。
+- perf-rgb-blit.jar：7.866 s，alpha=0 2400 ms、alpha=1 2756 ms，native/lcd CRC c38d6c75/034e57c8；SIMD off 对照 alpha=0 2480 ms、alpha=1 2874 ms，CRC 相同。
+- perf-mixed.jar：JIT off 0.711 s（kernel 410 ms）；JIT on 0.335 s（kernel 30 ms），checksum 553f49c9 一致。
+- perf-render2.jar：5.929 s，present 3.238 s，CRC 282f04ab/b941b13c 一致（LCD 刷新受限）。
+- JIT on perf-cpu.jar：3.098 s，present 1.557 s；JIT_STATS compiled=22 executed=16761 bytecodes=11234783 declined=29 code_bytes=4648；退出 JIT_MEMORY live=0、JIT_POOL released=1。JIT on mixed：compiled=13、executed=270、code_bytes=5002。
+- 与 2026-12-18 第二轮最终记录（固件 9a9451...）相比，CPU 夹具 4.729→4.629 s、pipeline 8.798→8.736 s、m3g 12.342→12.250 s 等变化在单轮噪声范围内；本轮未重跑完整 JBenchmark 四套，不把夹具小波动宣称为 JBenchmark 提升。单次 JBenchmark 2 侧测为 216（Image 92、Text 279、Sprites 563、3D Transform 76），与 12-18 两次 218/236 的单轮波动重叠，未作为收益或回归结论。
+- 测试后恢复设置；`smoke` 三轮内置演示退出后 PSRAM 均为 15,215,628 字节（delta=0），按键/指针/音调通过。
+
+六、宿主与设备回归
+
+- 宿主：`tools/test_scaler.py` 通过（3600 帧矩形 oracle + 新增 PPA 布局公式/最大可达比例遍历检查）；`adapter-tests` 4/4；`media-host` 4/4；`nj-tests` 定向 12/12（test_jit、test_m3g、test_m3g_targets、test_m3g_parallel、test_m3g_depth、test_m3g_depth_compare、test_m3g_projection_depth、test_m3g_alpha、test_lcdui、test_gfx、test_gfx_triangles、test_lib）；图像/解码相关 11/11（test_jpeg、test_zip、test_image_decode、test_gif、test_png、test_png_memory、test_codec、test_m3g_hd、test_m3g_accel、test_m3g_triangles、test_m3g_references）。
+- 设备：`displaytest 90` mismatches=0；`paralleltest 300` mismatches=0（最终一轮 submitted=1143、completed=1143、dma_copies=149、dma2d_copies=149、copy_skips=994、cpu_copies=0、timeouts=0）；`simdtest` 128 轮/83,776 blocks mismatches=0；`smoke` PASS。
+- 设置界面截图：`settings-screen.png`。

@@ -1,0 +1,63 @@
+S31 第二轮性能优化记录，2026-12-18（ESP32-S31-Korvo-1 rev0，nano_j2me 0.5.68）
+
+最终固件：6,498,016 字节，SHA-256 9a9451b5e76b7849b690a2ad2541ceecdbe64bd7c0a6a7d3223a57483b078bf9
+测试条件：240×320、MAX SIZE 等比缩放 324×432、音量 40、JIT 关闭（注明除外）、mapped 内存、parallel/SIMD/PPA 填充开启、nokia6230 身份、10 MiB Java 堆、独立临时 RMS；最终设备恢复 FPS 开启与用户原设置。本轮与 2026-12-18 同步基线及首轮优化（`docs/updates/2026-12-18/`、`docs/updates/2026-12-18-opt/`）分开记录，数据不混用。
+
+一、依据手册、IDF 与 GameKit-2 调优资料确认的硬件事实
+
+1. 只有 HP Core 1 支持 S31 PIE（128 位向量扩展）；Core 0 无 PIE。工程把唯一常驻工作线程固定在 Core 1，并在该核上使用 PIE 汇编；通过 Core 1 的静态栈确保 PIE 任务使用支持 SIMD 的高速片内 RAM，避免落入 RTC/LP SRAM。
+2. PIE 任务的栈必须在 SIMD-capable 内存中，否则 FreeRTOS 在首次 PIE 异常保存上下文时触发 "Task used PIE but its stack is not in SIMD-capable memory"（见 IDF 移植代码与 GameKit-2 docs/billy-video-tuning.md）。本次把 j2me 主任务（64 KiB）与渲染工作线程（8 KiB）的栈都显式放入 .dram0.bss（HP 高速片内 SRAM），不再由普通内部堆动态分配。
+3. 测试了关闭 CONFIG_ESP_SYSTEM_ALLOW_RTC_FAST_MEM_AS_HEAP（GameKit-2 的做法）：实测固定夹具与开启时相同（在噪声内），说明热点数据没有落入 32 KiB LP/RTC SRAM；最终保留该 32 KiB 作为常规内部堆余量，并以静态栈保证关键任务不进入慢速 SRAM。
+4. S31 只有单精度 FPU（JIT ISC M1A1F1D0C1，无 D 扩展），M3G 逐像素 double 深度插值/转换会调用 libgcc 软件浮点 __adddf3/__fixdfsi；这是 3D 光栅的主要软件开销之一。
+5. PPA SRM 支持缩放但采用双线性插值（整数/4 位小数），不能等价替代本工程严格的最近邻像素缩放，因此保留 CPU 像素路径；PPA 继续用于填充与缩放/镜像中已验证的 1:1/2× 整数路径。
+
+二、核心本地修改（third_party/nano_j2me，四个提交均未推送上游）
+
+在 057c554e 之上已有两个本地提交 c980a40f、bbce0536；本次新增：
+1. 6d3f1298 perf(m3g): skip soft-float depth keys and specialize common spans
+   - 在 M3G span 光栅器中新增 Q39 定点深度迭代器：在未触发深度 clamp 且深度范围可证明安全的常见路径，用整数累加与右移直接得到深度键，替代逐像素 double 相加 + double 转 int 的软件浮点函数；当小数部分距离整数边界小于误差上界（或在 clamp/越界路径）时回退到原始 double 逐像素累加，保证深度键和既有输出逐字节一致。
+   - 为常见状态增加专门的 span 循环：ARGB/RGB565 的平坦不透明写入、ARGB/RGB565 的最近邻纹理 MODULATE + ALPHA 混合路径、ARGB 的无纹理 Gouraud 路径，以及 ARGB 的 Gouraud + CLAMP + LINEAR 双线性 RGBA 纹理路径（把纹理函数、fog、alpha 测试、sprite 等条件提升到循环外，保持原有整数/浮点运算顺序与舍入）。
+2. 7be7d102 perf(lcdui): route drawRGB through optional gfx acceleration
+   - 当端口提供 nj_gfx_accel->blit 时，不再在 drawRGB 直通路径里提前走旧的串行/并行 C 转换，而是交给统一 blit 加速钩子；其余路径不变。
+3. 主工程适配（components/nano_j2me 编译选项和 main/）
+   - 打开 NJ_ENABLE_GFX_ACCEL=1，korvo_port.c 注册 korvo_gfx_accel_get() 的 blit 后端；fill_rect 仍由现有 PPA/双核 SIMD 填充钩子处理。
+   - 新增 main/korvo_pie.S：Core 1 PIE 8 像素 ARGB8888→RGB565 转换循环（保留 CFG/SAR，支持非 16 字节对齐的 2 字节对齐目标行）；启动时在 worker 上做一次带 2 字节偏移的转换自检，失败则明确打印并 abort。
+   - main/korvo_simd.c 实现 2D blit 后端：仅接管 src ARGB8888→dst RGB565、无变换/蒙版/XOR/全局 alpha、目标在内部缓存等可安全同步的情形；对 ROP_SET/OPAQUE 直接忽略源 alpha 转换，对 ROP_PAINT 按缓存友好分块（约 16 KiB 源码窗口）检查每行 alpha 全 255 后走同一快速转换；半透明行保留原有精确标量 alpha 混合（并行分带）；不足 4096 像素或含变换/蒙版/重叠/矩形越界时安全回退软件路径。双核主/工作线程分带比例调为 432/568（实测均衡）。
+   - main/korvo_port.c 将 CPU 最近邻缩放输出行分给两个核心并行生成；每行仍在内部任务 RAM 中拼好再整行复制到 LCD PSRAM，保持 800×480 帧缓冲与脏区提交协议；小区域仍单核以免调度开销。
+   - 静态高优先级 PIE/主任务栈放入 .dram0.bss（见上）。
+4. 宿主回归：test_scaler 3600 帧通过；adapter-tests 4/4；media-host 4/4；nj-tests 定向回归 test_m3g、test_m3g_targets、test_gfx_triangles、test_m3g_parallel、test_m3g_depth、test_m3g_depth_compare、test_m3g_projection_depth、test_m3g_alpha、test_lcdui、test_gfx 共 10/10；nj-accel-tests（NJ_ENABLE_GFX_ACCEL=1）test_m3g、test_m3g_parallel、test_lcdui、test_gfx_accel_1 共 4/4。
+
+三、固定夹具对照（最终固件，JIT 关闭；同板条件）
+
+- perf-cpu.jar：5.528 s（同步后基线）/4.856 s（首轮）→ 4.729 s（本稿最终测量；多轮约 4.61–4.73 s）；present_us 由 1.457 s（基线）/0.834 s（首轮）→ 0.575 s；PERF_BENCH checksum=-1082513742 一致，native/lcd CRC ab778424/38635ddc 一致；并行 worker/main=0.505/0.513 s。
+- perf-rgb-blit.jar 640 次 drawRGB 全屏转换：alpha=0 3.600 s（首轮前基线）→2.640 s（首轮）→2.322 s（本次）；alpha=1 4.480 s（首轮）→2.742 s（本次）；native/lcd CRC c38d6c75/034e57c8 一致。SIMD 关闭对照：alpha=0 2480 ms、alpha=1 2868 ms，整轮 8.040 s（开启 7.858 s），native/lcd CRC 相同。
+- perf-m3g.jar ParallelRenderBench 四阶段总耗时：19.5 s（首轮未优化前）/18.0 s（首轮）→ 12.342 s（本次，约 -37%）；阶段 flat/gouraud/nearest/linear-alpha=1482/1701/2563/5124 ms（首轮约 2526/3480/4113/7929 ms，中间对照 1716/2228/2674/5136 ms）；阶段 Java checksum 90d8f7d5/7258cc7a/b5434e2f/ea2871f1 与最终 native/lcd CRC c4e65f9a/658aacbb 全部一致；worker/main=9.293/9.377 s，wait=0.080 s。
+- perf-pipeline.jar FramePipelineBench 四阶段：8.798 s（首轮 9.112 s，重复约 8.74–8.80 s）；present_us 约 1.397 s（首轮 1.716 s/基线 2.464 s）；阶段 1135/1209/2244/3964 ms，checksum 1234abcd/5d5c986/cfb00fa2/23546799 与 native/lcd CRC e63265e6/12a59829 一致。
+- perf-mixed.jar 混合内核：JIT off elapsed 约 0.706 s、kernel 402 ms；JIT on kernel 31 ms、elapsed 0.338 s；checksum 553f49c9 一致。
+- perf-render2.jar：5.931 s（LCD 刷新受限，present_us 3.085 s），native/lcd CRC 282f04ab/b941b13c 一致。
+- JIT on 的 perf-cpu.jar：固定 CPU 3.100 s，PERF_BENCH checksum 与 CRC 一致；JIT_STATS compiled=22 executed=16761 bytecodes=11234783 declined=29 code_bytes=4648；退出 JIT_MEMORY live=0、JIT_POOL released=1。混合夹具 compiled=13、executed=270、code_bytes=5002，退出同样回收。
+- 所有最终夹具 native/lcd CRC 与各自上一轮实现一致；所有 fixtures 退出 PSRAM delta=0、scale_mismatch=0、hot_live=0。
+
+四、JBenchmark 实机结果（最终固件，JIT 关闭）
+
+使用 `python3 tools/benchmark_jbenchmark.py --port /dev/ttyUSB0 --scroll-pages 5` 分套件采集，结果页截图逐张确认（完整截图见本目录）。
+
+- JBenchmark 1（1.1.1）：2022（Text 429、2D Shapes 427、3D Shapes 342、Fill Rate 205）。首轮优化 2069、同日基线 2061；本轮 3D Shapes/Fill Rate 与首轮存在波动，如实记录。
+- JBenchmark 2（2.1.1）：236（Image manipulation 118、Text 282、Sprites 567、3D Transform 90）。首轮优化 218、同日基线 212；Image manipulation 本轮读数偏高，单轮波动较大，按结果页记录。
+- JBenchmark 3D（3.1.0）：HQ 149 / LQ 221；17,104 triangles/s、3,184 KTexels/s。首轮 HQ 132 / LQ 193（19,890 triangles/s、3,378 KTexels/s）；同日基线 HQ 135 / LQ 193（15,892 triangles/s、3,629 KTexels/s）。
+- JBenchmark HD（4.0.3）：平滑 23,382/s、纹理 23,418/s、Gaming 81（2.7 fps）；双线性 92%、子像素透视 99%、三线性 Failed/Not supported、Z-buffer Failure (7 bit)、Fill rate Failed。首轮平滑 25,845/s、纹理 24,427/s、Gaming 76（2.5 fps）；同日基线 18,260/17,370、Gaming 73。HD 复测一次：平滑 23,379/s、纹理 23,417/s、Gaming 81，性能数值与首测一致。
+- 结果截图：`jbenchmark1-result.png`、`jbenchmark2-result.png`、`jbenchmark3d-result*.png`、`jbenchmarkhd-result*.png`；结构化数据：`optimized-results.json`。
+
+五、JIT 开关对照（最终固件）
+
+- 固定夹具：perf-cpu JIT off 4.729 s → on 3.100 s；混合内核 402 ms → 31 ms、整轮 0.706 s → 0.338 s；校验值与 CRC 不变。
+- JBenchmark 开启 JIT（同条件）：JBenchmark 1 为 1967（Text 430、2D Shapes 424、3D Shapes 323、Fill Rate 189），低于关闭时 2022；JBenchmark 2 为 295（Image manipulation 115、Text 286、Sprites 566、3D Transform 284），高于关闭时 236，3D Transform 子项 90→284。
+- JIT on 结果页见 `jbenchmark1-jit-on-result.png`、`jbenchmark2-jit-on-result.png`。JIT 仍在退出时完整回收 JIT_MEMORY/JIT_POOL；因 JBenchmark 1 收益为负且实机游戏体验收益不明显，运行时默认仍关闭，可在菜单发送 `jit on` 启用。
+
+六、设备回归与最终状态
+
+- displaytest 90：mismatches=0。
+- paralleltest 300：mismatches=0；最终一轮 submitted=1119、completed=1119、dma_copies=125、dma2d_copies=125、cpu_copies=0、copy_skips=994、timeouts=0、sync_us=184,777。
+- simdtest：128 轮、83,776 个 block，mismatches=0，core=1。
+- smoke：三轮内置演示退出后 PSRAM 均为 15,215,760 字节（delta=0），按键、指针与音调检查通过（SMOKE_PASS）。
+- 测试后恢复用户原有设置，设备位于菜单：running=0、res=240x320、scale=fit（view=238,44,324,432）、volume=40、fps=on、jit=off、memory=mapped、parallel=on、simd=on、ppafill=on。仅 app-flash 更新应用区，未重写游戏分区；测试 JAR 与默认游戏保留。

@@ -10,13 +10,15 @@
 /* One persistent worker owns no VM references between calls. Audio (priority
  * 5) and MIDI (4) on Core 1 preempt this priority-3 raster worker. */
 static TaskHandle_t worker;
+static StaticTask_t worker_ctl;
+static _Alignas(16) StackType_t worker_stack[8192];
 static SemaphoreHandle_t available, request, finished;
 static void (*function)(void *, nj_u4);
 static void *argument;
 static bool enabled = true;
 static unsigned jobs;
 static int worker_core = -1;
-static uint64_t worker_us, wait_us;
+static uint64_t worker_us, wait_us, main_us;
 
 static void render_worker(void *unused)
 {
@@ -37,8 +39,10 @@ void korvo_parallel_init(void)
     available = xSemaphoreCreateMutex();
     request = xSemaphoreCreateBinary();
     finished = xSemaphoreCreateBinary();
+    worker = NULL;
     if (!available || !request || !finished ||
-        xTaskCreatePinnedToCore(render_worker, "j2me-render", 8192, NULL, 3, &worker, 1) != pdPASS) {
+        (worker = xTaskCreateStaticPinnedToCore(render_worker, "j2me-render",
+            sizeof(worker_stack), NULL, 3, worker_stack, &worker_ctl, 1)) == NULL) {
         if (available) vSemaphoreDelete(available);
         if (request) vSemaphoreDelete(request);
         if (finished) vSemaphoreDelete(finished);
@@ -50,12 +54,13 @@ void korvo_parallel_init(void)
 
 void korvo_parallel_enable(bool value) { enabled = value; }
 bool korvo_parallel_enabled(void) { return enabled && worker != NULL; }
-void korvo_parallel_reset(void) { jobs = 0; worker_us = wait_us = 0; }
+void korvo_parallel_reset(void) { jobs = 0; worker_us = wait_us = main_us = 0; }
 void korvo_parallel_stats(void)
 {
-    printf("PARALLEL enabled=%d worker_core=%d jobs=%u worker_us=%llu wait_us=%llu stack_free=%u\n",
+    printf("PARALLEL enabled=%d worker_core=%d jobs=%u worker_us=%llu main_us=%llu wait_us=%llu stack_free=%u\n",
            korvo_parallel_enabled(), worker_core, jobs,
-           (unsigned long long)worker_us, (unsigned long long)wait_us,
+           (unsigned long long)worker_us, (unsigned long long)main_us,
+           (unsigned long long)wait_us,
            worker ? (unsigned)uxTaskGetStackHighWaterMark(worker) : 0);
 }
 
@@ -70,7 +75,9 @@ void korvo_parallel_run(void *ud, void (*work)(void *, nj_u4), void *context, nj
     function = work;
     argument = context;
     xSemaphoreGive(request);
+    int64_t main_start = esp_timer_get_time();
     work(context, 0);
+    main_us += esp_timer_get_time() - main_start;
     int64_t start = esp_timer_get_time();
     xSemaphoreTake(finished, portMAX_DELAY);
     wait_us += esp_timer_get_time() - start;

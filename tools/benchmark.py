@@ -10,11 +10,15 @@ from serial_console import Console
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("output", type=Path)
 parser.add_argument("--port", default="/dev/ttyUSB0")
-parser.add_argument("--only", choices=["cpu", "render", "audio", "kernels", "mixed", "games", "all"], default="all")
+parser.add_argument("--only", choices=["cpu", "render", "audio", "kernels", "mixed", "m3g", "games", "all"], default="all")
 parser.add_argument("--mixed-jar", default="perf-mixed.jar", help="Uploaded mixed-kernel JAR basename")
 parser.add_argument("--game-keys", default="", help="Optional upstream key script, e.g. 30:fire,90:soft1,150:5")
 parser.add_argument("--jit", choices=["on", "off", "probe", "keep"], default="keep", help="Select JIT for the next runs (same-firmware comparison)")
+parser.add_argument("--ppa-fit", action="store_true",
+                    help="Validate the M3G fixture against the 315x420 PPA output instead of nearest-neighbour")
 args = parser.parse_args()
+if args.ppa_fit and args.only != "m3g":
+    parser.error("--ppa-fit requires --only m3g")
 args.output.parent.mkdir(parents=True, exist_ok=True)
 c = Console(args.port, 115200)
 results = []
@@ -28,6 +32,11 @@ try:
     if args.jit != "keep":
         c.send(f"jit {args.jit}"); c.until(f"JIT_STATE {args.jit}", 10)
     c.send("volume 40"); c.until("VOLUME 40", 8)
+    if args.ppa_fit:
+        c.send("settings")
+        settings = c.until("SETTINGS ", 10)[-1]
+        if not {"res=240x320", "scale=fit", "ppascale=on"} <= set(settings.split()):
+            raise RuntimeError(f"--ppa-fit requires 240x320, scale fit and ppascale on: {settings}")
     c.send("list"); listing = c.until("GAMES_END", 10)
     indices = {}
     for line in listing:
@@ -46,6 +55,17 @@ try:
         jobs = [(f"kernels-{i}", indices["@test-kernels.jar"], 0, "") for i in range(2)]
     if args.only == "mixed":
         jobs = [(f"mixed-{i}", indices[args.mixed_jar], 0, "") for i in range(2)]
+    if args.only == "m3g":
+        index = indices.get("perf-m3g.jar", indices.get("perf-parallel.jar"))
+        if index is None:
+            raise RuntimeError("Install the ParallelRenderBench fixture first")
+        # Prime the board's one-time console/font allocations before enforcing
+        # the per-run PSRAM recovery check, including right after a reset.
+        c.send("bench 0 1")
+        if "rc=0" not in c.until("RUN_END", 45)[-1]:
+            raise RuntimeError("Board warmup failed")
+        c.until("AUDIO_DETAIL", 10)
+        jobs = [(f"m3g-{i}", index, 0, "") for i in range(2)]
     for name, index, frames, keys in jobs:
         print("BENCH_CASE", name, flush=True)
         c.send(f"bench {index} {frames} {keys}")
@@ -54,12 +74,15 @@ try:
         perf = next((line for line in lines if line.startswith("PERF ")), "")
         fields = dict(re.findall(r"(\w+)=([^ ]+)", perf))
         result = {"case": name, "perf": fields,
+                  "parallel": next((line for line in lines if line.startswith("PARALLEL ")), ""),
                   "jit": next((line for line in lines if line.startswith("JIT_STATS ")), ""),
                   "jit_memory": next((line for line in lines if line.startswith("JIT_MEMORY ")), ""),
                   "jit_detail": next((line for line in lines if line.startswith("JIT_DETAIL ")), ""),
                   "end": lines[-1], "audio": audio,
                   "vm": next((line for line in lines if line.startswith("stats:")), ""),
-                  "checks": [line for line in lines if "PERF_BENCH" in line or "AUDIO_BENCH" in line or "RENDER_BENCH" in line or line.startswith(("KERNEL", "MIXED "))]}
+                  "checks": [line for line in lines if "PERF_BENCH" in line or "AUDIO_BENCH" in line or "RENDER_BENCH" in line or line.startswith(("KERNEL", "MIXED ", "PARALLEL_BENCH"))]}
+        if args.ppa_fit:
+            result["settings"] = settings
         results.append(result)
         args.output.write_text(json.dumps(results, indent=2) + "\n")
         if "rc=0" not in lines[-1] or not perf or any("WHOLE SCRIPT IS IGNORED" in line for line in lines):
@@ -70,7 +93,18 @@ try:
             raise RuntimeError("CPU benchmark work/checksum changed")
         if name.startswith("render") and not any("RENDER_BENCH frames=240 final=240" in line for line in lines):
             raise RuntimeError("Render benchmark did not finish all redraws")
-        if fields.get("hot_live", "0") != "0" or fields.get("scale_mismatch", "0") != "0":
+        if name.startswith("m3g"):
+            phases = [(m[1], m[2]) for line in lines if (m := re.fullmatch(
+                r"PARALLEL_BENCH phase=(\S+) frames=36 draws=144 checksum=([0-9a-f]+) elapsed_ms=\d+", line))]
+            if phases != [("flat", "90d8f7d5"), ("gouraud", "7258cc7a"),
+                          ("nearest", "b5434e2f"), ("linear-alpha", "ea2871f1")] or (
+                    "PARALLEL_BENCH_DONE" not in lines or fields.get("native_crc") != "c4e65f9a"):
+                raise RuntimeError("M3G phase, workload or framebuffer mismatch")
+        # PPA interpolates. Compare its full output and its measured distance
+        # from nearest-neighbour, alongside the four native checksums above.
+        if args.ppa_fit and fields.get("lcd_crc") != "78420282":
+            raise RuntimeError(f"PPA framebuffer mismatch: {fields}")
+        if fields.get("hot_live", "0") != "0" or fields.get("scale_mismatch", "0") != ("16722" if args.ppa_fit else "0"):
             raise RuntimeError(f"Memory or scaler invariant failed: {name}: {fields}")
         if not re.search(r"delta=0\b", lines[-1]):
             raise RuntimeError(f"PSRAM not recovered: {lines[-1]}")

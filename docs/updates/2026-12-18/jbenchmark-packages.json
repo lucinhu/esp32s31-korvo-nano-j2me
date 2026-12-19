@@ -1,0 +1,38 @@
+[
+  {
+    "name": "JBenchmark.jar",
+    "suite": "JBenchmark 1",
+    "version": "1.1.1",
+    "bytes": 26236,
+    "sha256": "d96f92052f68afe09f48841d4c232fe1396d64da01445bf44653b9440a583f03",
+    "source": "/home/lucinhu/Documents/game-roms/jar/JBenchmark.jar",
+    "installed_as": "/flash/j2me/jbenchmark1.jar"
+  },
+  {
+    "name": "JBenchmark2.jar",
+    "suite": "JBenchmark 2",
+    "version": "2.1.1",
+    "bytes": 63994,
+    "sha256": "058b2c170586a92706a08619a303f61180c49ed13f40fd28ac038ebc914ceb4d",
+    "source": "/home/lucinhu/Documents/game-roms/jar/JBenchmark2.jar",
+    "installed_as": "/flash/j2me/jbenchmark2.jar"
+  },
+  {
+    "name": "JBenchmark3D.jar",
+    "suite": "JBenchmark 3D",
+    "version": "3.1.0",
+    "bytes": 82637,
+    "sha256": "147b28fad9680856ce124f786000e6e4437accbe93846bccb226a5beb36de074",
+    "source": "/home/lucinhu/Documents/game-roms/jar/JBenchmark3D.jar",
+    "installed_as": "/flash/j2me/jbenchmark3d.jar"
+  },
+  {
+    "name": "JBenchmarkHD.jar",
+    "suite": "JBenchmark HD",
+    "version": "4.0.3",
+    "bytes": 351431,
+    "sha256": "58cd27a6fe6fc539fabb3bb0f593cd45ce236e3e242e5d64e7f01b1db07f4890",
+    "source": "/home/lucinhu/Documents/game-roms/jar/JBenchmarkHD.jar",
+    "installed_as": "/flash/j2me/jbenchmarkhd.jar"
+  }
+]

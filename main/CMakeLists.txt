@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS "main.c" "launcher_ui.c" "korvo_board.c" "korvo_display.c" "korvo_parallel.c" "korvo_simd.c" "korvo_simd_fill.S" "korvo_ppa.c" "korvo_settings.c" "korvo_port.c" "korvo_jit.c" "jit_code_pool.c" "korvo_test_games.c" "audio_resampler.c"
+    SRCS "main.c" "launcher_ui.c" "korvo_board.c" "korvo_display.c" "korvo_parallel.c" "korvo_simd.c" "korvo_simd_fill.S" "korvo_pie.S" "korvo_ppa.c" "korvo_settings.c" "korvo_port.c" "korvo_jit.c" "jit_code_pool.c" "korvo_test_games.c" "audio_resampler.c"
          "korvo_image.c" "korvo_media.c" "korvo_inflate.c" "korvo_font.c"
          "korvo_midi.c" "korvo_midi_file.c" "korvo_soundfont.c"
     INCLUDE_DIRS "."
@@ -12,7 +12,7 @@ idf_component_register(
     EMBED_FILES "../assets/korvo_demo.jar"
 )
 if(NOT CMAKE_SCRIPT_MODE_FILE)
-    # Guard esp_midi 1.1.0's unbounded search for unmatched note-offs.
+    # Guard esp_midi's unbounded search for unmatched note-offs.
     target_link_options(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=esp_midi_synth_handle_note_off")
     set(KORVO_FONT_FILE "${CMAKE_CURRENT_LIST_DIR}/../assets/fonts/j2me_font.otf" CACHE FILEPATH "Embedded FreeType TTF/OTF font")
     target_add_binary_data(${COMPONENT_LIB} "${KORVO_FONT_FILE}" BINARY RENAME_TO "korvo_font")

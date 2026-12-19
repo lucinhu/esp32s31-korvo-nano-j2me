@@ -23,6 +23,8 @@ bool korvo_display_blit(const uint16_t *source, int width, int height,
                         int sx, int sy, int w, int h, int dx, int dy);
 bool korvo_display_scale2(const uint16_t *source, int width, int height,
                           int sx, int sy, int w, int h, int dx, int dy);
+bool korvo_display_scale_ppa(const uint16_t *source, int width, int height,
+                             int dx, int dy, int scale_int, int scale_frac);
 void korvo_display_accel_test(void);
 void korvo_flush_rect(int x, int y, int w, int h);
 void korvo_fill(int x, int y, int w, int h, uint16_t color);

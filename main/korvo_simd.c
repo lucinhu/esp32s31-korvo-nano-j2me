@@ -2,6 +2,7 @@
 #include "korvo_parallel.h"
 #include "korvo_ppa.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
@@ -10,6 +11,9 @@
 static bool enabled = true;
 static unsigned fills, blocks;
 extern void korvo_simd_fill_blocks(uint32_t *destination, const uint32_t *value, unsigned count);
+extern void korvo_pie_argb565_convert_rows(uint16_t *destination, const uint32_t *source,
+                                           int width, int height,
+                                           int dst_stride, int src_stride);
 
 void korvo_simd_enable(bool value) { enabled = value; }
 bool korvo_simd_enabled(void) { return enabled; }
@@ -28,7 +32,255 @@ void korvo_simd_prime(void)
     configASSERT(xPortGetCoreID() == 1);
     korvo_simd_fill_blocks(output, &value, 2);
     for (unsigned i = 0; i < 8; ++i) configASSERT(output[i] == value);
+
+    /* Verify the ARGB8888->RGB565 PIE path (including a 2-byte-offset
+     * destination row) before a game can call it. */
+    _Alignas(16) uint32_t pixels[8];
+    _Alignas(16) uint8_t raw[32] = {0};
+    for (unsigned i = 0; i < 8; ++i) {
+        pixels[i] = 0xff000000u | ((i * 0x35u + 0x11u) << 16) |
+                    ((i * 0x51u + 0x22u) << 8) | (i * 0x73u + 0x33u);
+    }
+    uint16_t *dst = (uint16_t *)(raw + 2);
+    korvo_pie_argb565_convert_rows(dst, pixels, 8, 1, 16, 32);
+    for (unsigned i = 0; i < 8; ++i) {
+        uint32_t c = pixels[i];
+        uint16_t want = (uint16_t)(((c >> 8) & 0xF800u) |
+                                   ((c >> 5) & 0x07E0u) | ((c >> 3) & 0x001Fu));
+        if (dst[i] != want) {
+            printf("PIE_CONVERT_TEST failed i=%u got=%04x want=%04x\n", i, dst[i], want);
+            abort();
+        }
+    }
 }
+
+typedef struct {
+    uint8_t *dst;
+    const uint8_t *src;
+    int w, h, dst_stride, src_stride;
+    int paint;
+} argb565_job;
+
+static inline uint16_t argb565_pack(uint32_t c)
+{
+    return (uint16_t)(((c >> 8) & 0xF800u) | ((c >> 5) & 0x07E0u) | ((c >> 3) & 0x001Fu));
+}
+
+static inline uint32_t argb565_load32(const uint8_t *p)
+{
+    uint32_t v;
+    memcpy(&v, p, sizeof(v));
+    return v;
+}
+
+static inline void argb565_store16(uint8_t *p, uint16_t v)
+{
+    memcpy(p, &v, sizeof(v));
+}
+
+static void argb565_scalar_rows(argb565_job *job, int first, int end)
+{
+    for (int y = first; y < end; ++y) {
+        const uint8_t *sp = job->src + (size_t)y * job->src_stride;
+        uint8_t *dp = job->dst + (size_t)y * job->dst_stride;
+        int n = job->w;
+        if ((((uintptr_t)sp & 3u) == 0u) && (((uintptr_t)dp & 1u) == 0u)) {
+            const uint32_t *s = (const uint32_t *)sp;
+            uint16_t *d = (uint16_t *)dp;
+            while (n >= 2) {
+                uint32_t p0 = argb565_pack(*s++);
+                uint32_t p1 = argb565_pack(*s++);
+                if (((uintptr_t)d & 3u) == 0u) {
+                    *(uint32_t *)d = p0 | (p1 << 16);
+                    d += 2;
+                } else {
+                    d[0] = (uint16_t)p0;
+                    d[1] = (uint16_t)p1;
+                    d += 2;
+                }
+                n -= 2;
+            }
+            if (n > 0) *d = argb565_pack(*s);
+        } else {
+            for (int x = 0; x < n; ++x)
+                argb565_store16(dp + (size_t)x * 2u, argb565_pack(argb565_load32(sp + (size_t)x * 4u)));
+        }
+    }
+}
+
+static inline uint16_t argb565_blend(uint16_t v, uint32_t argb)
+{
+    uint32_t r5 = (v >> 11) & 0x1Fu;
+    uint32_t g6 = (v >> 5) & 0x3Fu;
+    uint32_t b5 = v & 0x1Fu;
+    uint32_t dr = (r5 << 3) | (r5 >> 2);
+    uint32_t dg = (g6 << 2) | (g6 >> 4);
+    uint32_t db = (b5 << 3) | (b5 >> 2);
+    uint32_t a = (argb >> 24) & 0xFFu;
+    uint32_t inv_a = 255u - a;
+    uint32_t sr = (argb >> 16) & 0xFFu;
+    uint32_t sg = (argb >> 8) & 0xFFu;
+    uint32_t sb = argb & 0xFFu;
+    uint32_t nr = sr * a + dr * inv_a + 128u;
+    uint32_t ng = sg * a + dg * inv_a + 128u;
+    uint32_t nb = sb * a + db * inv_a + 128u;
+    nr = (nr + (nr >> 8)) >> 8;
+    ng = (ng + (ng >> 8)) >> 8;
+    nb = (nb + (nb >> 8)) >> 8;
+    return (uint16_t)(((nr >> 3) << 11) | ((ng >> 2) << 5) | (nb >> 3));
+}
+
+static int argb565_row_opaque(const uint32_t *row, int n)
+{
+    uint32_t all = 0xFFFFFFFFu;
+    int x = 0;
+    for (; x + 8 <= n; x += 8) {
+        all &= row[x] & row[x + 1] & row[x + 2] & row[x + 3] &
+               row[x + 4] & row[x + 5] & row[x + 6] & row[x + 7];
+    }
+    for (; x < n; ++x) all &= row[x];
+    return (all >> 24) == 0xFFu;
+}
+
+static void argb565_paint_mixed_row(uint8_t *dst, const uint8_t *src, int w)
+{
+    for (int x = 0; x < w; ++x) {
+        uint32_t c = argb565_load32(src + (size_t)x * 4u);
+        uint32_t a = c >> 24;
+        if (a == 0) continue;
+        if (a == 255) {
+            argb565_store16(dst + (size_t)x * 2u, argb565_pack(c));
+        } else {
+            uint16_t d = (uint16_t)(dst[(size_t)x * 2u] | (dst[(size_t)x * 2u + 1] << 8));
+            argb565_store16(dst + (size_t)x * 2u, argb565_blend(d, c));
+        }
+    }
+}
+
+static void argb565_convert_range(argb565_job *job, int first, int end);
+
+static void argb565_paint_range(argb565_job *job, int first, int end)
+{
+    /* Scan only a cache-sized run of rows before converting it. Scanning the
+     * whole band first evicted the source from L1 and made the second read
+     * hit PSRAM again; a row's four bytes per pixel stay resident here. */
+    int chunk = 16384 / (job->w > 0 ? job->w * 4 : 1);
+    if (chunk < 1) chunk = 1;
+    int y = first;
+    while (y < end) {
+        const uint8_t *sp = job->src + (size_t)y * job->src_stride;
+        if (argb565_row_opaque((const uint32_t *)sp, job->w)) {
+            int limit = y + chunk;
+            if (limit > end) limit = end;
+            int run = y + 1;
+            while (run < limit) {
+                const uint8_t *next = job->src + (size_t)run * job->src_stride;
+                if (!argb565_row_opaque((const uint32_t *)next, job->w)) break;
+                ++run;
+            }
+            argb565_convert_range(job, y, run);
+            y = run;
+        } else {
+            argb565_paint_mixed_row(job->dst + (size_t)y * job->dst_stride, sp, job->w);
+            ++y;
+        }
+    }
+}
+
+#define KORVO_ARGB565_MAIN_PERMILLE 432
+static void argb565_convert_range(argb565_job *job, int first, int end)
+{
+    int rows = end - first;
+    if (rows <= 0) return;
+    uint16_t *dst = (uint16_t *)(job->dst + (size_t)first * job->dst_stride);
+    const uint32_t *src = (const uint32_t *)(job->src + (size_t)first * job->src_stride);
+    if (enabled && xPortGetCoreID() == 1 && job->w >= 8) {
+        int width8 = job->w & ~7;
+        korvo_pie_argb565_convert_rows(dst, src, width8, rows,
+                                       job->dst_stride, job->src_stride);
+        if (width8 < job->w) {
+            argb565_job tail = { (uint8_t *)dst + width8 * 2,
+                                 (const uint8_t *)src + width8 * 4,
+                                 job->w - width8, rows,
+                                 job->dst_stride, job->src_stride, 0 };
+            argb565_scalar_rows(&tail, 0, rows);
+        }
+    } else {
+        argb565_scalar_rows(job, first, end);
+    }
+}
+
+typedef struct {
+    argb565_job job;
+} argb565_split;
+
+static void argb565_band(void *context, nj_u4 part)
+{
+    argb565_split *split = context;
+    argb565_job *job = &split->job;
+    int main_share = enabled ? KORVO_ARGB565_MAIN_PERMILLE : 500;
+    int middle = (int)((long long)job->h * main_share / 1000);
+    if (middle < 1) middle = 1;
+    if (middle > job->h) middle = job->h;
+    int first = part ? middle : 0;
+    int end = part ? job->h : middle;
+    if (job->paint) argb565_paint_range(job, first, end);
+    else argb565_convert_range(job, first, end);
+}
+
+/* Synchronous 2D backend: exact ARGB8888 -> RGB565 conversion and opaque-row
+ * PAINT conversion, distributed between Core 0 and the PIE-capable Core 1.
+ * Translucent PAINT remains on the core's scalar blend until it is qualified
+ * separately. */
+static int korvo_gfx_blit(void *ud, const nj_gfx *g, const nj_gfx_blit *blit)
+{
+    (void)ud;
+    if (!g || !g->surf || !blit || !g->surf->pixels || blit->pixels == NULL) return NJ_GFX_ACCEL_DECLINE;
+    if (g->surf->format != NJ_PIXFMT_RGB565 || blit->format != NJ_PIXFMT_ARGB8888) return NJ_GFX_ACCEL_DECLINE;
+    if (blit->transform != NJ_TRANS_NONE || blit->mask || blit->xor_enabled ||
+        blit->alpha != 255) return NJ_GFX_ACCEL_DECLINE;
+    if (blit->rop != NJ_ROP_SET && blit->rop != NJ_ROP_PAINT && blit->rop != NJ_ROP_OPAQUE)
+        return NJ_GFX_ACCEL_DECLINE;
+    int w = blit->clip_w, h = blit->clip_h;
+    if (w <= 0 || h <= 0 || blit->width <= 0 || blit->height <= 0) return NJ_GFX_ACCEL_DECLINE;
+    if ((long long)w * h < 4096) return NJ_GFX_ACCEL_DECLINE;
+    if (blit->stride <= 0 || (blit->stride & 3) != 0 || blit->stride < (nj_s8)blit->width * 4)
+        return NJ_GFX_ACCEL_DECLINE;
+    if (g->surf->stride <= 0 || g->surf->stride < g->surf->width * 2 ||
+        ((uintptr_t)g->surf->pixels & 1u) || (g->surf->stride & 1)) return NJ_GFX_ACCEL_DECLINE;
+    int64_t X0 = (int64_t)blit->dx + g->translate_x;
+    int64_t Y0 = (int64_t)blit->dy + g->translate_y;
+    int64_t sx = (int64_t)blit->sx + ((int64_t)blit->clip_x - X0);
+    int64_t sy = (int64_t)blit->sy + ((int64_t)blit->clip_y - Y0);
+    int source_width = (int)(blit->stride / 4);
+    if (blit->clip_x < 0 || blit->clip_y < 0 ||
+        blit->clip_x > g->surf->width - w || blit->clip_y > g->surf->height - h ||
+        sx < 0 || sy < 0 || sx > source_width - w) return NJ_GFX_ACCEL_DECLINE;
+    const uint8_t *src = blit->pixels + (size_t)sy * (size_t)blit->stride + (size_t)sx * 4u;
+    uint8_t *dst = (uint8_t *)g->surf->pixels + (size_t)blit->clip_y * (size_t)g->surf->stride +
+                   (size_t)blit->clip_x * 2u;
+    if (((uintptr_t)src & 3u) != 0u) return NJ_GFX_ACCEL_DECLINE;
+    /* Refuse aliases; a synchronous conversion must not overwrite unread rows. */
+    uint64_t src_bytes = (uint64_t)(h - 1) * (uint64_t)blit->stride + (uint64_t)w * 4u;
+    uint64_t dst_bytes = (uint64_t)(h - 1) * (uint64_t)g->surf->stride + (uint64_t)w * 2u;
+    uint64_t sa = (uint64_t)(uintptr_t)src, da = (uint64_t)(uintptr_t)dst;
+    if (sa < da + dst_bytes && da < sa + src_bytes) return NJ_GFX_ACCEL_DECLINE;
+    argb565_split split = {{ dst, src, w, h, g->surf->stride, (int)blit->stride,
+                             blit->rop == NJ_ROP_PAINT }};
+    if (korvo_parallel_enabled() && xPortGetCoreID() == 0)
+        korvo_parallel_run(NULL, argb565_band, &split, 2u);
+    else if (split.job.paint)
+        argb565_paint_range(&split.job, 0, h);
+    else
+        argb565_convert_range(&split.job, 0, h);
+    return NJ_GFX_ACCEL_DONE;
+}
+
+static const nj_gfx_accel korvo_gfx_backend = {
+    NJ_GFX_ACCEL_VERSION, NULL, korvo_gfx_blit
+};
+
+const nj_gfx_accel *korvo_gfx_accel_get(void) { return &korvo_gfx_backend; }
 
 typedef struct {
     const nj_surface *surface;
@@ -39,8 +291,11 @@ typedef struct {
 static void fill_band(void *context, nj_u4 part)
 {
     fill_job *job = context;
-    int first = part ? job->h/2 : 0;
-    int end = part ? job->h : job->h/2;
+    int split = job->h * NJ_PARALLEL_SPLIT_PERMILLE / 1000;
+    if (split < 1) split = 1;
+    if (split > job->h) split = job->h;
+    int first = part ? split : 0;
+    int end = part ? job->h : split;
     bool vector = enabled && xPortGetCoreID() == 1;
     for (int y = first; y < end; ++y) {
         uint8_t *destination = (uint8_t *)job->surface->pixels +

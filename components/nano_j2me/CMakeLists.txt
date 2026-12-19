@@ -6,6 +6,7 @@ endif()
 idf_component_register(
     SRCS
         "${NJ_ROOT}/src/core/nj_heap.c"
+        "${NJ_ROOT}/src/core/nj_cheat.c"
         "${NJ_ROOT}/src/core/nj_string.c"
         "${NJ_ROOT}/src/core/nj_class.c"
         "${NJ_ROOT}/src/core/nj_native.c"
@@ -14,9 +15,11 @@ idf_component_register(
         "${NJ_ROOT}/src/core/nj_interp.c"
         "${NJ_ROOT}/src/core/nj_engine.c"
         "${NJ_ROOT}/src/core/nj_avcodec.c"
+        "${NJ_ROOT}/src/port/common/nj_system_amr.c"
         "${NJ_ROOT}/src/core/nj_jit.c"
         "${NJ_ROOT}/src/core/nj_jit_rv32.c"
         "${NJ_ROOT}/src/core/nj_jit_arm64.c"
+        "${NJ_ROOT}/src/core/nj_jit_mips32.c"
         "${NJ_ROOT}/src/core/nj_jit_x86_64.c"
         "${NJ_ROOT}/src/core/nj_app.c"
         "${NJ_ROOT}/src/core/nj_builtins.c"
@@ -34,11 +37,16 @@ idf_component_register(
         "${NJ_ROOT}/src/midp/nj_lib_http.c"
         "${NJ_ROOT}/src/midp/nj_lib_pim.c"
         "${NJ_ROOT}/src/midp/nj_lib_samsung.c"
+        "${NJ_ROOT}/src/midp/nj_lib_siemens.c"
+        "${NJ_ROOT}/src/midp/nj_lib_sprint.c"
+        "${NJ_ROOT}/src/midp/nj_lib_immersion.c"
+        "${NJ_ROOT}/src/midp/nj_lib_pki.c"
         "${NJ_ROOT}/src/midp/nj_lib_socket.c"
         "${NJ_ROOT}/src/midp/nj_lib_datagram.c"
         "${NJ_ROOT}/src/midp/nj_lib_sensor.c"
         "${NJ_ROOT}/src/midp/nj_lib_bt.c"
         "${NJ_ROOT}/src/midp/nj_lib_lcdui.c"
+        "${NJ_ROOT}/src/midp/nj_hd_surfaces.c"
         "${NJ_ROOT}/src/midp/nj_lib_game.c"
         "${NJ_ROOT}/src/midp/nj_lib_rms.c"
         "${NJ_ROOT}/src/midp/nj_lib_midlet.c"
@@ -57,10 +65,13 @@ idf_component_register(
         "${NJ_ROOT}/src/midp/nj_lib_wireless.c"
         "${NJ_ROOT}/src/midp/nj_lib_m3g.c"
         "${NJ_ROOT}/src/midp/nj_lib_mascot.c"
+        "${NJ_ROOT}/src/midp/nj_lib_location.c"
         "${NJ_ROOT}/src/midp/nj_mascot_model.c"
         "${NJ_ROOT}/src/midp/nj_mascot_anim.c"
         "${NJ_ROOT}/src/midp/nj_mascot_raster.c"
         "${NJ_ROOT}/src/gfx/nj_gfx.c"
+        "${NJ_ROOT}/src/gfx/nj_gfx_raster.c"
+        "${NJ_ROOT}/src/gfx/nj_gfx_triangles.c"
         "${NJ_ROOT}/src/gfx/nj_text.c"
         "${NJ_ROOT}/src/gfx/nj_font.c"
         "${NJ_ROOT}/src/gfx/nj_font_ttf.c"
@@ -95,6 +106,8 @@ set(KORVO_JIT_MIN_BLOCK_INSNS 8 CACHE STRING "Minimum useful bytecodes in a comp
 target_compile_definitions(${COMPONENT_LIB} PUBLIC
     NJ_THREADED_DISPATCH=$<BOOL:${KORVO_THREADED_DISPATCH}>
     NJ_ENABLE_SUPERINSTR=$<BOOL:${KORVO_SUPERINSTR}>
+    NJ_PARALLEL_SPLIT_PERMILLE=625
+    NJ_ENABLE_GFX_ACCEL=1
     NJ_ENABLE_JIT=$<BOOL:${KORVO_JIT}>
     NJ_JIT_CACHE_ENTRIES=${KORVO_JIT_CACHE_ENTRIES}
     NJ_JIT_CACHE_WAYS=${KORVO_JIT_CACHE_WAYS}

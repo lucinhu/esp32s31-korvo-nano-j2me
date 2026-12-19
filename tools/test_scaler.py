@@ -10,7 +10,7 @@ import tempfile
 
 root = Path(__file__).resolve().parent.parent
 source = (root / "main/korvo_port.c").read_text()
-start = source.index("static void present_rect(")
+start = source.index("typedef struct {\n    const uint16_t *pixels;")
 end = source.index("\n#endif\nstatic void display_present", start)
 production = source[start:end]
 harness = r'''
@@ -27,6 +27,14 @@ static uint16_t *korvo_lcd(void) { return actual; }
  * delayed-completion coverage in tests/display/display_buffer_test.c. */
 #define korvo_display_blit(...) false
 #define korvo_display_scale2(...) false
+#define korvo_display_scale_ppa(...) false
+static int korvo_parallel_enabled(void) { return 1; }
+static void korvo_parallel_run(void *ud, void (*work)(void *, nj_u4), void *ctx, nj_u4 count) {
+    (void)ud; for (nj_u4 i = 0; i < count; ++i) work(ctx, i);
+}
+static void korvo_display_will_update(int x, int y, int w, int h) {
+    (void)x; (void)y; (void)w; (void)h;
+}
 static void korvo_flush_rect(int x, int y, int w, int h) {
     assert(x>=0 && y>=0 && w>=0 && h>=0 && x+w<=LCD_W && y+h<=LCD_H);
 }
@@ -53,6 +61,28 @@ int main(void) {
         assert(abs(v.w*h-v.h*w)<(w>h?w:h));
     }
     const int sizes[][2]={{240,320},{176,208},{128,160},{320,240},{64,320},{320,64}};
+    /* PPA scaling has a 4-bit fraction and truncates the output extent.
+     * The launcher must choose the largest factor that still fits and matches
+     * the driver's integer-dimension formula exactly. */
+    for (int w=64;w<=320;++w) for (int h=64;h<=320;++h) {
+        int si=0, sf=0;
+        launcher_rect v=launcher_game_rect_scale(w,h,false,true,&si,&sf);
+        assert(si>=1 && sf>=0 && sf<16);
+        assert(v.w==w*si+(w*sf)/16 && v.h==h*si+(h*sf)/16);
+        assert(v.x>=204 && v.x+v.w<=596 && v.y>=44 && v.y+v.h<=476);
+        assert(v.x==(LCD_W-v.w)/2);
+        assert(v.y==LAUNCHER_VIEW_TOP+(LAUNCHER_VIEW_H-v.h)/2);
+        for (int n=1;n<=8;++n) for (int k=0;k<16;++k) {
+            int ow=w*n+(w*k)/16, oh=h*n+(h*k)/16;
+            if (ow<=LAUNCHER_VIEW_W && oh<=LAUNCHER_VIEW_H)
+                assert(n*16+k<=si*16+sf);
+        }
+        int pi=0, pf=0;
+        launcher_rect pv=launcher_game_rect_scale(w,h,true,true,&pi,&pf);
+        launcher_rect cv=launcher_game_rect(w,h,true);
+        assert(pi==pv.w/w && pf==0 && pv.w==cv.w && pv.h==cv.h &&
+               pv.x==cv.x && pv.y==cv.y);
+    }
     const int scales[]={1,2,2,1,1,1};
     unsigned checks=0;
     for (int pixel=0;pixel<=1;++pixel)
@@ -93,6 +123,10 @@ int main(void) {
             }
             present_rect(&s,x,y,w,h);
             if (x0==0 && y0==0 && x1==s.width && y1==s.height) {
+                /* The first repeat may rebuild the shadow after a changed
+                 * full frame skipped its 150 KiB copy; the next repeat must
+                 * then be recognized as unchanged. */
+                present_rect(&s,0,0,s.width,s.height);
                 unsigned updates=s.updated_frames;
                 present_rect(&s,0,0,s.width,s.height);
                 assert(s.updated_frames==updates); /* Same committed pixels. */

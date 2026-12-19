@@ -1,0 +1,89 @@
+{
+  "cpu_jit_off": {
+    "baseline_elapsed_us": 5528376,
+    "baseline_present_us": 1457017,
+    "optimized_elapsed_us": 4856059,
+    "optimized_present_us": 832041,
+    "checksum": "-1082513742"
+  },
+  "cpu_jit_on": {
+    "elapsed_us": 3109046,
+    "present_us": 1547706,
+    "checksum": "-1082513742"
+  },
+  "mixed_jit_off": {
+    "baseline_elapsed_us": 710303,
+    "optimized_elapsed_us": 700518,
+    "kernel_ms": 397,
+    "checksum": "553f49c9"
+  },
+  "mixed_jit_on": {
+    "elapsed_us": 335436,
+    "kernel_ms": 30,
+    "checksum": "553f49c9"
+  },
+  "render_jit_off": {
+    "baseline_elapsed_us": 5941212,
+    "optimized_elapsed_us": 5927727,
+    "note": "LCD refresh bound"
+  },
+  "rgb_blit_parallel_off": {
+    "elapsed_us": 11513002,
+    "alpha0_ms": 3600,
+    "alpha1_ms": 4480,
+    "native_crc": "c38d6c75",
+    "lcd_crc": "034e57c8"
+  },
+  "rgb_blit_parallel_on": {
+    "elapsed_us": 10434197,
+    "alpha0_ms": 2640,
+    "alpha1_ms": 4480,
+    "native_crc": "c38d6c75",
+    "lcd_crc": "034e57c8"
+  },
+  "m3g_parallel_off": {
+    "elapsed_us": 35665764,
+    "phases_ms": [
+      4666,
+      6544,
+      7707,
+      15274
+    ],
+    "native_crc": "c4e65f9a",
+    "lcd_crc": "658aacbb"
+  },
+  "m3g_parallel_on": {
+    "elapsed_us": 19509515,
+    "phases_ms": [
+      2517,
+      3486,
+      4109,
+      7922
+    ],
+    "worker_us": 16731783,
+    "main_us": 16405168,
+    "wait_us": 334705,
+    "native_crc": "c4e65f9a",
+    "lcd_crc": "658aacbb"
+  },
+  "pipeline": {
+    "baseline_ms": [
+      1158,
+      1537,
+      2652,
+      4303
+    ],
+    "optimized_ms": [
+      1136,
+      1304,
+      2359,
+      4071
+    ],
+    "baseline_elapsed_us": 9892355,
+    "optimized_elapsed_us": 9112829,
+    "baseline_present_us": 2464553,
+    "optimized_present_us": 1716463,
+    "native_crc": "e63265e6",
+    "lcd_crc": "12a59829"
+  }
+}

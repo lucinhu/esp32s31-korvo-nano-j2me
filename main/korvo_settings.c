@@ -10,7 +10,7 @@ static nvs_handle_t handle;
 static bool opened, have_saved;
 static korvo_settings saved;
 typedef struct { bool known, value; } flag_setting;
-static flag_setting parallel_setting, simd_setting, ppa_setting;
+static flag_setting parallel_setting, simd_setting, ppa_setting, ppa_scale_setting;
 
 static bool valid(const korvo_settings *s)
 {
@@ -57,18 +57,25 @@ esp_err_t korvo_settings_save(const korvo_settings *settings)
 }
 
 /* Keep the existing 32-byte preference blob compatible with older firmware.
- * The independent rendering option has its own NVS key and defaults on. */
-static esp_err_t load_flag(const char *key, flag_setting *saved_flag, bool *enabled)
+ * The independent rendering options have their own NVS keys and default on;
+ * the optional display scale engine defaults to the exact CPU path. */
+static esp_err_t load_flag_default(const char *key, flag_setting *saved_flag,
+                                   bool *enabled, bool fallback)
 {
-    *enabled = true;
+    *enabled = fallback;
     if (!opened) return ESP_ERR_INVALID_STATE;
-    uint8_t value = 1;
+    uint8_t value = fallback ? 1u : 0u;
     esp_err_t rc = nvs_get_u8(handle, key, &value);
     if (rc != ESP_OK && rc != ESP_ERR_NVS_NOT_FOUND) return rc;
     if (value > 1) return ESP_ERR_INVALID_ARG;
     *enabled = saved_flag->value = value != 0;
     saved_flag->known = true;
     return ESP_OK;
+}
+
+static esp_err_t load_flag(const char *key, flag_setting *saved_flag, bool *enabled)
+{
+    return load_flag_default(key, saved_flag, enabled, true);
 }
 
 static esp_err_t save_flag(const char *key, flag_setting *saved_flag, bool enabled)
@@ -86,3 +93,5 @@ esp_err_t korvo_settings_load_simd(bool *enabled) { return load_flag("simd", &si
 esp_err_t korvo_settings_save_simd(bool enabled) { return save_flag("simd", &simd_setting, enabled); }
 esp_err_t korvo_settings_load_ppa(bool *enabled) { return load_flag("ppafill", &ppa_setting, enabled); }
 esp_err_t korvo_settings_save_ppa(bool enabled) { return save_flag("ppafill", &ppa_setting, enabled); }
+esp_err_t korvo_settings_load_ppa_scale(bool *enabled) { return load_flag_default("ppascale", &ppa_scale_setting, enabled, false); }
+esp_err_t korvo_settings_save_ppa_scale(bool enabled) { return save_flag("ppascale", &ppa_scale_setting, enabled); }
