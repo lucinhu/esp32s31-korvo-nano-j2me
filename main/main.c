@@ -53,7 +53,9 @@ static int64_t fps_sample_time;
 static unsigned fps_sample_frames, fps_tenths;
 static char scripted_keys[768];
 static QueueHandle_t events;
-static uint32_t touch_keys;
+static uint32_t touch_keys, held_keys;
+static int64_t repeat_due[NJ_KEY_COUNT];
+_Static_assert(NJ_KEY_COUNT <= 32, "key mask width");
 static bool pointer_down;
 static int pointer_x, pointer_y;
 static int64_t last_touch, last_stats;
@@ -298,7 +300,12 @@ int launcher_event(nj_event *event)
 static void key_event(int key, bool down)
 {
     nj_event e = { .type = down ? NJ_EV_KEY_DOWN : NJ_EV_KEY_UP, .key = key };
+    if (!down) held_keys &= ~(1u << key);
     if (!launcher_push(&e)) ESP_LOGW(TAG, "Input queue full");
+    else if (down && key != NJ_KEY_SOFT_LEFT && key != NJ_KEY_SOFT_RIGHT) {
+        held_keys |= 1u << key;
+        repeat_due[key] = esp_timer_get_time() + 450000;
+    }
     if (running) for (unsigned i = 0; i < launcher_button_count; ++i) {
         const launcher_button *b = &launcher_buttons[i];
         if (b->key == key) {
@@ -813,6 +820,17 @@ void launcher_pump(void)
     }
     int64_t now = esp_timer_get_time();
     if (now - last_touch >= 15000) { last_touch = now; touch_poll(); }
+    /* Deliver at most one repeat per held key per poll. Leave queue space
+     * for releases and never replay an entire backlog after a slow frame. */
+    if (running && held_keys) {
+        for (uint32_t mask = held_keys; mask; mask &= mask - 1u) {
+            int key = __builtin_ctz(mask);
+            if (now < repeat_due[key]) continue;
+            repeat_due[key] = now + 100000;
+            if (uxQueueSpacesAvailable(events) > NJ_KEY_COUNT)
+                launcher_push(&(nj_event){ .type = NJ_EV_KEY_REPEAT, .key = key });
+        }
+    }
     if (fps_enabled) launcher_fps_present(false);
     if (running && now - last_stats >= 5000000) {
         ESP_LOGI(TAG, "RUN presents=%u input=%u PSRAM=%u KiB", port_state.presents, port_state.input_events,
@@ -874,7 +892,7 @@ static void run_game(int index)
     else ESP_LOGW(TAG, "FreeType font unavailable; using built-in faces");
     if (index) opts.jar_path = games[index];
     else opts.jar_path = "@builtin";
-    run_frames = 0; quit_requested = false; touch_keys = 0; pointer_down = false;
+    run_frames = 0; quit_requested = false; held_keys = touch_keys = 0; pointer_down = false;
     xQueueReset(events); running = true; last_stats = esp_timer_get_time();
     reset_fps_sample();
     active_game = index;
@@ -888,7 +906,7 @@ static void run_game(int index)
     /* Current upstream leaves port lifetime with the caller. */
     if (port.shutdown) port.shutdown(port.ud);
     if (benchmark) cleanup_benchmark_rms(rms);
-    running = false; benchmark = false; quit_requested = false; xQueueReset(events);
+    running = false; held_keys = 0; benchmark = false; quit_requested = false; xQueueReset(events);
     korvo_audio_stop();
     size_t after = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
     ESP_LOGI(TAG, "RUN_END rc=%d presents=%u input=%u psram_before=%u psram_after=%u delta=%ld",

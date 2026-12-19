@@ -6,6 +6,7 @@
 #include <string.h>
 #include "audio_resampler.h"
 #include "audio_timing.h"
+#include "korvo_voice.h"
 #include "driver/gpio.h"
 #include "esp_board_manager.h"
 #include "esp_cache.h"
@@ -143,41 +144,6 @@ static void write_audio(int16_t *samples, int frames)
 }
 
 #if KORVO_AUDIO_IMPROVED
-static const int16_t sine_wave[256] = {
-    0, 804, 1608, 2410, 3212, 4011, 4808, 5602,
-    6393, 7179, 7962, 8739, 9512, 10278, 11039, 11793,
-    12539, 13279, 14010, 14732, 15446, 16151, 16846, 17530,
-    18204, 18868, 19519, 20159, 20787, 21403, 22005, 22594,
-    23170, 23731, 24279, 24811, 25329, 25832, 26319, 26790,
-    27245, 27683, 28105, 28510, 28898, 29268, 29621, 29956,
-    30273, 30571, 30852, 31113, 31356, 31580, 31785, 31971,
-    32137, 32285, 32412, 32521, 32609, 32678, 32728, 32757,
-    32767, 32757, 32728, 32678, 32609, 32521, 32412, 32285,
-    32137, 31971, 31785, 31580, 31356, 31113, 30852, 30571,
-    30273, 29956, 29621, 29268, 28898, 28510, 28105, 27683,
-    27245, 26790, 26319, 25832, 25329, 24811, 24279, 23731,
-    23170, 22594, 22005, 21403, 20787, 20159, 19519, 18868,
-    18204, 17530, 16846, 16151, 15446, 14732, 14010, 13279,
-    12539, 11793, 11039, 10278, 9512, 8739, 7962, 7179,
-    6393, 5602, 4808, 4011, 3212, 2410, 1608, 804,
-    0, -804, -1608, -2410, -3212, -4011, -4808, -5602,
-    -6393, -7179, -7962, -8739, -9512, -10278, -11039, -11793,
-    -12539, -13279, -14010, -14732, -15446, -16151, -16846, -17530,
-    -18204, -18868, -19519, -20159, -20787, -21403, -22005, -22594,
-    -23170, -23731, -24279, -24811, -25329, -25832, -26319, -26790,
-    -27245, -27683, -28105, -28510, -28898, -29268, -29621, -29956,
-    -30273, -30571, -30852, -31113, -31356, -31580, -31785, -31971,
-    -32137, -32285, -32412, -32521, -32609, -32678, -32728, -32757,
-    -32767, -32757, -32728, -32678, -32609, -32521, -32412, -32285,
-    -32137, -31971, -31785, -31580, -31356, -31113, -30852, -30571,
-    -30273, -29956, -29621, -29268, -28898, -28510, -28105, -27683,
-    -27245, -26790, -26319, -25832, -25329, -24811, -24279, -23731,
-    -23170, -22594, -22005, -21403, -20787, -20159, -19519, -18868,
-    -18204, -17530, -16846, -16151, -15446, -14732, -14010, -13279,
-    -12539, -11793, -11039, -10278, -9512, -8739, -7962, -7179,
-    -6393, -5602, -4808, -4011, -3212, -2410, -1608, -804
-};
-
 static void audio_task(void *arg)
 {
     (void)arg;
@@ -227,7 +193,7 @@ static void audio_task(void *arg)
                     unsigned at=total-remaining+i;
                     unsigned envelope=at<240 ? at : 240;
                     if (remaining-i<envelope) envelope=remaining-i;
-                    int v=packet.tone.freq_hz ? (sine_wave[phase>>24]*3500/32768)*(int)envelope/240 : 0;
+                    int v=packet.tone.freq_hz ? (korvo_sine[phase>>24]*3500/32768)*(int)envelope/240 : 0;
                     phase+=step; out[i*2]=out[i*2+1]=v;
                 }
                 write_audio(out,n); remaining-=n;
@@ -236,6 +202,16 @@ static void audio_task(void *arg)
             continue;
         }
         if (resampler.source_rate != packet.rate) { used=0; audio_resampler_reset(&resampler,packet.rate); }
+        /* MIDI may deliver a short lead-in before generating its first
+         * chord. Let the producer fill a few packets before clocking I2S.
+         * Short sounds close PCM immediately and bypass the wait. */
+        if (!fed && atomic_load(&pcm_active)) {
+            int64_t deadline = esp_timer_get_time() + 32000;
+            while (uxQueueMessagesWaiting(audio_queue) < 3 &&
+                   atomic_load(&pcm_active) && epoch == atomic_load(&audio_epoch) &&
+                   esp_timer_get_time() < deadline) vTaskDelay(1);
+            if (epoch != atomic_load(&audio_epoch)) continue;
+        }
         fed=true;
         for (int i=0;i<packet.frames && epoch==atomic_load(&audio_epoch);++i) {
             const int16_t *sample=packet.samples+i*2;
@@ -350,15 +326,17 @@ int korvo_pcm_write(const int16_t *samples, int frames)
 #endif
 }
 
-int korvo_pcm_free(void)
+int korvo_pcm_free(bool midi)
 {
 #if KORVO_AUDIO_IMPROVED
     if (!audio_queue || !atomic_load(&pcm_active)) return 0;
-    int packets=(pcm_rate*AUDIO_QUEUE_MS+1000*AUDIO_FRAMES-1)/(1000*AUDIO_FRAMES);
+    int queue_ms = midi ? MIDI_QUEUE_MS : AUDIO_QUEUE_MS;
+    int packets=(pcm_rate*queue_ms+1000*AUDIO_FRAMES-1)/(1000*AUDIO_FRAMES);
     if (packets>32) packets=32;
     int waiting=uxQueueMessagesWaiting(audio_queue);
     return waiting<packets ? (packets-waiting)*AUDIO_FRAMES : 0;
 #else
+    (void)midi;
     return audio_queue ? uxQueueSpacesAvailable(audio_queue) * AUDIO_FRAMES : 0;
 #endif
 }

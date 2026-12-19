@@ -5,8 +5,6 @@
 #include <stdio.h>
 #include <stdint.h>
 
-#define WAVE_SAMPLES 256
-#define BUILTIN_FRAMES (KORVO_MIDI_RATE * 4u)
 #define SAMPLE_BUDGET (2u * 1024u * 1024u)
 
 typedef struct sample_buffer {
@@ -33,8 +31,9 @@ typedef struct {
     sample_buffer *buffers, *idle_builtin;
     esp_midi_lib_loader_handle_t *owner_slot;
     uint32_t allocations, shared_hits, idle_hits, refills;
+    uint32_t note_requests, note_failures, budget_refusals;
     size_t peak_sample_bytes;
-    int16_t waves[8][WAVE_SAMPLES];
+    const korvo_midi_timing *timing;
 } soundfont;
 
 /* Each synth runs on its own task. Keep its live samples available to the
@@ -78,21 +77,7 @@ static esp_midi_err_t load_sf(esp_midi_lib_loader_cfg_t config, esp_midi_lib_loa
     if (!sf) return ESP_MIDI_ERR_MEM_LACK;
     /* Compact built-in wavetable bank keeps MIDI usable without an SD card
      * or a separate sound partition. SF2 may supply real instrument samples. */
-    uint32_t random = 0x12345678;
     sf->bank_valid = sf->program_valid = true;
-    for (unsigned i = 0; i < WAVE_SAMPLES; ++i) {
-        float phase = (float)i / WAVE_SAMPLES;
-        float sine = sinf(phase * 6.283185307f);
-        random = random * 1664525u + 1013904223u;
-        sf->waves[0][i] = (int16_t)(sine * 12000);
-        sf->waves[1][i] = (int16_t)((1 - 4 * fabsf(phase - 0.5f)) * 10000);
-        sf->waves[2][i] = (int16_t)((phase * 2 - 1) * 8000);
-        sf->waves[3][i] = i < WAVE_SAMPLES / 2 ? 7000 : -7000;
-        sf->waves[4][i] = (int16_t)((sine + 0.4f * sinf(phase * 12.566370614f)) * 8000);
-        sf->waves[5][i] = (int16_t)((sine + 0.3f * sinf(phase * 18.849555922f)) * 8500);
-        sf->waves[6][i] = (int16_t)((sine + 0.2f * sinf(phase * 31.415926535f)) * 9000);
-        sf->waves[7][i] = (int16_t)((int32_t)(random >> 16) - 32768) / 4;
-    }
     const char *paths[] = {config, "/sdcard/j2me/soundfont.sf2", "/flash/j2me/soundfont.sf2"};
     for (unsigned i = 0; i < sizeof(paths) / sizeof(paths[0]); ++i) {
         if (!paths[i]) continue;
@@ -125,10 +110,15 @@ static esp_midi_err_t delete_sf(esp_midi_lib_loader_handle_t handle)
 {
     soundfont *sf = handle;
     if (sf) {
-        printf("MIDI_CACHE allocations=%lu shared=%lu idle_hits=%lu refills=%lu peak_bytes=%lu\n",
-            (unsigned long)sf->allocations, (unsigned long)sf->shared_hits,
-            (unsigned long)sf->idle_hits, (unsigned long)sf->refills,
-            (unsigned long)sf->peak_sample_bytes);
+        if (sf->note_requests) {
+            printf("MIDI_NOTES requested=%lu accepted=%lu failed=%lu budget_refused=%lu\n",
+                (unsigned long)sf->note_requests, (unsigned long)(sf->note_requests - sf->note_failures),
+                (unsigned long)sf->note_failures, (unsigned long)sf->budget_refusals);
+            printf("MIDI_CACHE allocations=%lu shared=%lu idle_hits=%lu refills=%lu peak_bytes=%lu\n",
+                (unsigned long)sf->allocations, (unsigned long)sf->shared_hits,
+                (unsigned long)sf->idle_hits, (unsigned long)sf->refills,
+                (unsigned long)sf->peak_sample_bytes);
+        }
         if (playing_soundfont == sf) playing_soundfont = NULL;
         if (sf->owner_slot && *sf->owner_slot == sf) *sf->owner_slot = NULL;
         /* The SDK's close path frees its voice descriptors without invoking
@@ -152,6 +142,7 @@ static esp_midi_err_t delete_sf(esp_midi_lib_loader_handle_t handle)
 }
 
 static esp_midi_err_t set_data(esp_midi_lib_loader_handle_t handle, esp_midi_lib_sample_desc_t *desc);
+static esp_midi_err_t builtin_note(soundfont *sf, esp_midi_lib_sample_desc_t *desc);
 
 static void drop_buffer(soundfont *sf, sample_buffer *storage)
 {
@@ -211,7 +202,7 @@ static sample_buffer *own_sample(soundfont *sf, void *buffer, size_t bytes,
     return storage;
 }
 
-static esp_midi_err_t note_on(esp_midi_lib_loader_handle_t handle, esp_midi_lib_sample_desc_t *desc)
+static esp_midi_err_t load_note(esp_midi_lib_loader_handle_t handle, esp_midi_lib_sample_desc_t *desc)
 {
     soundfont *sf = handle;
     playing_soundfont = sf;
@@ -227,15 +218,11 @@ static esp_midi_err_t note_on(esp_midi_lib_loader_handle_t handle, esp_midi_lib_
             sample->sampletype == 4 ? ESP_MIDI_SF_SAMPLE_TYPE_LEFT : ESP_MIDI_SF_SAMPLE_TYPE_MONO;
         desc->data = (esp_midi_data_t){0};
     } else {
-        unsigned instrument = desc->ch_index == 9 ? 7 : (desc->program_change / 16) % 7;
-        desc->loopstart = 0;
-        desc->loopend = WAVE_SAMPLES;
-        desc->origpitch = 60;
-        desc->pitchadj = 0;
-        /* set_data expands this cycle into pitched PCM at the mixer rate. */
-        desc->samplerate = KORVO_MIDI_RATE;
         desc->sampletype = ESP_MIDI_SF_SAMPLE_TYPE_MONO;
-        desc->data = (esp_midi_data_t){ .buffer = (uint8_t *)sf->waves[instrument], .len = sizeof(sf->waves[0]) };
+        desc->bits = 16;
+        desc->gain = 0.6f * desc->velocity / 127.0f;
+        desc->data = (esp_midi_data_t){0};
+        return builtin_note(sf, desc);
     }
     desc->bits = 16;
     desc->gain = 0.6f * desc->velocity / 127.0f;
@@ -243,6 +230,15 @@ static esp_midi_err_t note_on(esp_midi_lib_loader_handle_t handle, esp_midi_lib_
      * notes that do not exactly match its output format. Prepare pitched PCM
      * here: this mixer neither resamples nor repeats a single wavetable cycle. */
     return set_data(handle, desc);
+}
+
+static esp_midi_err_t note_on(esp_midi_lib_loader_handle_t handle, esp_midi_lib_sample_desc_t *desc)
+{
+    soundfont *sf = handle;
+    ++sf->note_requests;
+    esp_midi_err_t status = load_note(handle, desc);
+    if (status != ESP_MIDI_ERR_OK) ++sf->note_failures;
+    return status;
 }
 
 /* Keep only a small read window while pitching a file sample. Loading the
@@ -273,68 +269,74 @@ static esp_midi_err_t read_pitched_sample(soundfont *sf, uint64_t position,
     return ESP_MIDI_ERR_OK;
 }
 
+void korvo_soundfont_timing(esp_midi_lib_loader_handle_t handle, const korvo_midi_timing *timing)
+{
+    if (handle) ((soundfont *)handle)->timing = timing;
+}
+
+int korvo_soundfont_headroom(esp_midi_lib_loader_handle_t handle)
+{
+    return handle && !((soundfont *)handle)->parser;
+}
+
+static esp_midi_err_t builtin_note(soundfont *sf, esp_midi_lib_sample_desc_t *desc)
+{
+    if ((unsigned)desc->note > 127u) return ESP_MIDI_ERR_FAIL;
+    unsigned instrument = desc->ch_index == 9 ? KORVO_DRUM_KIT : (unsigned)desc->program_change & 127u;
+    unsigned frames = korvo_voice_frames(instrument, desc->note);
+    if (sf->timing && instrument != KORVO_DRUM_KIT && (unsigned)desc->ch_index < 16u) {
+        unsigned span = sf->timing->quarters[desc->ch_index][desc->note];
+        if (span && span < 16) frames = (span * KORVO_MIDI_RATE + 3u) / 4u;
+    }
+    size_t bytes = frames * sizeof(int16_t);
+    sample_buffer *storage = sf->buffers;
+    while (storage && (!storage->builtin || storage->bytes != bytes ||
+                       storage->instrument != instrument || storage->note != desc->note))
+        storage = storage->next;
+    bool generate = !storage;
+    if (storage) {
+        /* The mixer reads PCM without modifying it; gain and playback
+         * position remain in each voice's separate descriptor. */
+        bool idle = storage->references == 0;
+        if (!reference_sample(sf, storage, desc)) return ESP_MIDI_ERR_MEM_LACK;
+        if (idle) ++sf->idle_hits;
+        else ++sf->shared_hits;
+    } else if (sf->idle_builtin && sf->idle_builtin->bytes == bytes) {
+        /* Keep just one idle allocation. A different pitch overwrites it
+         * only after its last voice has released the previous content. */
+        storage = sf->idle_builtin;
+        if (!reference_sample(sf, storage, desc)) return ESP_MIDI_ERR_MEM_LACK;
+        storage->instrument = instrument;
+        storage->note = desc->note;
+        ++sf->refills;
+    } else {
+        drop_idle(sf);
+        if (bytes > SAMPLE_BUDGET - sf->sample_bytes) {
+            ++sf->budget_refusals;
+            return ESP_MIDI_ERR_MEM_LACK;
+        }
+        void *buffer = heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+        if (!buffer) return ESP_MIDI_ERR_MEM_LACK;
+        storage = own_sample(sf, buffer, bytes, desc, true, instrument);
+        if (!storage) return ESP_MIDI_ERR_MEM_LACK;
+    }
+    if (generate) {
+        int16_t *pcm = (int16_t *)storage->buffer;
+        korvo_voice_render(pcm, instrument, desc->note, frames, korvo_soundfont_headroom(sf));
+    }
+    desc->data = (esp_midi_data_t){ .buffer = storage->buffer, .len = bytes };
+    desc->samplerate = KORVO_MIDI_RATE;
+    desc->origpitch = desc->note;
+    desc->pitchadj = 0;
+    desc->loopstart = 0;
+    desc->loopend = frames;
+    return ESP_MIDI_ERR_OK;
+}
+
 static esp_midi_err_t set_data(esp_midi_lib_loader_handle_t handle, esp_midi_lib_sample_desc_t *desc)
 {
     soundfont *sf = handle;
-    uintptr_t ptr = (uintptr_t)desc->data.buffer, waves = (uintptr_t)sf->waves;
-    bool builtin = ptr >= waves && ptr < waves + sizeof(sf->waves);
-    if (ptr && !builtin) return ESP_MIDI_ERR_OK;
-    if (builtin) {
-        size_t bytes = BUILTIN_FRAMES * sizeof(int16_t);
-        unsigned instrument = (ptr - waves) / sizeof(sf->waves[0]);
-        sample_buffer *storage = sf->buffers;
-        while (storage && (!storage->builtin || storage->instrument != instrument || storage->note != desc->note))
-            storage = storage->next;
-        bool generate = !storage;
-        if (storage) {
-            /* The mixer reads PCM without modifying it; gain and playback
-             * position remain in each voice's separate descriptor. */
-            bool idle = storage->references == 0;
-            if (!reference_sample(sf, storage, desc)) return ESP_MIDI_ERR_MEM_LACK;
-            if (idle) ++sf->idle_hits;
-            else ++sf->shared_hits;
-        } else if (sf->idle_builtin) {
-            /* Keep just one idle allocation. A different pitch overwrites it
-             * only after its last voice has released the previous content. */
-            storage = sf->idle_builtin;
-            if (!reference_sample(sf, storage, desc)) return ESP_MIDI_ERR_MEM_LACK;
-            storage->instrument = instrument;
-            storage->note = desc->note;
-            ++sf->refills;
-        } else {
-            if (bytes > SAMPLE_BUDGET - sf->sample_bytes) return ESP_MIDI_ERR_MEM_LACK;
-            void *buffer = heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-            if (!buffer) return ESP_MIDI_ERR_MEM_LACK;
-            storage = own_sample(sf, buffer, bytes, desc, true, instrument);
-            if (!storage) return ESP_MIDI_ERR_MEM_LACK;
-        }
-        int16_t *buffer = (int16_t *)storage->buffer;
-        const int16_t *wave = (const int16_t *)desc->data.buffer;
-        if (generate) {
-            float step = 440.0f * powf(2.0f, ((int)desc->note - 69) / 12.0f) * WAVE_SAMPLES / KORVO_MIDI_RATE;
-            float phase = 0;
-            for (unsigned i = 0; i < BUILTIN_FRAMES; ++i) {
-                unsigned index = (unsigned)phase;
-                float fraction = phase - index;
-                float value = wave[index] + (wave[(index + 1) % WAVE_SAMPLES] - wave[index]) * fraction;
-                /* Five millisecond attack; the SDK handles note-off. Fade the
-                 * finite fallback sample's final 100 ms instead of clicking. */
-                if (i < KORVO_MIDI_RATE / 200u) value *= (float)i / (KORVO_MIDI_RATE / 200u);
-                if (BUILTIN_FRAMES - i < KORVO_MIDI_RATE / 10u)
-                    value *= (float)(BUILTIN_FRAMES - i) / (KORVO_MIDI_RATE / 10u);
-                buffer[i] = (int16_t)value;
-                phase += step;
-                while (phase >= WAVE_SAMPLES) phase -= WAVE_SAMPLES;
-            }
-        }
-        desc->data = (esp_midi_data_t){ .buffer = (uint8_t *)buffer, .len = bytes };
-        desc->samplerate = KORVO_MIDI_RATE;
-        desc->origpitch = desc->note;
-        desc->pitchadj = 0;
-        desc->loopstart = 0;
-        desc->loopend = BUILTIN_FRAMES;
-        return ESP_MIDI_ERR_OK;
-    }
+    if (desc->data.buffer) return ESP_MIDI_ERR_OK;
     if (!sf->parser || desc->loopend <= desc->loopstart || desc->samplerate <= 0) return ESP_MIDI_ERR_FAIL;
     uint64_t source_bytes = (uint64_t)(desc->loopend - desc->loopstart) * 2u;
     if (source_bytes > 512u * 1024u) return ESP_MIDI_ERR_MEM_LACK;
@@ -350,7 +352,10 @@ static esp_midi_err_t set_data(esp_midi_lib_loader_handle_t handle, esp_midi_lib
         return ESP_MIDI_ERR_DATA_LACK;
     /* Optional cached PCM must not prevent loading a real instrument. */
     drop_idle(sf);
-    if (bytes > SAMPLE_BUDGET - sf->sample_bytes) return ESP_MIDI_ERR_MEM_LACK;
+    if (bytes > SAMPLE_BUDGET - sf->sample_bytes) {
+        ++sf->budget_refusals;
+        return ESP_MIDI_ERR_MEM_LACK;
+    }
     int16_t *buffer = heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     if (!buffer) return ESP_MIDI_ERR_MEM_LACK;
     esp_midi_err_t result;

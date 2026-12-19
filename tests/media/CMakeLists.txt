@@ -23,7 +23,7 @@ add_subdirectory("${ESP_COMPONENTS}/espressif__freetype/freetype" freetype)
 find_package(Threads REQUIRED)
 add_executable(korvo_media_test media_test.c ../../main/korvo_image.c ../../main/korvo_media.c
     ../../main/korvo_inflate.c ../../main/korvo_font.c
-    midi_test.c ../../main/korvo_midi.c ../../main/korvo_midi_file.c ../../main/korvo_soundfont.c)
+    midi_test.c ../../main/korvo_midi.c ../../main/korvo_midi_file.c ../../main/korvo_soundfont.c ../../main/korvo_voice.c)
 target_compile_definitions(korvo_media_test PRIVATE
     KORVO_TEST_FONT="${CMAKE_CURRENT_LIST_DIR}/../../assets/fonts/j2me_font.otf")
 target_compile_definitions(korvo_media_test PRIVATE
@@ -58,4 +58,17 @@ if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/../../build-media/validation/upstream-audio
     target_link_libraries(upstream_audio_test PRIVATE nj2me)
     add_test(NAME upstream_audio COMMAND upstream_audio_test
         "${CMAKE_CURRENT_LIST_DIR}/../../build-media/validation/upstream-audiodemo.jar")
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/../../main/gm_bank.cmake")
+if(KORVO_GM_BANK)
+    add_executable(korvo_gm_test gm_test.c ../../main/korvo_midi_file.c ../../main/korvo_voice.c)
+    korvo_add_gm_bank(korvo_gm_test)
+    nj_add_gm_bank(korvo_gm_test)
+    target_include_directories(korvo_gm_test PRIVATE ../../main stubs)
+    target_compile_options(korvo_gm_test PRIVATE -Wall -Wextra -Werror -UNDEBUG
+        -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+    target_link_options(korvo_gm_test PRIVATE -fsanitize=address,undefined)
+    target_link_libraries(korvo_gm_test PRIVATE m)
+    add_test(NAME korvo_gm COMMAND korvo_gm_test)
 endif()

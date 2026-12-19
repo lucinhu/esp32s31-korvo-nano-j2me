@@ -118,3 +118,10 @@ target_compile_definitions(${COMPONENT_LIB} PUBLIC
 target_compile_options(${COMPONENT_LIB} PRIVATE -O2 -fjump-tables
     -ftree-switch-conversion -Wno-error -Werror=format)
 target_link_libraries(${COMPONENT_LIB} PUBLIC m)
+
+if(NOT CMAKE_SCRIPT_MODE_FILE)
+    include("${CMAKE_CURRENT_LIST_DIR}/../../main/gm_bank.cmake")
+    if(KORVO_GM_BANK)
+        nj_add_gm_bank(${COMPONENT_LIB})
+    endif()
+endif()

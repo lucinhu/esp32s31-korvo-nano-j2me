@@ -440,7 +440,11 @@ static int dir_next(void *ud, void *handle, char *name, nj_size cap, int *is_dir
 static void dir_close(void *ud, void *handle) { (void)ud; closedir(handle); }
 static int pcm_open(void *ud, int rate, int channels) { (void)ud; return korvo_pcm_open(rate, channels); }
 static int pcm_write(void *ud, const nj_s2 *samples, int frames) { (void)ud; return korvo_pcm_write(samples, frames); }
-static int pcm_free(void *ud) { (void)ud; return korvo_pcm_free(); }
+static int pcm_free(void *ud)
+{
+    const korvo_port_state *state = ud;
+    return korvo_pcm_free(state->midi_active != NULL);
+}
 static void pcm_close(void *ud) { (void)ud; korvo_pcm_close(); }
 static void audio_stop(void *ud) { (void)ud; korvo_audio_stop(); }
 static int tone_play(void *ud, const nj_audio_tone *tones, int count) { (void)ud; return korvo_tones(tones, count); }

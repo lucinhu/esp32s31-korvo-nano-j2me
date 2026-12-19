@@ -1,6 +1,9 @@
 #include "korvo_midi.h"
 #include "audio_timing.h"
 #include "korvo_midi_file.h"
+#if KORVO_GM_BANK
+#include "korvo_gm.h"
+#endif
 #include "korvo_soundfont.h"
 #include "esp_heap_caps.h"
 #include "esp_timer.h"
@@ -22,13 +25,14 @@ typedef struct korvo_midi {
     SemaphoreHandle_t done;
     uint8_t *data;
     nj_u4 size;
+    korvo_midi_timing timing;
     atomic_uint frames, volume;
     atomic_bool stop, finished;
     uint64_t skip_frames;
     uint64_t sample_abs;
-    uint32_t sample_count, sample_nonzero, sample_peak;
+    uint32_t sample_count, sample_nonzero, sample_peak, full_scale;
     int64_t finished_at;
-    bool started, loop, restart, preempted;
+    bool started, loop, restart, preempted, streaming;
 } korvo_midi;
 
 static void midi_stop(void *ud, void *handle);
@@ -47,9 +51,14 @@ static esp_midi_err_t output_pcm(uint8_t *buffer, uint32_t bytes, void *ud)
     int volume = atomic_load(&midi->volume);
     nj_s2 *samples = (nj_s2 *)buffer;
     uint32_t previous_count = midi->sample_count;
-    if (volume != 100) for (uint32_t i = offset; i < frames; ++i) samples[i] = (int32_t)samples[i] * volume / 100;
+    int compact = !midi->streaming && korvo_soundfont_headroom(midi->soundfont);
     for (uint32_t i = offset; i < frames; ++i) {
-        int32_t magnitude = samples[i] < 0 ? -(int32_t)samples[i] : samples[i];
+        int sample = samples[i];
+        midi->full_scale += sample == INT16_MIN || sample == INT16_MAX;
+        if (compact) sample = korvo_voice_mix(sample);
+        if (volume != 100) sample = sample * volume / 100;
+        samples[i] = (int16_t)sample;
+        int32_t magnitude = sample < 0 ? -sample : sample;
         midi->sample_count++;
         midi->sample_nonzero += magnitude != 0;
         midi->sample_abs += magnitude;
@@ -97,6 +106,7 @@ static void close_engine(korvo_midi *midi)
     if (midi->engine) esp_midi_sound_close(midi->engine);
     midi->engine = NULL;
     midi->soundfont = NULL;
+    midi->streaming = false;
 }
 
 static int open_engine(korvo_midi *midi)
@@ -109,9 +119,45 @@ static int open_engine(korvo_midi *midi)
         .out_stream_cb = output_pcm, .out_stream_ctx = midi,
         .sf_lib_cfg = korvo_soundfont_config_for_owner(&midi->soundfont) };
     if (esp_midi_sound_open(&config, &midi->engine) == ESP_MIDI_ERR_OK &&
-        esp_midi_sound_load_sf_lib(midi->engine) == ESP_MIDI_ERR_OK && parse_song(midi)) return 1;
+        esp_midi_sound_load_sf_lib(midi->engine) == ESP_MIDI_ERR_OK) {
+        korvo_soundfont_timing(midi->soundfont, &midi->timing);
+#if KORVO_GM_BANK
+        /* A valid external SF2 continues to use the SDK loader. */
+        midi->streaming = korvo_soundfont_headroom(midi->soundfont);
+#endif
+        if (midi->streaming || parse_song(midi)) return 1;
+    }
     close_engine(midi);
     return 0;
+}
+
+#if KORVO_GM_BANK
+static int stream_pcm(void *ctx, int16_t *pcm, unsigned frames)
+{
+    return output_pcm((uint8_t *)pcm, frames * sizeof(*pcm), ctx) == ESP_MIDI_ERR_OK;
+}
+#endif
+
+static esp_midi_err_t play_song(korvo_midi *midi)
+{
+#if KORVO_GM_BANK
+    if (midi->streaming) {
+        korvo_gm_stats stats;
+        int rc = korvo_gm_play(midi->data, midi->size, stream_pcm, midi, &stats);
+        if (rc >= 0) {
+            printf("MIDI_GM notes=%lu layers=%lu stolen=%lu peak_mix=%lu limited=%lu controllers=%lu\n",
+                   (unsigned long)stats.notes, (unsigned long)stats.peak, (unsigned long)stats.stolen,
+                   (unsigned long)stats.peak_mix, (unsigned long)stats.limited,
+                   (unsigned long)stats.controllers);
+            return rc ? ESP_MIDI_ERR_OK : ESP_MIDI_ERR_FAIL;
+        }
+        /* The stream could not allocate its voice pool. No PCM was sent. */
+        midi->streaming = false;
+        if (!parse_song(midi)) return ESP_MIDI_ERR_MEM_LACK;
+        esp_midi_sound_resume(midi->engine);
+    }
+#endif
+    return esp_midi_sound_process(midi->engine);
 }
 
 static void play_task(void *ud)
@@ -119,22 +165,22 @@ static void play_task(void *ud)
     korvo_midi *midi = ud;
     korvo_soundfont_bind(midi->soundfont);
     do {
-        esp_midi_err_t status = esp_midi_sound_process(midi->engine);
+        esp_midi_err_t status = play_song(midi);
         if (atomic_load(&midi->stop)) break;
         if (status != ESP_MIDI_ERR_OK) {
             ESP_LOGW("j2me-midi", "MIDI synthesis failed: %d", status);
             break;
         }
         if (!midi->loop) break;
-        if (!parse_song(midi) || atomic_load(&midi->stop)) break;
+        if ((!midi->streaming && !parse_song(midi)) || atomic_load(&midi->stop)) break;
         atomic_store(&midi->frames, 0);
-        esp_midi_sound_resume(midi->engine);
+        if (!midi->streaming) esp_midi_sound_resume(midi->engine);
     } while (!atomic_load(&midi->stop));
-    printf("MIDI_PCM samples=%lu nonzero=%lu peak=%lu mean_abs=%llu volume=%u\n",
+    printf("MIDI_PCM samples=%lu nonzero=%lu peak=%lu mean_abs=%llu volume=%u raw_full_scale=%lu\n",
              (unsigned long)midi->sample_count, (unsigned long)midi->sample_nonzero,
              (unsigned long)midi->sample_peak,
              (unsigned long long)(midi->sample_count ? midi->sample_abs / midi->sample_count : 0),
-             atomic_load(&midi->volume));
+             atomic_load(&midi->volume), (unsigned long)midi->full_scale);
     if (midi->sample_count && !midi->sample_peak)
         ESP_LOGW("j2me-midi", "MIDI produced only silence; check notes and sample format");
     /* Keep reuse within a song, but do not retain idle PCM in completed Players. */
@@ -169,11 +215,11 @@ static void midi_close(void *ud, void *handle)
 static void *midi_open(void *ud, const void *data, nj_u4 size, nj_u4 *duration)
 {
     korvo_port_state *state = ud;
-    if (duration) *duration = 0; /* SDK has no duration query; MMAPI reports unknown. */
+    if (duration) *duration = 0;
     korvo_midi *midi = heap_caps_calloc(1, sizeof(*midi), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     if (!midi) return NULL;
     midi->owner = state;
-    if (!korvo_midi_file_prepare(data, size, &midi->data, &midi->size)) goto failed;
+    if (!korvo_midi_file_prepare_timed(data, size, &midi->data, &midi->size, &midi->timing)) goto failed;
     midi->done = xSemaphoreCreateBinary();
     atomic_init(&midi->frames, 0);
     atomic_init(&midi->volume, 100);
@@ -184,6 +230,7 @@ static void *midi_open(void *ud, const void *data, nj_u4 size, nj_u4 *duration)
         printf("MIDI_FILE input=%lu tracks=%u merged=%lu format=0\n", (unsigned long)size,
                ((const uint8_t *)data)[11], (unsigned long)midi->size);
     if (!open_engine(midi)) goto failed;
+    if (duration) *duration = midi->timing.duration_ms;
     midi->next = state->midi_players;
     state->midi_players = midi;
     return midi;
@@ -198,7 +245,7 @@ static void midi_stop(void *ud, void *handle)
     korvo_midi *midi = handle;
     if (midi->started) {
         atomic_store(&midi->stop, true);
-        if (midi->engine) esp_midi_sound_pause(midi->engine);
+        if (midi->engine && !midi->streaming) esp_midi_sound_pause(midi->engine);
         xSemaphoreTake(midi->done, portMAX_DELAY);
         midi->started = false;
         /* The SDK advances a full output block before calling output_pcm.
@@ -244,11 +291,11 @@ static int midi_start(void *ud, void *handle, int loop)
     }
     midi->loop = loop != 0;
     midi->sample_abs = 0;
-    midi->sample_count = midi->sample_nonzero = midi->sample_peak = 0;
+    midi->sample_count = midi->sample_nonzero = midi->sample_peak = midi->full_scale = 0;
     atomic_store(&midi->stop, false);
     atomic_store(&midi->finished, false);
     midi->preempted = false;
-    esp_midi_sound_resume(midi->engine);
+    if (!midi->streaming) esp_midi_sound_resume(midi->engine);
     state->midi_active = midi;
     midi->started = true;
     if (xTaskCreatePinnedToCore(play_task, "j2me-midi", 16384, midi, 4, NULL, 1) != pdPASS) {
@@ -278,7 +325,12 @@ static nj_u4 midi_time(void *ud, void *handle)
 {
     (void)ud;
     korvo_midi *midi = handle;
-    return (uint64_t)atomic_load(&midi->frames) * 1000u / MIDI_RATE;
+    nj_u4 ms = (uint64_t)atomic_load(&midi->frames) * 1000u / MIDI_RATE;
+    /* The SDK rounds event boundaries to sample frames. Reconcile only
+     * sub-millisecond truncation on completion, never a stop or early EOF. */
+    if (atomic_load(&midi->finished) && midi->timing.duration_ms && ms == midi->timing.duration_ms - 1u)
+        return midi->timing.duration_ms;
+    return ms;
 }
 
 static void midi_volume(void *ud, void *handle, int volume)

@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+option(KORVO_GM_BANK "Enable nano_j2me's original GM instruments" ON)
+include("${CMAKE_CURRENT_LIST_DIR}/../third_party/nano_j2me/cmake/NjGm.cmake")
+function(korvo_add_gm_bank target)
+    if(KORVO_GM_BANK)
+        target_sources(${target} PRIVATE "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/korvo_gm.c")
+        target_include_directories(${target} PRIVATE "${NJ_GM_ROOT}/src/midp")
+        target_compile_definitions(${target} PRIVATE KORVO_GM_BANK=1)
+    endif()
+endfunction()

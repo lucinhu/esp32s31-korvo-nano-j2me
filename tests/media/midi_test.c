@@ -413,19 +413,23 @@ static void test_midi_merge(void)
     const uint8_t expected[] = {0,255,81,3,7,161,32, 0,192,5, 0,144,60,100,
         24,177,7,64, 0,193,8, 0,145,67,64, 24,144,62,90,
         48,255,81,3,6,26,128, 0,128,60,0, 0,128,62,0, 0,129,67,0, 48,255,47,0};
-    uint8_t file[512] = "MThd\0\0\0\6\0\1\0\3\0\140";
+    uint8_t file[1024] = "MThd\0\0\0\6\0\1\0\3\0\140";
     unsigned size = append_track(file,14,conductor,sizeof(conductor));
     size = append_track(file,size,melody,sizeof(melody));
     size = append_track(file,size,harmony,sizeof(harmony));
     uint8_t *output = NULL;
     uint32_t length = 0;
-    assert(korvo_midi_file_prepare(file,size,&output,&length));
+    korvo_midi_timing timing;
+    assert(korvo_midi_file_prepare_timed(file,size,&output,&length,&timing));
+    /* 96 ticks at 500 ms/beat, then 48 ticks at 400 ms/beat. */
+    assert(timing.duration_ms == 700 && timing.quarters[0][60] == 5 && timing.quarters[0][62] == 4);
     assert(length == 22 + sizeof(expected));
     assert(!memcmp(output,"MThd\0\0\0\6\0\0\0\1\0\140MTrk",18));
     assert(!memcmp(output + 22,expected,sizeof(expected)));
     uint8_t *again = NULL;
     uint32_t again_length = 0;
-    assert(korvo_midi_file_prepare(output,length,&again,&again_length));
+    assert(korvo_midi_file_prepare_timed(output,length,&again,&again_length,&timing));
+    assert(timing.duration_ms == 700 && timing.quarters[0][60] == 5 && timing.quarters[0][62] == 4);
     assert(again_length == length && !memcmp(again,output,length));
     heap_caps_free(again);
     heap_caps_free(output);
@@ -445,20 +449,57 @@ static void test_midi_merge(void)
     heap_caps_free(output);
     file[size - 4] = 128; file[size - 3] = 128; file[size - 2] = 128; file[size - 1] = 128;
     assert(!korvo_midi_file_prepare(file,size,&output,&length));
-    file[11] = 32;
+    file[11] = 64;
     size = 14;
-    for (unsigned i=0;i<32;++i) size = append_track(file,size,end,sizeof(end));
+    for (unsigned i=0;i<64;++i) size = append_track(file,size,end,sizeof(end));
     assert(korvo_midi_file_prepare(file,size,&output,&length));
     assert(length == 26 && !memcmp(output+22,end,sizeof(end)));
     heap_caps_free(output);
-    file[11] = 33;
+    file[11] = 65;
+    size = append_track(file,size,end,sizeof(end));
     assert(!korvo_midi_file_prepare(file,size,&output,&length));
-    file[11] = 32; file[9] = 2;
+    size -= sizeof(end) + 8;
+    file[11] = 64; file[9] = 2;
+    assert(!korvo_midi_file_prepare(file,size,&output,&length));
+    /* Never shorten pedal-held, bent, retriggered or unterminated notes.
+     * Channel 3 overlaps channel 0 on pitch 65, so track the durations separately. */
+    const uint8_t held[] = {
+        0,0x91,60,90, 0,0xb1,64,127, 2,0x81,60,0,
+        0,0x92,61,70, 0,0xe2,0,65, 0,0x82,61,0,
+        0,0x90,62,40, 0,62,50, 0,62,0, 0,63,80,
+        0,64,80, 10,64,0, 0,65,80, 96,0x93,65,90,
+        0,0x80,65,0, 96,0x83,65,0, 0,255,47,0
+    };
+    file[9] = 0; file[11] = 1;
+    size = append_track(file,14,held,sizeof(held));
+    assert(korvo_midi_file_prepare_timed(file,size,&output,&length,&timing));
+    assert(!timing.quarters[1][60] && !timing.quarters[2][61]);
+    assert(timing.quarters[0][62] == 16 && !timing.quarters[0][63]);
+    assert(timing.quarters[0][64] == 3 && timing.quarters[0][65] == 5 && timing.quarters[3][65] == 5);
+    heap_caps_free(output);
+    /* Repair a padded EOT, inclusive pan and a high-bit drum kit ID.
+     * Verify running status after repair and preserve the borrowed input. */
+    const uint8_t legacy[] = {0,0xc9,231, 0,0xb1,7,100, 0,10,128, 0,0x91,60,100,
+                              96,0x81,60,0, 0,255,47,0,0};
+    const uint8_t clean[] = {0,0xc9,103, 0,0xb1,7,100, 0,0xb1,10,127, 0,0x91,60,100,
+                             96,0x81,60,0, 0,255,47,0};
+    size = append_track(file,14,legacy,sizeof(legacy));
+    assert(korvo_midi_file_prepare_timed(file,size,&output,&length,&timing));
+    assert(timing.duration_ms == 500 && length == 22 + sizeof(clean));
+    assert(!memcmp(file+22,legacy,sizeof(legacy)) && !memcmp(output+22,clean,sizeof(clean)));
+    heap_caps_free(output);
+    file[size-1] = 1;
+    assert(!korvo_midi_file_prepare(file,size,&output,&length));
+    file[size-1] = 0;
+    file[22+9] = 129;
+    assert(!korvo_midi_file_prepare(file,size,&output,&length));
+    file[22+9] = 128;
+    file[22+1] = 0xc8;
     assert(!korvo_midi_file_prepare(file,size,&output,&length));
     file[9] = 1; file[12] = 128;
     assert(!korvo_midi_file_prepare(file,size,&output,&length));
     assert(sdk_allocations == 0);
-    puts("SMF merge: tempo-only conductor, independent running status, channels, timing, EOT, SysEx/meta, truncation, 32 tracks, format-0 identity");
+    puts("SMF merge: tempo-only conductor, independent running status, channels, timing, EOT, SysEx/meta, truncation, 64 tracks, format-0 identity");
 }
 
 static void test_builtin_signal(void)
@@ -478,13 +519,24 @@ static void test_builtin_signal(void)
             if ((pcm[i] >= 0) != (pcm[i - 1] >= 0)) crossings[n]++;
             if (abs(pcm[i]) > peak) peak = abs(pcm[i]);
         }
-        assert(peak > 10000 && crossings[n] > 80);
+        assert(peak <= 2750 && korvo_voice_mix(peak) > 10000 && crossings[n] > 80);
         cfg.free_data_cb(library, &sample);
     }
     assert(crossings[1] >= crossings[0] * 2u - 2u && crossings[1] <= crossings[0] * 2u + 2u);
     /* SDK close may omit free_data for voices interrupted during playback. */
+    korvo_midi_timing timing = { .quarters = { [0][60] = 6, [1][60] = 3 } };
+    korvo_soundfont_timing(library, &timing);
     esp_midi_lib_sample_desc_t interrupted = { .note = 60, .velocity = 100 };
     assert(cfg.note_on_cb(library, &interrupted) == ESP_MIDI_ERR_OK);
+    assert(interrupted.data.len == 3u * KORVO_MIDI_RATE);
+    assert(interrupted.loopend == 3u * KORVO_MIDI_RATE / 2u);
+    const int16_t *short_note = (const int16_t *)interrupted.data.buffer;
+    assert(abs(short_note[interrupted.loopend - 1]) < 16);
+    esp_midi_lib_sample_desc_t shorter = { .ch_index = 1, .note = 60, .velocity = 100 };
+    assert(cfg.note_on_cb(library, &shorter) == ESP_MIDI_ERR_OK);
+    assert(shorter.data.buffer != interrupted.data.buffer);
+    assert(shorter.loopend == (3u * KORVO_MIDI_RATE + 3u) / 4u);
+    assert(cfg.free_data_cb(library, &shorter) == ESP_MIDI_ERR_OK);
     cfg.delete_cb(library);
     assert(sdk_allocations == 0);
 }
@@ -526,13 +578,43 @@ static uint32_t sample_hash(const esp_midi_lib_sample_desc_t *sample)
     return hash;
 }
 
+static void test_voice_bank(void)
+{
+    assert(korvo_voice_mix(0) == 0 && korvo_voice_mix(INT16_MIN) > INT16_MIN);
+    for (int n = 1; n <= INT16_MAX; ++n) {
+        assert(korvo_voice_mix(n) >= korvo_voice_mix(n - 1));
+        assert(korvo_voice_mix(n) < INT16_MAX && korvo_voice_mix(n) == -korvo_voice_mix(-n));
+    }
+    int16_t *pcm = malloc(4u * KORVO_MIDI_RATE * sizeof(*pcm));
+    int16_t *quiet = malloc(4u * KORVO_MIDI_RATE * sizeof(*quiet));
+    assert(pcm && quiet);
+    for (unsigned program = 0; program <= KORVO_DRUM_KIT; ++program) {
+        unsigned first = program == KORVO_DRUM_KIT ? 35 : 69;
+        unsigned last = program == KORVO_DRUM_KIT ? 81 : 69;
+        for (unsigned note = first; note <= last; ++note) {
+            unsigned n = korvo_voice_frames(program, note);
+            assert(n <= 4u * KORVO_MIDI_RATE && n > 256);
+            korvo_voice_render(pcm, program, note, n, 0);
+            korvo_voice_render(quiet, program, note, n, 1);
+            int peak = 0;
+            for (unsigned i = 0; i < n; ++i) {
+                assert(quiet[i] == (pcm[i] >> 2));
+                if (abs(pcm[i]) > peak) peak = abs(pcm[i]);
+            }
+            assert(!pcm[0] && abs(pcm[n-1]) < 16 && peak > 2000 && peak < 15000);
+        }
+    }
+    free(quiet);
+    free(pcm);
+}
+
 static void test_builtin_shared_samples(void)
 {
     esp_midi_lib_cfg_t cfg = korvo_soundfont_config();
     esp_midi_lib_loader_handle_t library;
     assert(cfg.loader_cb(NULL, &library) == ESP_MIDI_ERR_OK);
     esp_midi_lib_sample_desc_t a = { .ch_index = 4, .note = 60, .velocity = 100, .program_change = 32 };
-    esp_midi_lib_sample_desc_t b = { .ch_index = 7, .note = 60, .velocity = 40, .program_change = 33 };
+    esp_midi_lib_sample_desc_t b = { .ch_index = 7, .note = 60, .velocity = 40, .program_change = 32 };
     assert(cfg.note_on_cb(library, &a) == ESP_MIDI_ERR_OK);
     uint8_t *shared = a.data.buffer;
     uint32_t original = sample_hash(&a);
@@ -560,7 +642,7 @@ static void test_builtin_shared_samples(void)
     assert(sdk_note_off_calls == calls + 1 && sample_hash(&b) == original);
 
     /* A distinct instrument needs distinct content while b remains active. */
-    esp_midi_lib_sample_desc_t c = { .ch_index = 3, .note = 60, .velocity = 100, .program_change = 80 };
+    esp_midi_lib_sample_desc_t c = { .ch_index = 3, .note = 60, .velocity = 100, .program_change = 33 };
     assert(cfg.note_on_cb(library, &c) == ESP_MIDI_ERR_OK);
     assert(c.data.buffer != shared && sample_hash(&c) != original);
     uint8_t *idle = c.data.buffer;
@@ -810,6 +892,7 @@ void test_midi(void)
     test_soundfont_windowed();
     test_midi_merge();
     test_builtin_signal();
+    test_voice_bank();
     test_unmatched_note_off();
     test_builtin_shared_samples();
     test_soundfont_task_binding();

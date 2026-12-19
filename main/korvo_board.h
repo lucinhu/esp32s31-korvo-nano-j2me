@@ -34,7 +34,7 @@ void korvo_filename_clipped(int x, int y, const char *text, int width);
 int korvo_touch(uint16_t *x, uint16_t *y, int max);
 int korvo_pcm_open(int rate, int channels);
 int korvo_pcm_write(const int16_t *samples, int frames);
-int korvo_pcm_free(void);
+int korvo_pcm_free(bool midi);
 void korvo_pcm_close(void);
 void korvo_audio_stop(void);
 int korvo_tones(const nj_audio_tone *tones, int count);
