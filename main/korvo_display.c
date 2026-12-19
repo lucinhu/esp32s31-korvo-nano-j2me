@@ -31,7 +31,7 @@ static uint64_t sync_us, wait_us;
 static bool expect_update;
 static int expect_x0, expect_y0, expect_x1, expect_y1;
 static unsigned copy_skips;
-static bool exact_scale2;
+static bool exact_scale2, exact_argb565;
 static bool pending_frame;
 static void finish_pending(void);
 
@@ -271,6 +271,43 @@ bool korvo_display_scale_ppa(const uint16_t *source, int width, int height,
     return true;
 }
 
+/* A full-width contiguous write has no neighbouring pixels in the DMA
+ * invalidation window. The caller owns both arrays until the blocking
+ * conversion finishes, including when the VM supplied the source. */
+static bool convert_argb565(uint16_t *dst, const uint32_t *src, int w, int h)
+{
+    if (!copy_client || w <= 0 || h <= 0 || w > 4095 || h > 4095 ||
+        ((uintptr_t)dst & 63u) || ((uintptr_t)src & 3u) || (w * h & 31)) return false;
+    ppa_srm_oper_config_t op = {
+        .in = {.buffer = src, .pic_w = w, .pic_h = h, .block_w = w, .block_h = h,
+               .srm_cm = PPA_SRM_COLOR_MODE_ARGB8888},
+        .out = {.buffer = dst, .buffer_size = w * h * 2, .pic_w = w, .pic_h = h,
+                .srm_cm = PPA_SRM_COLOR_MODE_RGB565},
+        .rotation_angle = PPA_SRM_ROTATION_ANGLE_0,
+        .scale_x = 1.0f, .scale_y = 1.0f, .mode = PPA_TRANS_MODE_BLOCKING,
+    };
+    return ppa_do_scale_rotate_mirror(copy_client, &op) == ESP_OK;
+}
+
+bool korvo_display_argb565(uint16_t *dst, const uint32_t *src, int w, int h)
+{
+    if (!exact_argb565 || w <= 0 || h <= 0 || w > 4095 || h > 4095 ||
+        ((uintptr_t)dst & 1u) || ((uintptr_t)src & 3u)) return false;
+    /* The Java payload often begins a few pixels into a cache line. Fold
+     * tightly packed rows into 256-pixel strips so only complete cache lines
+     * are owned by DMA. CPU edge writes follow a successful submission. */
+    int count = w*h;
+    int head = (int)((0u - (uintptr_t)dst) & 63u) / 2;
+    int rows = (count - head) / 256;
+    if (rows <= 0 || !convert_argb565(dst + head, src + head, 256, rows)) return false;
+    for (int i = 0; i < count; ) {
+        if (i == head) { i += 256*rows; continue; }
+        uint32_t v = src[i];
+        dst[i++] = ((v >> 8) & 0xf800) | ((v >> 5) & 0x7e0) | ((v >> 3) & 31);
+    }
+    return true;
+}
+
 /* Qualify the real peripheral before enabling pixel-perfect scaling. The
  * output must match nearest-neighbour pixels, including odd clipped blocks
  * and untouched border pixels; an unsupported implementation stays on CPU. */
@@ -330,6 +367,24 @@ void korvo_display_accel_test(void)
                width*height, (unsigned long long)elapsed[0], (unsigned long long)elapsed[1],
                (unsigned long long)elapsed[2], errors);
     }
+    /* Exercise both the unaligned Java array payload and alpha=0. Disable
+     * conversion on targets which round, premultiply or swap channels. */
+    exact_argb565 = false;
+    if (source && output) {
+        uint32_t *argb = (uint32_t *)source + 1;
+        const int count = 240 * 64;
+        for (int i = 0; i < count; ++i) argb[i] = i * 0x9e3779b9u;
+        output[count] = 0x55aa;
+        if (convert_argb565(output, argb, 240, 64)) {
+            exact_argb565 = output[count] == 0x55aa;
+            for (int i = 0; i < count; ++i) {
+                uint32_t v = argb[i];
+                uint16_t expected = ((v >> 8) & 0xf800) | ((v >> 5) & 0x7e0) | ((v >> 3) & 31);
+                if (output[i] != expected) { exact_argb565 = false; break; }
+            }
+        }
+    }
+    printf("ACCEL_ARGB565 exact=%d\n", exact_argb565);
     heap_caps_free(source); heap_caps_free(output);
 }
 

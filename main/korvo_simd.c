@@ -1,5 +1,6 @@
 #include "korvo_simd.h"
 #include "korvo_parallel.h"
+#include "korvo_display.h"
 #include "korvo_ppa.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,7 +10,7 @@
 #include "freertos/task.h"
 
 static bool enabled = true;
-static unsigned fills, blocks;
+static unsigned fills, blocks, ppa_blits;
 extern void korvo_simd_fill_blocks(uint32_t *destination, const uint32_t *value, unsigned count);
 extern void korvo_pie_argb565_convert_rows(uint16_t *destination, const uint32_t *source,
                                            int width, int height,
@@ -17,10 +18,10 @@ extern void korvo_pie_argb565_convert_rows(uint16_t *destination, const uint32_t
 
 void korvo_simd_enable(bool value) { enabled = value; }
 bool korvo_simd_enabled(void) { return enabled; }
-void korvo_simd_reset(void) { fills = blocks = 0; }
+void korvo_simd_reset(void) { fills = blocks = ppa_blits = 0; }
 void korvo_simd_stats(void)
 {
-    printf("SIMD enabled=%d core=1 fills=%u blocks128=%u\n", enabled, fills, blocks);
+    printf("SIMD enabled=%d core=1 fills=%u blocks128=%u ppa_blits=%u\n", enabled, fills, blocks, ppa_blits);
 }
 
 void korvo_simd_prime(void)
@@ -230,8 +231,8 @@ static void argb565_band(void *context, nj_u4 part)
 
 /* Synchronous 2D backend: exact ARGB8888 -> RGB565 conversion and opaque-row
  * PAINT conversion, distributed between Core 0 and the PIE-capable Core 1.
- * Translucent PAINT remains on the core's scalar blend until it is qualified
- * separately. */
+ * Full opaque copies may use the qualified PPA conversion. Translucent
+ * pixels still take the exact scalar source-over blend. */
 static int korvo_gfx_blit(void *ud, const nj_gfx *g, const nj_gfx_blit *blit)
 {
     (void)ud;
@@ -265,6 +266,12 @@ static int korvo_gfx_blit(void *ud, const nj_gfx *g, const nj_gfx_blit *blit)
     uint64_t dst_bytes = (uint64_t)(h - 1) * (uint64_t)g->surf->stride + (uint64_t)w * 2u;
     uint64_t sa = (uint64_t)(uintptr_t)src, da = (uint64_t)(uintptr_t)dst;
     if (sa < da + dst_bytes && da < sa + src_bytes) return NJ_GFX_ACCEL_DECLINE;
+    if (korvo_ppa_enabled() && w <= 4095 && h <= 4095 && w*h >= 16384 &&
+        blit->stride == w*4 && g->surf->stride == w*2 && blit->rop != NJ_ROP_PAINT &&
+        korvo_display_argb565((uint16_t *)dst, (const uint32_t *)src, w, h)) {
+        ++ppa_blits;
+        return NJ_GFX_ACCEL_DONE;
+    }
     argb565_split split = {{ dst, src, w, h, g->surf->stride, (int)blit->stride,
                              blit->rop == NJ_ROP_PAINT }};
     if (korvo_parallel_enabled() && xPortGetCoreID() == 0)

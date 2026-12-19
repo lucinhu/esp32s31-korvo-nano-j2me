@@ -71,6 +71,15 @@ esp_err_t ppa_do_fill(ppa_client_handle_t client, const ppa_fill_oper_config_t *
 esp_err_t ppa_do_scale_rotate_mirror(ppa_client_handle_t client, const ppa_srm_oper_config_t *c)
 {
     assert(client == &copies && c->out.buffer != scanout);
+    if (c->in.srm_cm == PPA_SRM_COLOR_MODE_ARGB8888) {
+        assert(c->scale_x == 1 && c->scale_y == 1 && c->out.srm_cm == PPA_SRM_COLOR_MODE_RGB565);
+        if (fail_ppa) return 7;
+        for (int i = 0; i < c->in.block_w*c->in.block_h; ++i) {
+            uint32_t v = ((const uint32_t *)c->in.buffer)[i];
+            ((uint16_t *)c->out.buffer)[i] = ((v >> 8) & 0xf800) | ((v >> 5) & 0x7e0) | ((v >> 3) & 31);
+        }
+        return ESP_OK;
+    }
     if (c->scale_x == 2 || (c->out.buffer != buffers[0] && c->out.buffer != buffers[1])) {
         int scale = (int)c->scale_x;
         for (int y=0; y<c->in.block_h*scale; ++y) for (int x=0; x<c->in.block_w*scale; ++x)
@@ -140,9 +149,33 @@ static void wrapped_fill(void)
     }
 }
 
+static void argb_conversion(void)
+{
+    enum { N = 239 * 103 };
+    _Alignas(64) static uint32_t src[N+16];
+    _Alignas(64) static uint16_t dst[N+64];
+    for (unsigned i = 0; i < N+16; ++i) src[i] = i * 0x9e3779b9u;
+    for (unsigned offset = 1; offset <= 32; ++offset) {
+        memset(dst, 0x5a, sizeof(dst));
+        const uint32_t *in = src + offset % 16;
+        assert(korvo_display_argb565(dst+offset, in, 239, 103));
+        for (int i = 0; i < N; ++i) {
+            uint32_t v = in[i];
+            assert(dst[i+offset] == (((v >> 8) & 0xf800) | ((v >> 5) & 0x7e0) | ((v >> 3) & 31)));
+        }
+        assert(dst[offset-1] == 0x5a5a && dst[offset+N] == 0x5a5a);
+    }
+    fail_ppa = true;
+    memset(dst, 0x5a, sizeof(dst));
+    assert(!korvo_display_argb565(dst+1, src, 239, 103));
+    for (int i = 0; i < N+64; ++i) assert(dst[i] == 0x5a5a);
+    fail_ppa = false;
+}
+
 int main(void)
 {
     assert(korvo_display_init(NULL) == ESP_OK);
+    argb_conversion();
     wrapped_fill();
     korvo_fill(0, 0, LCD_W, LCD_H, 0x1234); korvo_flush();
 #if KORVO_DISPLAY_PIPELINE

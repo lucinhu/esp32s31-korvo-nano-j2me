@@ -28,6 +28,7 @@ typedef struct { int oper_type,max_pending_trans_num,data_burst_length; } ppa_cl
 typedef struct { const void *buffer; size_t buffer_size; int pic_w,pic_h,block_w,block_h,block_offset_x,block_offset_y,srm_cm,fill_cm; } test_ppa_block;
 typedef struct { test_ppa_block in,out; int rotation_angle; float scale_x,scale_y; int mode; } ppa_srm_oper_config_t;
 #define PPA_SRM_COLOR_MODE_RGB565 0
+#define PPA_SRM_COLOR_MODE_ARGB8888 1
 #define PPA_SRM_ROTATION_ANGLE_0 0
 #define PPA_TRANS_MODE_BLOCKING 0
 #define PPA_OPERATION_SRM 0
