@@ -6,11 +6,13 @@ ESP32-S31（RISC-V）上的 J2ME 模拟器。板级配置来自 `esp32s31-korvo-
 
 未插 SD 卡时，启动日志会出现 SDMMC 超时，随后显示 `Flash FAT storage: /flash (ESP_OK)` 和 `FLASH READY`，继续使用 Flash。
 
-`third_party/nano_j2me` 是 [lucinhu/nano_j2me](https://github.com/lucinhu/nano_j2me) 的 Git 子模块。主工程固定使用核心 [`dedf0bf8`](https://github.com/lucinhu/nano_j2me/commit/dedf0bf8eaa43db06c8bf9ebefb11bc8f0688b9a)。修改构建、虚拟机或 M3G 绘制前，可先查阅[核心维护指南](https://github.com/lucinhu/nano_j2me/blob/dedf0bf8eaa43db06c8bf9ebefb11bc8f0688b9a/docs/MAINTENANCE.md)。历史记录保留各轮测试时的版本和设置。
+`third_party/nano_j2me` 是 [lucinhu/nano_j2me](https://github.com/lucinhu/nano_j2me) 的 Git 子模块。主工程固定使用核心 [`2a72740f`](https://github.com/lucinhu/nano_j2me/commit/2a72740f44f269fd53cdd35972331d22db81e666)。修改构建、虚拟机或 M3G 绘制前，可先查阅[核心维护指南](https://github.com/lucinhu/nano_j2me/blob/2a72740f44f269fd53cdd35972331d22db81e666/docs/MAINTENANCE.md)。历史记录保留各轮测试时的版本和设置。
 
 2026-12-18 从 `c6c618e`（0.5.6）升级到 `057c554e`（0.5.68 后续版本），同时更新 IDF 组件依赖。详见[核心升级](docs/updates/2026-12-18/result.txt)、[首轮优化](docs/updates/2026-12-18-opt/result.txt)、[第二轮优化](docs/updates/2026-12-18-opt2/result.txt)、[设置和缩放开关](docs/updates/2026-12-19-opt3/result.txt)、[原像素渲染与内存优化](docs/updates/2026-12-19-opt4/result.md)及[双核分区和顶点缓存](docs/updates/2026-12-19-opt5/result.md)。此前 0.5.6 的同步、`drawRGB` 借用像素及 Item/Gauge/M3G 兼容修复保留在 [2026-11-10 更新记录](docs/updates/2026-11-10/result.txt)；性能演进另见 [双核、SIMD 与二维 DMA 优化](docs/DUALCORE.md)、[继续优化记录](docs/REFINEMENT.md)、[显示优化记录](docs/FRAME_PIPELINE.md)、[鲁宾逊修复记录](docs/ROBINSON.md) 与 [2D 性能分析](docs/2D_PERFORMANCE.md)。
 
 ## 实机性能（JBenchmark）
+
+2026-12-20 在 ESP32-S31 上复测。640 次全屏 `drawRGB` 开启透明度处理、输入全为不透明像素时，平均耗时从 2,781.5 ms 降到 2,387.0 ms，减少 14.2%。M3G 固定任务耗时减少 1.0%，《极品飞车16》同一路段从 6.85 变为 6.83 FPS，未见提速。JBenchmark 3D 对比上轮记录，高画质 202 → 204，低画质 357 → 361。详见[板上实测与模拟器 M3G 实现对照](docs/updates/2026-12-20-opt12/result.md)。
 
 2026-12-19 拆分 LCDUI、缓存 M3G 字段并调整板端填充和指令存储后，《极品飞车16》同一段路线两轮平均从 6.48 提高到 6.85 FPS，仍有明显卡顿。JBenchmark 3D 与上轮记录相比，高画质 188 → 202，低画质 320 → 357。RGB565 填充任务耗时减少 7.4%，`drawRGB` 任务耗时增加 0.9%。详见[实测与复现方法](docs/updates/2026-12-19-opt11/result.md)。
 
