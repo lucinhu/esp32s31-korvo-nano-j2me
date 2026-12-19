@@ -82,21 +82,33 @@ static void idle(void *ud)
 {
     korvo_port_state *s = ud;
     int64_t now = esp_timer_get_time();
-    if (now - s->last_yield >= 10000) {
+    /* Keep input responsive even when an uncapped game has already missed
+     * its deadline. Reserve a tick for lower-priority work every 50 ms. */
+    if (now - s->last_idle_poll >= 10000) {
+        s->last_idle_poll = now;
         launcher_pump();
-        vTaskDelay(1);
-        s->last_yield = now;
+        if (now - s->last_yield >= 50000) {
+            vTaskDelay(1);
+            s->last_yield = esp_timer_get_time();
+        }
     }
 }
 static void sleep_ms(void *ud, nj_u4 ms)
 {
     korvo_port_state *s = ud;
     int64_t start = esp_timer_get_time();
-    int64_t end = esp_timer_get_time() + (int64_t)ms * 1000;
+    int64_t end = start + (int64_t)ms * 1000;
     do {
         launcher_pump();
-        vTaskDelay(pdMS_TO_TICKS(ms > 10 ? 10 : ms) ?: 1);
-    } while (esp_timer_get_time() < end);
+        /* Only sleep for the part still due after polling and earlier
+         * slices. A zero-duration request still yields one tick. */
+        int64_t remaining = end - esp_timer_get_time();
+        if (ms && remaining <= 0) break;
+        unsigned slice = remaining >= 10000 ? 10u :
+                         (remaining > 0 ? (unsigned)(remaining + 999) / 1000u : 0u);
+        vTaskDelay(pdMS_TO_TICKS(slice) ?: 1);
+        s->last_yield = esp_timer_get_time();
+    } while (s->last_yield < end);
     s->sleep_us += esp_timer_get_time() - start;
 }
 static void log_message(void *ud, int level, const char *msg)

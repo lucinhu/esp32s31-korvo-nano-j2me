@@ -975,14 +975,11 @@ static void allocation_failed(size_t bytes, uint32_t caps, const char *function)
                    (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
 }
 
-/* Keep both J2ME tasks' stacks in internal high-speed DRAM explicitly.
- * A dynamic stack with MALLOC_CAP_INTERNAL can fall into the 32 KiB LP/RTC
- * RAM, which is slower and is not SIMD-capable for the PIE worker.  These
- * static buffers live in .dram0.bss, which is high-speed and SIMD-capable. */
+/* A stack allocated with MALLOC_CAP_INTERNAL can land in slower LP/RTC RAM.
+ * Keep the launcher stack in high-speed DRAM. The render worker owns its
+ * own aligned stack and control block in korvo_parallel.c. */
 static StaticTask_t j2me_task_ctl;
 static _Alignas(16) StackType_t j2me_task_stack[64 * 1024];
-static StaticTask_t render_task_ctl;
-static _Alignas(16) StackType_t render_task_stack[8192];
 
 void app_main(void)
 {

@@ -7,7 +7,7 @@ typedef struct korvo_port_state {
     int width, height;
     uint16_t *pixels;
     unsigned presents, input_events;
-    int64_t last_yield;
+    int64_t last_idle_poll, last_yield;
     uint64_t present_us, poll_us, sleep_us;
     uint32_t present_max_us, poll_calls;
     unsigned updated_frames, unchanged_frames, idle_presents;
