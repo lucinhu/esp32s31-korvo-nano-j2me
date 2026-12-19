@@ -1,0 +1,2435 @@
+{
+  "firmware_sha256": "d3c39466a933a44815da6572846f360244cb2cf97aba3154b6a76905832a742b",
+  "bank_source_sha256": "c2cf3cd094c38c00d6216930e94e49f77fe6e2785adad0094eab911d0a68f1eb",
+  "pcm_bytes": 1167836,
+  "desktop": {
+    "java": "openjdk version \"27.0.1.1\" 2026-11-17\nOpenJDK Runtime Environment (build 27.0.1.1)\nOpenJDK 64-Bit Server VM (build 27.0.1.1, mixed mode, sharing)\n",
+    "iterations": 300000,
+    "rounds": 11,
+    "checksums": {
+      "locals": 549180620,
+      "constants": 334778840,
+      "fields": 1691337495,
+      "arrays": 725705123,
+      "mixed": 468583793,
+      "branches": 361235404,
+      "bytes": 2406631764,
+      "matrix": 1333991496
+    },
+    "summary": {
+      "nano-interpreter": {
+        "total_median_ms": 83.891,
+        "kernel_median_ms": {
+          "locals": 5.481,
+          "constants": 3.163,
+          "fields": 7.471,
+          "arrays": 7.759,
+          "mixed": 16.906,
+          "branches": 9.348,
+          "bytes": 16.921,
+          "matrix": 16.329
+        }
+      },
+      "nano-execute": {
+        "total_median_ms": 27.203,
+        "kernel_median_ms": {
+          "locals": 1.949,
+          "constants": 1.084,
+          "fields": 2.295,
+          "arrays": 2.993,
+          "mixed": 5.309,
+          "branches": 2.609,
+          "bytes": 4.773,
+          "matrix": 4.968
+        }
+      },
+      "java-int": {
+        "total_median_ms": 87.17921,
+        "kernel_median_ms": {
+          "locals": 5.885939,
+          "constants": 3.5318,
+          "fields": 6.983616,
+          "arrays": 8.181716,
+          "mixed": 16.245245,
+          "branches": 9.507891,
+          "bytes": 17.814637,
+          "matrix": 17.180029
+        }
+      },
+      "java-default": {
+        "total_median_ms": 64.463164,
+        "kernel_median_ms": {
+          "locals": 4.295065,
+          "constants": 5.822998,
+          "fields": 8.247993,
+          "arrays": 6.788021,
+          "mixed": 10.645806,
+          "branches": 7.126901,
+          "bytes": 11.603695,
+          "matrix": 11.643291
+        }
+      },
+      "java-hot": {
+        "total_median_ms": 4.804653,
+        "kernel_median_ms": {
+          "locals": 0.384979,
+          "constants": 0.024376,
+          "fields": 0.253978,
+          "arrays": 0.15615,
+          "mixed": 0.569523,
+          "branches": 0.26062,
+          "bytes": 1.466816,
+          "matrix": 1.485923
+        }
+      },
+      "base-interpreter": {
+        "total_median_ms": 153.857,
+        "kernel_median_ms": {
+          "locals": 10.746,
+          "constants": 6.011,
+          "fields": 13.424,
+          "arrays": 17.548,
+          "mixed": 33.74,
+          "branches": 15.798,
+          "bytes": 26.165,
+          "matrix": 30.385
+        }
+      },
+      "base-execute": {
+        "total_median_ms": 26.304000000000002,
+        "kernel_median_ms": {
+          "locals": 1.931,
+          "constants": 1.03,
+          "fields": 2.118,
+          "arrays": 3.059,
+          "mixed": 5.153,
+          "branches": 2.517,
+          "bytes": 4.847,
+          "matrix": 5.208
+        }
+      }
+    }
+  },
+  "board": {
+    "baseline": {
+      "total_ms": [
+        1060,
+        1059,
+        1061,
+        1073,
+        1070
+      ],
+      "median_ms": 1061,
+      "kernels_ms": {
+        "locals": [
+          67,
+          68,
+          68,
+          68,
+          69
+        ],
+        "constants": [
+          41,
+          40,
+          41,
+          38,
+          40
+        ],
+        "fields": [
+          107,
+          110,
+          107,
+          107,
+          110
+        ],
+        "arrays": [
+          126,
+          126,
+          127,
+          127,
+          127
+        ],
+        "mixed": [
+          255,
+          256,
+          255,
+          258,
+          254
+        ],
+        "branches": [
+          91,
+          90,
+          91,
+          89,
+          89
+        ],
+        "bytes": [
+          173,
+          173,
+          173,
+          178,
+          176
+        ],
+        "matrix": [
+          200,
+          196,
+          199,
+          208,
+          205
+        ]
+      },
+      "mixed_ms": [
+        215,
+        215,
+        213,
+        216,
+        216
+      ],
+      "frame120": [
+        {
+          "elapsed_us": 3132487,
+          "presents": 121,
+          "present_us": 685544,
+          "native_crc": "ab778424",
+          "lcd_crc": "e64c3d5e"
+        },
+        {
+          "elapsed_us": 3141988,
+          "presents": 121,
+          "present_us": 680186,
+          "native_crc": "ab778424",
+          "lcd_crc": "e64c3d5e"
+        },
+        {
+          "elapsed_us": 3168306,
+          "presents": 121,
+          "present_us": 672995,
+          "native_crc": "ab778424",
+          "lcd_crc": "e64c3d5e"
+        }
+      ]
+    },
+    "interpreter_update": {
+      "total_ms": [
+        584,
+        580,
+        582,
+        582,
+        586
+      ],
+      "median_ms": 582,
+      "kernels_ms": {
+        "locals": [
+          40,
+          41,
+          39,
+          41,
+          40
+        ],
+        "constants": [
+          23,
+          22,
+          23,
+          22,
+          23
+        ],
+        "fields": [
+          50,
+          50,
+          50,
+          51,
+          51
+        ],
+        "arrays": [
+          55,
+          54,
+          56,
+          55,
+          56
+        ],
+        "mixed": [
+          111,
+          108,
+          111,
+          109,
+          112
+        ],
+        "branches": [
+          57,
+          54,
+          57,
+          57,
+          56
+        ],
+        "bytes": [
+          123,
+          123,
+          123,
+          123,
+          123
+        ],
+        "matrix": [
+          125,
+          128,
+          123,
+          124,
+          125
+        ]
+      },
+      "mixed_ms": [
+        94,
+        94,
+        93,
+        92,
+        93
+      ],
+      "frame120": [
+        {
+          "elapsed_us": 3122291,
+          "presents": 120,
+          "present_us": 1224073,
+          "native_crc": "ab778424",
+          "lcd_crc": "e64c3d5e"
+        },
+        {
+          "elapsed_us": 3089050,
+          "presents": 120,
+          "present_us": 1229575,
+          "native_crc": "ab778424",
+          "lcd_crc": "e64c3d5e"
+        },
+        {
+          "elapsed_us": 3121202,
+          "presents": 120,
+          "present_us": 1214636,
+          "native_crc": "ab778424",
+          "lcd_crc": "e64c3d5e"
+        }
+      ]
+    },
+    "oracle": {
+      "locals": "7d44bcc",
+      "constants": "44598258",
+      "fields": "6b5478d7",
+      "arrays": "a1cdc3",
+      "mixed": "cbe91771",
+      "branches": "9ab68610",
+      "bytes": "6e892cbe",
+      "matrix": "c58eebee"
+    },
+    "settings": "SETTINGS res=240x320 volume=30 fps=on scale=fit jit=off memory=mapped parallel=on simd=on ppafill=on ppascale=on",
+    "interpreter_firmware_sha256": "9070883d1a56512cd768147b7fbcf849f2b1f5b0a4e2897ac1e4fe364b5f26b2",
+    "gm_firmware": {
+      "total_ms": [
+        581,
+        584,
+        588,
+        581,
+        586
+      ],
+      "median_ms": 584,
+      "kernels_ms": {
+        "locals": [
+          41,
+          39,
+          41,
+          41,
+          41
+        ],
+        "constants": [
+          22,
+          24,
+          22,
+          22,
+          22
+        ],
+        "fields": [
+          49,
+          50,
+          49,
+          51,
+          49
+        ],
+        "arrays": [
+          54,
+          57,
+          58,
+          55,
+          58
+        ],
+        "mixed": [
+          110,
+          111,
+          111,
+          110,
+          113
+        ],
+        "branches": [
+          55,
+          57,
+          57,
+          55,
+          56
+        ],
+        "bytes": [
+          119,
+          123,
+          126,
+          122,
+          122
+        ],
+        "matrix": [
+          131,
+          123,
+          124,
+          125,
+          125
+        ]
+      }
+    }
+  },
+  "corpus": {
+    "jars_scanned": 405,
+    "unreadable": [
+      "鲁宾逊漂流记汉化BT版_4677.jar"
+    ],
+    "jars_with_matches": 338,
+    "instances": 2445,
+    "unique": 2024,
+    "rendered": 2008,
+    "jars_rendered": 336,
+    "seconds": 63658.6043,
+    "notes": 1328150,
+    "peak": 31304,
+    "max_layers": 106,
+    "stolen": 0,
+    "silent_with_notes": 0,
+    "no_note_files": [
+      [
+        "三国志吞食天地_8144.jar",
+        "snd/23.mid",
+        0
+      ]
+    ],
+    "invalid": [
+      {
+        "src": [
+          "1945空战英雄_6105.jar",
+          "resource4.dat",
+          1905
+        ],
+        "mido": "data byte must be in range 0..127"
+      },
+      {
+        "src": [
+          "1945空战英雄_6105.jar",
+          "resource4.dat",
+          24214
+        ],
+        "mido": "data byte must be in range 0..127"
+      },
+      {
+        "src": [
+          "1945空战英雄_6105.jar",
+          "resource4.dat",
+          29830
+        ],
+        "mido": "data byte must be in range 0..127"
+      },
+      {
+        "src": [
+          "1945空战英雄_6105.jar",
+          "resource5.dat",
+          15976
+        ],
+        "mido": "running status without last_status"
+      },
+      {
+        "src": [
+          "1945空战英雄_6105.jar",
+          "resource5.dat",
+          34380
+        ],
+        "mido": "EOF"
+      },
+      {
+        "src": [
+          "1945空战英雄_6105.jar",
+          "resource5.dat",
+          54250
+        ],
+        "mido": "data byte must be in range 0..127"
+      },
+      {
+        "src": [
+          "CCTV贺岁游戏-三国演义_6527.jar",
+          "sd.hy",
+          21
+        ],
+        "mido": "data byte must be in range 0..127"
+      },
+      {
+        "src": [
+          "CCTV贺岁游戏-三国演义_6527.jar",
+          "sd.hy",
+          9945
+        ],
+        "mido": "data byte must be in range 0..127"
+      },
+      {
+        "src": [
+          "1945空战英雄_6105.jar",
+          "resource3.dat",
+          37
+        ],
+        "mido": "running status without last_status"
+      },
+      {
+        "src": [
+          "1945空战英雄_6105.jar",
+          "resource3.dat",
+          1232
+        ],
+        "mido": "data byte must be in range 0..127"
+      },
+      {
+        "src": [
+          "凤凰战机_10636.jar",
+          "resource2.dat",
+          1890
+        ],
+        "mido": "data byte must be in range 0..127"
+      },
+      {
+        "src": [
+          "凤凰战机_10636.jar",
+          "resource2.dat",
+          6917
+        ],
+        "mido": "running status without last_status"
+      },
+      {
+        "src": [
+          "凤凰战机_10636.jar",
+          "resource3.dat",
+          2069
+        ],
+        "mido": "data byte must be in range 0..127"
+      },
+      {
+        "src": [
+          "梦幻西游_4223.jar",
+          "music/begin_story.mid",
+          0
+        ],
+        "mido": "EOF"
+      },
+      {
+        "src": [
+          "武林外传-明星斗地主增值版_3971.jar",
+          "mid/play1.mid",
+          0
+        ],
+        "mido": "EOF"
+      },
+      {
+        "src": [
+          "苍穹默示录完美运行版_4035.jar",
+          "bin/sound/4.mid",
+          0
+        ],
+        "mido": "data byte must be in range 0..127"
+      }
+    ],
+    "mido_checked": 2005,
+    "tracks_gt1": 978,
+    "pitch_bend": 644,
+    "sustain": 114,
+    "drums": 1369
+  },
+  "portable": {
+    "parsed": 2007,
+    "note_differences": 0,
+    "duration_delta_max_frames_at_44100": 1,
+    "events_max": 17202,
+    "controls_max": 8841,
+    "tempo_max": 191,
+    "rendered": 2007,
+    "different_notes_before_raising_limits": 13,
+    "rerendered_after_raising_limits": 77,
+    "note_differences_after": 0,
+    "stolen": 0,
+    "peak_layers": 106,
+    "silent": 0
+  },
+  "tracks": {
+    "farm": {
+      "origin": [
+        "疯狂农场2_2375.jar",
+        "sound_0",
+        35057
+      ],
+      "file_bytes": 6511,
+      "tracks": 40,
+      "programs": [
+        25,
+        33,
+        40,
+        105
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 23995,
+        "frames": 529108,
+        "nz": 529011,
+        "peak": 19490,
+        "rms": "3501.7",
+        "notes": 707,
+        "layers": 24,
+        "stolen": 0,
+        "limit": 0,
+        "premix": 19490,
+        "controllers": 3
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 5245.0,
+          "centroid_hz": 298.5,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 5264.6,
+          "centroid_hz": 297.8,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 0.998
+        },
+        "stream": {
+          "rms": 3501.7,
+          "centroid_hz": 798.6,
+          "spectral_overlap": 0.895,
+          "rms_db_relative": -3.5,
+          "envelope_corr": 0.715
+        }
+      },
+      "offline_portable": {
+        "frames": 1066136,
+        "channels": 1,
+        "notes": 707,
+        "layers": 23,
+        "stolen": 0,
+        "peak": 19220
+      },
+      "mit": {
+        "pcm": {
+          "samples": 529108,
+          "nonzero": 529011,
+          "peak": 19490,
+          "mean_abs": 2507,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 529108,
+          "accepted": 529108,
+          "short": 0,
+          "io_us": 23682427,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1226
+        },
+        "end": {
+          "time": 23995000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 707,
+          "layers": 24,
+          "stolen": 0,
+          "peak_mix": 19490,
+          "limited": 0,
+          "controllers": 3
+        }
+      }
+    },
+    "jet": {
+      "origin": [
+        "1942空战_10403.jar",
+        "res2",
+        55074
+      ],
+      "file_bytes": 2973,
+      "tracks": 1,
+      "programs": [
+        0,
+        44,
+        45,
+        48,
+        52,
+        61,
+        117,
+        119
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 11467,
+        "frames": 252863,
+        "nz": 184830,
+        "peak": 29020,
+        "rms": "3593.5",
+        "notes": 350,
+        "layers": 106,
+        "stolen": 0,
+        "limit": 703,
+        "premix": 41181,
+        "controllers": 130
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 4582.0,
+          "centroid_hz": 310.8,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 4783.2,
+          "centroid_hz": 290.4,
+          "spectral_overlap": 0.999,
+          "rms_db_relative": 0.4,
+          "envelope_corr": 0.997
+        },
+        "stream": {
+          "rms": 3593.5,
+          "centroid_hz": 573.2,
+          "spectral_overlap": 0.593,
+          "rms_db_relative": -2.1,
+          "envelope_corr": 0.876
+        }
+      },
+      "offline_portable": {
+        "frames": 514525,
+        "channels": 1,
+        "notes": 350,
+        "layers": 105,
+        "stolen": 0,
+        "peak": 28981
+      },
+      "mit": {
+        "pcm": {
+          "samples": 252863,
+          "nonzero": 184830,
+          "peak": 29020,
+          "mean_abs": 1616,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 252863,
+          "accepted": 252863,
+          "short": 0,
+          "io_us": 11328046,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1488
+        },
+        "end": {
+          "time": 11467000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 350,
+          "layers": 106,
+          "stolen": 0,
+          "peak_mix": 41181,
+          "limited": 703,
+          "controllers": 130
+        }
+      }
+    },
+    "mech": {
+      "origin": [
+        "机甲风暴_7888.jar",
+        "02.mid",
+        0
+      ],
+      "file_bytes": 6284,
+      "tracks": 12,
+      "programs": [
+        21,
+        29,
+        30,
+        55,
+        62,
+        68,
+        80,
+        87,
+        114,
+        117
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 11461,
+        "frames": 252726,
+        "nz": 249361,
+        "peak": 12963,
+        "rms": "1953.1",
+        "notes": 988,
+        "layers": 106,
+        "stolen": 0,
+        "limit": 0,
+        "premix": 12963,
+        "controllers": 11
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 2358.7,
+          "centroid_hz": 596.3,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 2358.4,
+          "centroid_hz": 597.0,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": -0.0,
+          "envelope_corr": 1.0
+        },
+        "stream": {
+          "rms": 1953.1,
+          "centroid_hz": 926.5,
+          "spectral_overlap": 0.852,
+          "rms_db_relative": -1.6,
+          "envelope_corr": 0.826
+        }
+      },
+      "offline_portable": {
+        "frames": 514251,
+        "channels": 1,
+        "notes": 988,
+        "layers": 106,
+        "stolen": 0,
+        "peak": 12058
+      },
+      "mit": {
+        "pcm": {
+          "samples": 252726,
+          "nonzero": 249361,
+          "peak": 12963,
+          "mean_abs": 1550,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 252726,
+          "accepted": 252726,
+          "short": 0,
+          "io_us": 11313307,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1274
+        },
+        "end": {
+          "time": 11461000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 988,
+          "layers": 106,
+          "stolen": 0,
+          "peak_mix": 12963,
+          "limited": 0,
+          "controllers": 11
+        }
+      }
+    },
+    "stick": {
+      "origin": [
+        "格斗火柴人_3938.jar",
+        "sound/bgSound.mid",
+        0
+      ],
+      "file_bytes": 11134,
+      "tracks": 8,
+      "programs": [
+        4,
+        34,
+        46,
+        81,
+        89
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 95998,
+        "frames": 2116767,
+        "nz": 2084408,
+        "peak": 13275,
+        "rms": "1347.6",
+        "notes": 1404,
+        "layers": 46,
+        "stolen": 0,
+        "limit": 0,
+        "premix": 13275,
+        "controllers": 13
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 2021.0,
+          "centroid_hz": 460.4,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 2022.5,
+          "centroid_hz": 462.6,
+          "spectral_overlap": 0.999,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 0.999
+        },
+        "stream": {
+          "rms": 1347.6,
+          "centroid_hz": 300.2,
+          "spectral_overlap": 0.929,
+          "rms_db_relative": -3.5,
+          "envelope_corr": 0.855
+        }
+      },
+      "offline_portable": {
+        "frames": 4246735,
+        "channels": 1,
+        "notes": 1404,
+        "layers": 46,
+        "stolen": 0,
+        "peak": 13151
+      },
+      "mit": {
+        "pcm": {
+          "samples": 2116767,
+          "nonzero": 2084408,
+          "peak": 13275,
+          "mean_abs": 949,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 2116767,
+          "accepted": 2116767,
+          "short": 0,
+          "io_us": 94770207,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1098
+        },
+        "end": {
+          "time": 95998000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 1404,
+          "layers": 46,
+          "stolen": 0,
+          "peak_mix": 13275,
+          "limited": 0,
+          "controllers": 13
+        }
+      }
+    },
+    "pal": {
+      "origin": [
+        "仙剑奇侠传完美版_11857.jar",
+        "data.pak",
+        5234
+      ],
+      "file_bytes": 2949,
+      "tracks": 6,
+      "programs": [
+        35,
+        49,
+        99
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 54857,
+        "frames": 1209601,
+        "nz": 1209460,
+        "peak": 19971,
+        "rms": "4150.4",
+        "notes": 425,
+        "layers": 22,
+        "stolen": 0,
+        "limit": 0,
+        "premix": 19971,
+        "controllers": 10
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 3962.2,
+          "centroid_hz": 802.3,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 3984.2,
+          "centroid_hz": 802.9,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 0.99
+        },
+        "stream": {
+          "rms": 4150.4,
+          "centroid_hz": 519.5,
+          "spectral_overlap": 0.966,
+          "rms_db_relative": 0.4,
+          "envelope_corr": 0.688
+        }
+      },
+      "offline_portable": {
+        "frames": 2430202,
+        "channels": 2,
+        "notes": 425,
+        "layers": 20,
+        "stolen": 0,
+        "peak": 21915
+      },
+      "old": {
+        "pcm": {
+          "samples": 1209600,
+          "nonzero": 1209288,
+          "peak": 23996,
+          "mean_abs": 7349,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 1209600,
+          "accepted": 1209600,
+          "short": 0,
+          "io_us": 54131121,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1099
+        },
+        "end": {
+          "time": 54857000,
+          "state": 300
+        },
+        "voices": {
+          "requested": 425,
+          "accepted": 425,
+          "failed": 0,
+          "budget_refused": 0
+        }
+      },
+      "mit": {
+        "pcm": {
+          "samples": 1209601,
+          "nonzero": 1209460,
+          "peak": 19971,
+          "mean_abs": 3319,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 1209601,
+          "accepted": 1209601,
+          "short": 0,
+          "io_us": 54139761,
+          "volume_calls": 1,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1097
+        },
+        "end": {
+          "time": 54857000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 425,
+          "layers": 22,
+          "stolen": 0,
+          "peak_mix": 19971,
+          "limited": 0,
+          "controllers": 10
+        }
+      }
+    },
+    "aoe": {
+      "origin": [
+        "帝国时代Ⅲ汉化版_10379.jar",
+        "1.pak",
+        22423
+      ],
+      "file_bytes": 10179,
+      "tracks": 1,
+      "programs": [
+        14,
+        40,
+        41,
+        42,
+        43,
+        45,
+        46,
+        47,
+        60,
+        68,
+        71,
+        73
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 54356,
+        "frames": 1198569,
+        "nz": 1168810,
+        "peak": 28778,
+        "rms": "6795.9",
+        "notes": 1090,
+        "layers": 62,
+        "stolen": 0,
+        "limit": 2528,
+        "premix": 39137,
+        "controllers": 336
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 6767.3,
+          "centroid_hz": 931.2,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 6790.3,
+          "centroid_hz": 930.8,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 0.999
+        },
+        "stream": {
+          "rms": 6795.9,
+          "centroid_hz": 922.3,
+          "spectral_overlap": 0.952,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 0.848
+        }
+      },
+      "offline_portable": {
+        "frames": 2405059,
+        "channels": 1,
+        "notes": 1090,
+        "layers": 62,
+        "stolen": 0,
+        "peak": 28715
+      },
+      "old": {
+        "pcm": {
+          "samples": 1198279,
+          "nonzero": 1164610,
+          "peak": 30365,
+          "mean_abs": 10738,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 1198279,
+          "accepted": 1198279,
+          "short": 0,
+          "io_us": 53624303,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1167
+        },
+        "end": {
+          "time": 54343000,
+          "state": 300
+        },
+        "voices": {
+          "requested": 1090,
+          "accepted": 1090,
+          "failed": 0,
+          "budget_refused": 0
+        }
+      },
+      "mit": {
+        "pcm": {
+          "samples": 1198569,
+          "nonzero": 1168810,
+          "peak": 28778,
+          "mean_abs": 5223,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 1198569,
+          "accepted": 1198569,
+          "short": 0,
+          "io_us": 53637962,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1048
+        },
+        "end": {
+          "time": 54356000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 1090,
+          "layers": 62,
+          "stolen": 0,
+          "peak_mix": 39137,
+          "limited": 2528,
+          "controllers": 336
+        }
+      }
+    },
+    "diamond": {
+      "origin": [
+        "钻石狂潮_1335.jar",
+        "snd.f",
+        10434
+      ],
+      "file_bytes": 2544,
+      "tracks": 1,
+      "programs": [
+        0,
+        14,
+        33,
+        47,
+        48,
+        53,
+        77,
+        106,
+        107,
+        116
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 7535,
+        "frames": 166166,
+        "nz": 166160,
+        "peak": 30715,
+        "rms": "12395.6",
+        "notes": 294,
+        "layers": 52,
+        "stolen": 0,
+        "limit": 13481,
+        "premix": 77021,
+        "controllers": 13
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 11653.1,
+          "centroid_hz": 249.3,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 11273.6,
+          "centroid_hz": 241.9,
+          "spectral_overlap": 0.999,
+          "rms_db_relative": -0.3,
+          "envelope_corr": 0.959
+        },
+        "stream": {
+          "rms": 12395.6,
+          "centroid_hz": 317.2,
+          "spectral_overlap": 0.93,
+          "rms_db_relative": 0.5,
+          "envelope_corr": 0.358
+        }
+      },
+      "offline_portable": {
+        "frames": 341132,
+        "channels": 1,
+        "notes": 294,
+        "layers": 51,
+        "stolen": 0,
+        "peak": 30693
+      },
+      "old": {
+        "pcm": {
+          "samples": 165967,
+          "nonzero": 165955,
+          "peak": 28454,
+          "mean_abs": 12779,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 165967,
+          "accepted": 165967,
+          "short": 0,
+          "io_us": 7431271,
+          "volume_calls": 1,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1209
+        },
+        "end": {
+          "time": 7526000,
+          "state": 300
+        },
+        "voices": {
+          "requested": 294,
+          "accepted": 294,
+          "failed": 0,
+          "budget_refused": 0
+        }
+      },
+      "mit": {
+        "pcm": {
+          "samples": 166166,
+          "nonzero": 166160,
+          "peak": 30715,
+          "mean_abs": 9902,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 166166,
+          "accepted": 166166,
+          "short": 0,
+          "io_us": 7438994,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1288
+        },
+        "end": {
+          "time": 7535000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 294,
+          "layers": 52,
+          "stolen": 0,
+          "peak_mix": 77021,
+          "limited": 13481,
+          "controllers": 13
+        }
+      }
+    },
+    "contra": {
+      "origin": [
+        "魂斗罗4中文版_2226.jar",
+        "135",
+        0
+      ],
+      "file_bytes": 1303,
+      "tracks": 1,
+      "programs": [
+        0,
+        7,
+        33,
+        38,
+        39,
+        62,
+        87,
+        118
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 5298,
+        "frames": 116838,
+        "nz": 111820,
+        "peak": 16123,
+        "rms": "3171.4",
+        "notes": 112,
+        "layers": 21,
+        "stolen": 0,
+        "limit": 0,
+        "premix": 16123,
+        "controllers": 77
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 2177.6,
+          "centroid_hz": 628.0,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 2151.6,
+          "centroid_hz": 648.4,
+          "spectral_overlap": 0.999,
+          "rms_db_relative": -0.1,
+          "envelope_corr": 0.998
+        },
+        "stream": {
+          "rms": 3171.4,
+          "centroid_hz": 847.6,
+          "spectral_overlap": 0.82,
+          "rms_db_relative": 3.3,
+          "envelope_corr": 0.683
+        }
+      },
+      "offline_portable": {
+        "frames": 238956,
+        "channels": 1,
+        "notes": 112,
+        "layers": 21,
+        "stolen": 0,
+        "peak": 15570
+      },
+      "old": {
+        "pcm": {
+          "samples": 116798,
+          "nonzero": 92040,
+          "peak": 25751,
+          "mean_abs": 7066,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 116798,
+          "accepted": 116798,
+          "short": 0,
+          "io_us": 5250292,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 1,
+          "silence_frames": 2260
+        },
+        "end": {
+          "time": 5296000,
+          "state": 300
+        },
+        "voices": {
+          "requested": 112,
+          "accepted": 112,
+          "failed": 0,
+          "budget_refused": 0
+        }
+      },
+      "mit": {
+        "pcm": {
+          "samples": 116838,
+          "nonzero": 111820,
+          "peak": 16123,
+          "mean_abs": 2200,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 116838,
+          "accepted": 116838,
+          "short": 0,
+          "io_us": 5230072,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1148
+        },
+        "end": {
+          "time": 5298000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 112,
+          "layers": 21,
+          "stolen": 0,
+          "peak_mix": 16123,
+          "limited": 0,
+          "controllers": 77
+        }
+      }
+    },
+    "empire": {
+      "origin": [
+        "远古帝国2汉化版_10357.jar",
+        "battle_bad.mid",
+        0
+      ],
+      "file_bytes": 1376,
+      "tracks": 1,
+      "programs": [
+        0,
+        46,
+        47,
+        48,
+        116
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 12800,
+        "frames": 282240,
+        "nz": 282132,
+        "peak": 8906,
+        "rms": "1538.1",
+        "notes": 180,
+        "layers": 20,
+        "stolen": 0,
+        "limit": 0,
+        "premix": 8906,
+        "controllers": 5
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 2106.5,
+          "centroid_hz": 184.2,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 2154.7,
+          "centroid_hz": 180.7,
+          "spectral_overlap": 0.999,
+          "rms_db_relative": 0.2,
+          "envelope_corr": 0.994
+        },
+        "stream": {
+          "rms": 1538.1,
+          "centroid_hz": 265.4,
+          "spectral_overlap": 0.917,
+          "rms_db_relative": -2.7,
+          "envelope_corr": 0.799
+        }
+      },
+      "offline_portable": {
+        "frames": 573280,
+        "channels": 1,
+        "notes": 180,
+        "layers": 20,
+        "stolen": 0,
+        "peak": 8899
+      },
+      "old": {
+        "pcm": {
+          "samples": 282145,
+          "nonzero": 282049,
+          "peak": 24034,
+          "mean_abs": 6859,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 282145,
+          "accepted": 282145,
+          "short": 0,
+          "io_us": 12627612,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1232
+        },
+        "end": {
+          "time": 12795000,
+          "state": 300
+        },
+        "voices": {
+          "requested": 180,
+          "accepted": 180,
+          "failed": 0,
+          "budget_refused": 0
+        }
+      },
+      "mit": {
+        "pcm": {
+          "samples": 282240,
+          "nonzero": 282132,
+          "peak": 8906,
+          "mean_abs": 1120,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 282240,
+          "accepted": 282240,
+          "short": 0,
+          "io_us": 12632944,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1026
+        },
+        "end": {
+          "time": 12800000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 180,
+          "layers": 20,
+          "stolen": 0,
+          "peak_mix": 8906,
+          "limited": 0,
+          "controllers": 5
+        }
+      }
+    },
+    "asphalt": {
+      "origin": [
+        "都市赛车6火线追击.jar",
+        "10",
+        127688
+      ],
+      "file_bytes": 2894,
+      "tracks": 1,
+      "programs": [
+        0,
+        1,
+        48,
+        81,
+        87
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 9554,
+        "frames": 210675,
+        "nz": 209046,
+        "peak": 964,
+        "rms": "177.8",
+        "notes": 395,
+        "layers": 63,
+        "stolen": 0,
+        "limit": 0,
+        "premix": 964,
+        "controllers": 15
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 191.1,
+          "centroid_hz": 513.9,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 192.4,
+          "centroid_hz": 515.2,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.1,
+          "envelope_corr": 0.998
+        },
+        "stream": {
+          "rms": 177.8,
+          "centroid_hz": 404.2,
+          "spectral_overlap": 0.912,
+          "rms_db_relative": -0.6,
+          "envelope_corr": 0.919
+        }
+      },
+      "offline_portable": {
+        "frames": 430151,
+        "channels": 1,
+        "notes": 395,
+        "layers": 63,
+        "stolen": 0,
+        "peak": 949
+      },
+      "old": {
+        "pcm": {
+          "samples": 210530,
+          "nonzero": 189361,
+          "peak": 30984,
+          "mean_abs": 9397,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 210530,
+          "accepted": 210530,
+          "short": 0,
+          "io_us": 9461250,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 1,
+          "silence_frames": 3017
+        },
+        "end": {
+          "time": 9547000,
+          "state": 300
+        },
+        "voices": {
+          "requested": 395,
+          "accepted": 395,
+          "failed": 0,
+          "budget_refused": 0
+        }
+      },
+      "mit": {
+        "pcm": {
+          "samples": 210675,
+          "nonzero": 209046,
+          "peak": 964,
+          "mean_abs": 133,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 210675,
+          "accepted": 210675,
+          "short": 0,
+          "io_us": 9432440,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1165
+        },
+        "end": {
+          "time": 9554000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 395,
+          "layers": 63,
+          "stolen": 0,
+          "peak_mix": 964,
+          "limited": 0,
+          "controllers": 15
+        }
+      }
+    },
+    "ac": {
+      "origin": [
+        "刺客信条兄弟会中文版_3668.jar",
+        "17",
+        38589
+      ],
+      "file_bytes": 5539,
+      "tracks": 1,
+      "programs": [
+        45,
+        47,
+        48,
+        60,
+        61,
+        72,
+        73,
+        115
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 11333,
+        "frames": 249900,
+        "nz": 249439,
+        "peak": 1816,
+        "rms": "334.3",
+        "notes": 745,
+        "layers": 85,
+        "stolen": 0,
+        "limit": 0,
+        "premix": 1816,
+        "controllers": 11
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 417.2,
+          "centroid_hz": 260.7,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 425.6,
+          "centroid_hz": 255.2,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.2,
+          "envelope_corr": 0.994
+        },
+        "stream": {
+          "rms": 334.3,
+          "centroid_hz": 379.2,
+          "spectral_overlap": 0.899,
+          "rms_db_relative": -1.9,
+          "envelope_corr": 0.724
+        }
+      },
+      "offline_portable": {
+        "frames": 508600,
+        "channels": 2,
+        "notes": 745,
+        "layers": 85,
+        "stolen": 0,
+        "peak": 1779
+      },
+      "old": {
+        "pcm": {
+          "samples": 249574,
+          "nonzero": 228737,
+          "peak": 31256,
+          "mean_abs": 11762,
+          "volume": 100,
+          "raw_full_scale": 132
+        },
+        "audio": {
+          "offered": 249574,
+          "accepted": 249574,
+          "short": 0,
+          "io_us": 11174843,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1479
+        },
+        "end": {
+          "time": 11318000,
+          "state": 300
+        },
+        "voices": {
+          "requested": 745,
+          "accepted": 745,
+          "failed": 0,
+          "budget_refused": 0
+        }
+      },
+      "mit": {
+        "pcm": {
+          "samples": 249900,
+          "nonzero": 249439,
+          "peak": 1816,
+          "mean_abs": 248,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 249900,
+          "accepted": 249900,
+          "short": 0,
+          "io_us": 11188472,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1282
+        },
+        "end": {
+          "time": 11333000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 745,
+          "layers": 85,
+          "stolen": 0,
+          "peak_mix": 1816,
+          "limited": 0,
+          "controllers": 11
+        }
+      }
+    },
+    "road": {
+      "origin": [
+        "急速公路狂飙－新年版_84.jar",
+        "res/win.mid",
+        0
+      ],
+      "file_bytes": 3518,
+      "tracks": 6,
+      "programs": [
+        1,
+        25,
+        28,
+        38,
+        102
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 8575,
+        "frames": 189098,
+        "nz": 189061,
+        "peak": 25507,
+        "rms": "3290.5",
+        "notes": 236,
+        "layers": 25,
+        "stolen": 0,
+        "limit": 3,
+        "premix": 26474,
+        "controllers": 292
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 4883.5,
+          "centroid_hz": 327.3,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 4913.8,
+          "centroid_hz": 327.5,
+          "spectral_overlap": 0.999,
+          "rms_db_relative": 0.1,
+          "envelope_corr": 0.995
+        },
+        "stream": {
+          "rms": 3290.5,
+          "centroid_hz": 729.0,
+          "spectral_overlap": 0.924,
+          "rms_db_relative": -3.4,
+          "envelope_corr": 0.676
+        }
+      },
+      "offline_portable": {
+        "frames": 411246,
+        "channels": 2,
+        "notes": 236,
+        "layers": 25,
+        "stolen": 0,
+        "peak": 25958
+      },
+      "old": {
+        "pcm": {
+          "samples": 189017,
+          "nonzero": 185799,
+          "peak": 24497,
+          "mean_abs": 6450,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 189017,
+          "accepted": 189017,
+          "short": 0,
+          "io_us": 8459727,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1208
+        },
+        "end": {
+          "time": 8572000,
+          "state": 300
+        },
+        "voices": {
+          "requested": 236,
+          "accepted": 236,
+          "failed": 0,
+          "budget_refused": 0
+        }
+      },
+      "mit": {
+        "pcm": {
+          "samples": 189098,
+          "nonzero": 189060,
+          "peak": 25506,
+          "mean_abs": 2453,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 189098,
+          "accepted": 189098,
+          "short": 0,
+          "io_us": 8461905,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1032
+        },
+        "end": {
+          "time": 8575000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 236,
+          "layers": 25,
+          "stolen": 0,
+          "peak_mix": 26472,
+          "limited": 3,
+          "controllers": 292
+        }
+      }
+    },
+    "kof": {
+      "origin": [
+        "拳皇98终极之战_7534.jar",
+        "2.mid",
+        0
+      ],
+      "file_bytes": 3913,
+      "tracks": 9,
+      "programs": [
+        0,
+        24,
+        30,
+        55,
+        81,
+        119
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 19846,
+        "frames": 437607,
+        "nz": 423663,
+        "peak": 30112,
+        "rms": "9539.7",
+        "notes": 569,
+        "layers": 47,
+        "stolen": 0,
+        "limit": 14526,
+        "premix": 56883,
+        "controllers": 16
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 7623.8,
+          "centroid_hz": 699.0,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 7562.5,
+          "centroid_hz": 690.3,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": -0.1,
+          "envelope_corr": 0.998
+        },
+        "stream": {
+          "rms": 9539.7,
+          "centroid_hz": 618.0,
+          "spectral_overlap": 0.83,
+          "rms_db_relative": 1.9,
+          "envelope_corr": 0.826
+        }
+      },
+      "offline_portable": {
+        "frames": 884015,
+        "channels": 2,
+        "notes": 569,
+        "layers": 45,
+        "stolen": 0,
+        "peak": 30277
+      },
+      "old": {
+        "pcm": {
+          "samples": 437573,
+          "nonzero": 401530,
+          "peak": 28376,
+          "mean_abs": 10132,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 437573,
+          "accepted": 437573,
+          "short": 0,
+          "io_us": 19589880,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1318
+        },
+        "end": {
+          "time": 19844000,
+          "state": 300
+        },
+        "voices": {
+          "requested": 569,
+          "accepted": 569,
+          "failed": 0,
+          "budget_refused": 0
+        }
+      },
+      "mit": {
+        "pcm": {
+          "samples": 437607,
+          "nonzero": 423663,
+          "peak": 30112,
+          "mean_abs": 6883,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 437607,
+          "accepted": 437607,
+          "short": 0,
+          "io_us": 19588675,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1244
+        },
+        "end": {
+          "time": 19846000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 569,
+          "layers": 47,
+          "stolen": 0,
+          "peak_mix": 56883,
+          "limited": 14526,
+          "controllers": 16
+        }
+      }
+    },
+    "nfs": {
+      "origin": [
+        "极品飞车16：亡命狂飙.jar",
+        "police_siren.mid",
+        0
+      ],
+      "file_bytes": 4706,
+      "tracks": 17,
+      "programs": [
+        29,
+        116
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 7008,
+        "frames": 154534,
+        "nz": 154287,
+        "peak": 13202,
+        "rms": "4205.5",
+        "notes": 2,
+        "layers": 4,
+        "stolen": 0,
+        "limit": 0,
+        "premix": 13202,
+        "controllers": 0
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 5107.8,
+          "centroid_hz": 646.8,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 5141.7,
+          "centroid_hz": 646.2,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.1,
+          "envelope_corr": 0.768
+        },
+        "stream": {
+          "rms": 4205.5,
+          "centroid_hz": 1049.1,
+          "spectral_overlap": 0.892,
+          "rms_db_relative": -1.7,
+          "envelope_corr": -0.124
+        }
+      },
+      "offline_portable": {
+        "frames": 314788,
+        "channels": 1,
+        "notes": 2,
+        "layers": 4,
+        "stolen": 0,
+        "peak": 12835
+      },
+      "old": {
+        "pcm": {
+          "samples": 153349,
+          "nonzero": 88114,
+          "peak": 16476,
+          "mean_abs": 1021,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 153349,
+          "accepted": 153349,
+          "short": 0,
+          "io_us": 6870660,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 1,
+          "silence_frames": 1541
+        },
+        "end": {
+          "time": 6954000,
+          "state": 300
+        },
+        "voices": {
+          "requested": 2,
+          "accepted": 2,
+          "failed": 0,
+          "budget_refused": 0
+        }
+      },
+      "mit": {
+        "pcm": {
+          "samples": 154534,
+          "nonzero": 154287,
+          "peak": 13202,
+          "mean_abs": 3378,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 154534,
+          "accepted": 154534,
+          "short": 0,
+          "io_us": 6920601,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1521
+        },
+        "end": {
+          "time": 7008000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 2,
+          "layers": 4,
+          "stolen": 0,
+          "peak_mix": 13202,
+          "limited": 0,
+          "controllers": 0
+        }
+      }
+    },
+    "tower": {
+      "origin": [
+        "三国塔防－曹操传_1610.jar",
+        "story1.b",
+        1
+      ],
+      "file_bytes": 3399,
+      "tracks": 7,
+      "programs": [
+        38,
+        48,
+        82,
+        95,
+        107
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 22528,
+        "frames": 496757,
+        "nz": 496711,
+        "peak": 28240,
+        "rms": "4897.2",
+        "notes": 444,
+        "layers": 33,
+        "stolen": 0,
+        "limit": 432,
+        "premix": 35538,
+        "controllers": 6
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 6066.1,
+          "centroid_hz": 729.1,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 6064.6,
+          "centroid_hz": 730.1,
+          "spectral_overlap": 0.999,
+          "rms_db_relative": -0.0,
+          "envelope_corr": 0.998
+        },
+        "stream": {
+          "rms": 4897.2,
+          "centroid_hz": 981.4,
+          "spectral_overlap": 0.939,
+          "rms_db_relative": -1.9,
+          "envelope_corr": 0.857
+        }
+      },
+      "offline_portable": {
+        "frames": 1006713,
+        "channels": 2,
+        "notes": 444,
+        "layers": 33,
+        "stolen": 0,
+        "peak": 27806
+      },
+      "mit": {
+        "pcm": {
+          "samples": 496757,
+          "nonzero": 496711,
+          "peak": 28240,
+          "mean_abs": 3661,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 496757,
+          "accepted": 496757,
+          "short": 0,
+          "io_us": 22234560,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1506
+        },
+        "end": {
+          "time": 22528000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 444,
+          "layers": 33,
+          "stolen": 0,
+          "peak_mix": 35538,
+          "limited": 432,
+          "controllers": 6
+        }
+      }
+    },
+    "pvz": {
+      "origin": [
+        "植物大战僵尸BT版_650.jar",
+        "a",
+        15
+      ],
+      "file_bytes": 5704,
+      "tracks": 1,
+      "programs": [
+        0,
+        32,
+        38,
+        45,
+        46,
+        89
+      ],
+      "offline_board": {
+        "valid": 1,
+        "ok": 1,
+        "ms": 29325,
+        "frames": 646616,
+        "nz": 643818,
+        "peak": 5151,
+        "rms": "814.0",
+        "notes": 648,
+        "layers": 23,
+        "stolen": 0,
+        "limit": 0,
+        "premix": 5151,
+        "controllers": 228
+      },
+      "audio_reference": {
+        "kemu": {
+          "rms": 1036.9,
+          "centroid_hz": 427.8,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": 0.0,
+          "envelope_corr": 1.0
+        },
+        "free": {
+          "rms": 1036.6,
+          "centroid_hz": 425.8,
+          "spectral_overlap": 1.0,
+          "rms_db_relative": -0.0,
+          "envelope_corr": 0.999
+        },
+        "stream": {
+          "rms": 814.0,
+          "centroid_hz": 470.0,
+          "spectral_overlap": 0.958,
+          "rms_db_relative": -2.1,
+          "envelope_corr": 0.751
+        }
+      },
+      "offline_portable": {
+        "frames": 1306433,
+        "channels": 2,
+        "notes": 648,
+        "layers": 23,
+        "stolen": 0,
+        "peak": 5036
+      },
+      "mit": {
+        "pcm": {
+          "samples": 646616,
+          "nonzero": 643818,
+          "peak": 5151,
+          "mean_abs": 602,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        "audio": {
+          "offered": 646616,
+          "accepted": 646616,
+          "short": 0,
+          "io_us": 28951377,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1426
+        },
+        "end": {
+          "time": 29325000,
+          "state": 300
+        },
+        "voices": {
+          "notes": 648,
+          "layers": 23,
+          "stolen": 0,
+          "peak_mix": 5151,
+          "limited": 0,
+          "controllers": 228
+        }
+      }
+    }
+  },
+  "game_play": [
+    {
+      "end": {
+        "rc": 0,
+        "presents": 428,
+        "input": 5,
+        "psram_before": 15215616,
+        "psram_after": 15215616,
+        "delta": 0
+      },
+      "audio": {
+        "offered": 366112,
+        "accepted": 366112,
+        "short": 0,
+        "io_us": 15976164,
+        "volume_calls": 0,
+        "queued": 0,
+        "underruns": 0,
+        "silence_frames": 4265
+      }
+    },
+    {
+      "end": {
+        "rc": 0,
+        "presents": 428,
+        "input": 5,
+        "psram_before": 15215616,
+        "psram_after": 15215616,
+        "delta": 0
+      },
+      "audio": {
+        "offered": 371232,
+        "accepted": 371232,
+        "short": 0,
+        "io_us": 16219897,
+        "volume_calls": 0,
+        "queued": 0,
+        "underruns": 0,
+        "silence_frames": 4265
+      }
+    }
+  ]
+}

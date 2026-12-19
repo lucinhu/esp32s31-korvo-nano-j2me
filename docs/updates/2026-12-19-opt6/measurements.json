@@ -1,0 +1,2928 @@
+{
+  "baseline": "e1df84c8 / e5a0f2d9",
+  "settings": {
+    "res": "240x320",
+    "volume": "20",
+    "fps": "off",
+    "scale": "fit",
+    "jit": "off",
+    "memory": "mapped",
+    "parallel": "on",
+    "simd": "on",
+    "ppafill": "on",
+    "ppascale": "on"
+  },
+  "jvm": {
+    "java": "openjdk version \"27.0.1.1\" 2026-11-17\nOpenJDK Runtime Environment (build 27.0.1.1)\nOpenJDK 64-Bit Server VM (build 27.0.1.1, mixed mode, sharing)\n",
+    "iterations": 300000,
+    "rounds": 9,
+    "checksums": {
+      "locals": 549180620,
+      "constants": 334778840,
+      "fields": 1691337495,
+      "arrays": 725705123,
+      "mixed": 468583793,
+      "branches": 361235404,
+      "bytes": 2406631764,
+      "matrix": 1333991496
+    },
+    "summary": {
+      "nano-interpreter": {
+        "total_median_ms": 311.909,
+        "kernel_median_ms": {
+          "locals": 21.892,
+          "constants": 15.878,
+          "fields": 25.663,
+          "arrays": 33.341,
+          "mixed": 59.542,
+          "branches": 35.388,
+          "bytes": 56.801,
+          "matrix": 61.353
+        }
+      },
+      "nano-execute": {
+        "total_median_ms": 30.64,
+        "kernel_median_ms": {
+          "locals": 2.349,
+          "constants": 1.246,
+          "fields": 2.547,
+          "arrays": 3.521,
+          "mixed": 6.23,
+          "branches": 2.832,
+          "bytes": 5.306,
+          "matrix": 5.873
+        }
+      },
+      "java-int": {
+        "total_median_ms": 96.587239,
+        "kernel_median_ms": {
+          "locals": 6.869607,
+          "constants": 4.475009,
+          "fields": 8.072056,
+          "arrays": 9.231794,
+          "mixed": 18.064429,
+          "branches": 10.621656,
+          "bytes": 18.866401,
+          "matrix": 18.970004
+        }
+      },
+      "java-default": {
+        "total_median_ms": 83.206582,
+        "kernel_median_ms": {
+          "locals": 5.511423,
+          "constants": 5.739668,
+          "fields": 8.210515,
+          "arrays": 7.934303,
+          "mixed": 12.989274,
+          "branches": 10.67713,
+          "bytes": 14.112907,
+          "matrix": 12.917946
+        }
+      },
+      "java-hot": {
+        "total_median_ms": 5.506293,
+        "kernel_median_ms": {
+          "locals": 0.465198,
+          "constants": 0.028123,
+          "fields": 0.31649,
+          "arrays": 0.188962,
+          "mixed": 0.655102,
+          "branches": 0.291093,
+          "bytes": 1.683771,
+          "matrix": 1.872133
+        }
+      },
+      "base-interpreter": {
+        "total_median_ms": 336.498,
+        "kernel_median_ms": {
+          "locals": 21.131,
+          "constants": 17.153,
+          "fields": 33.683,
+          "arrays": 31.144,
+          "mixed": 71.743,
+          "branches": 35.469,
+          "bytes": 59.223,
+          "matrix": 62.823
+        }
+      },
+      "base-execute": {
+        "total_median_ms": 32.008,
+        "kernel_median_ms": {
+          "locals": 2.361,
+          "constants": 1.228,
+          "fields": 2.597,
+          "arrays": 3.573,
+          "mixed": 6.449,
+          "branches": 3.026,
+          "bytes": 6.155,
+          "matrix": 6.261
+        }
+      }
+    },
+    "timings_ms": {
+      "nano-interpreter": {
+        "locals": [
+          23.055,
+          23.229,
+          20.802,
+          34.089,
+          22.507,
+          21.37,
+          19.07,
+          21.441,
+          21.892
+        ],
+        "constants": [
+          15.137,
+          17.491,
+          15.252,
+          35.059,
+          16.527,
+          15.906,
+          13.978,
+          14.373,
+          15.878
+        ],
+        "fields": [
+          24.303,
+          26.041,
+          25.238,
+          43.983,
+          26.502,
+          25.663,
+          22.942,
+          23.692,
+          26.161
+        ],
+        "arrays": [
+          33.066,
+          34.154,
+          32.716,
+          45.375,
+          40.279,
+          33.341,
+          29.792,
+          31.576,
+          34.724
+        ],
+        "mixed": [
+          56.012,
+          59.542,
+          59.568,
+          72.431,
+          66.213,
+          55.295,
+          83.936,
+          56.94,
+          58.953
+        ],
+        "branches": [
+          31.096,
+          36.212,
+          34.778,
+          50.197,
+          41.512,
+          37.514,
+          33.652,
+          31.802,
+          35.388
+        ],
+        "bytes": [
+          56.801,
+          56.349,
+          56.42,
+          64.666,
+          69.972,
+          68.836,
+          56.765,
+          54.83,
+          57.675
+        ],
+        "matrix": [
+          61.598,
+          58.891,
+          58.091,
+          73.374,
+          77.342,
+          64.541,
+          61.353,
+          58.744,
+          59.204
+        ]
+      },
+      "nano-execute": {
+        "locals": [
+          2.355,
+          2.349,
+          2.251,
+          5.751,
+          2.402,
+          2.38,
+          2.154,
+          2.166,
+          2.337
+        ],
+        "constants": [
+          1.183,
+          1.251,
+          1.219,
+          1.567,
+          1.491,
+          1.246,
+          1.085,
+          1.18,
+          1.27
+        ],
+        "fields": [
+          2.511,
+          2.62,
+          2.459,
+          3.174,
+          3.28,
+          2.37,
+          2.547,
+          2.351,
+          2.703
+        ],
+        "arrays": [
+          3.484,
+          3.521,
+          3.304,
+          4.571,
+          4.09,
+          3.407,
+          5.143,
+          3.453,
+          3.566
+        ],
+        "mixed": [
+          5.554,
+          7.168,
+          5.905,
+          11.48,
+          7.538,
+          8.702,
+          6.119,
+          5.783,
+          6.23
+        ],
+        "branches": [
+          2.751,
+          2.85,
+          2.655,
+          3.392,
+          3.4,
+          3.922,
+          2.788,
+          2.712,
+          2.832
+        ],
+        "bytes": [
+          5.306,
+          5.162,
+          6.609,
+          6.569,
+          6.249,
+          7.388,
+          5.108,
+          5.129,
+          5.216
+        ],
+        "matrix": [
+          6.1,
+          5.719,
+          5.342,
+          6.788,
+          6.784,
+          5.542,
+          5.873,
+          6.028,
+          5.86
+        ]
+      },
+      "java-int": {
+        "locals": [
+          7.198828,
+          6.097214,
+          6.516005,
+          7.565373,
+          6.506177,
+          6.899091,
+          6.213833,
+          6.869607,
+          6.917887
+        ],
+        "constants": [
+          4.090269,
+          4.000572,
+          4.470269,
+          5.567566,
+          4.191329,
+          4.475009,
+          4.499404,
+          4.60402,
+          4.482112
+        ],
+        "fields": [
+          8.072056,
+          8.307146,
+          7.40843,
+          9.438517,
+          8.103668,
+          7.853462,
+          7.687151,
+          8.398419,
+          7.773473
+        ],
+        "arrays": [
+          9.588755,
+          9.584258,
+          8.268533,
+          10.871731,
+          9.337579,
+          9.190546,
+          8.965136,
+          9.231794,
+          8.829424
+        ],
+        "mixed": [
+          19.109574,
+          18.756567,
+          17.077947,
+          22.424562,
+          18.064429,
+          17.557035,
+          18.249487,
+          18.048874,
+          17.614514
+        ],
+        "branches": [
+          10.691352,
+          12.346841,
+          9.595529,
+          14.426472,
+          12.485462,
+          10.333949,
+          10.621656,
+          10.250775,
+          10.097289
+        ],
+        "bytes": [
+          18.866401,
+          19.720035,
+          17.923344,
+          22.994806,
+          20.742366,
+          17.865129,
+          21.514559,
+          17.88076,
+          18.117053
+        ],
+        "matrix": [
+          18.970004,
+          21.152898,
+          17.580294,
+          23.043867,
+          23.46223,
+          18.191058,
+          21.575773,
+          17.860983,
+          17.682161
+        ]
+      },
+      "java-default": {
+        "locals": [
+          3.628528,
+          5.415682,
+          5.789088,
+          5.599485,
+          5.642767,
+          5.364177,
+          5.371531,
+          5.511423,
+          5.526811
+        ],
+        "constants": [
+          6.597616,
+          4.274012,
+          3.652643,
+          8.46453,
+          5.483439,
+          9.081252,
+          5.739668,
+          4.135396,
+          9.750913
+        ],
+        "fields": [
+          10.530172,
+          8.210515,
+          8.378499,
+          6.79739,
+          7.246859,
+          11.81959,
+          6.310013,
+          4.862602,
+          8.374244
+        ],
+        "arrays": [
+          9.664477,
+          4.676603,
+          11.778251,
+          7.713709,
+          7.258,
+          11.598448,
+          6.034589,
+          7.934303,
+          13.074063
+        ],
+        "mixed": [
+          19.243986,
+          11.015848,
+          14.267094,
+          12.084193,
+          15.749511,
+          14.52628,
+          11.807268,
+          12.989274,
+          11.944405
+        ],
+        "branches": [
+          10.644936,
+          11.355341,
+          9.1888,
+          7.432525,
+          7.778571,
+          11.526283,
+          11.286316,
+          10.67713,
+          11.831234
+        ],
+        "bytes": [
+          18.526126,
+          12.147529,
+          17.460331,
+          14.112907,
+          15.516356,
+          11.321772,
+          18.031391,
+          12.141021,
+          11.163198
+        ],
+        "matrix": [
+          12.917946,
+          16.700802,
+          17.778033,
+          11.824348,
+          20.720685,
+          9.041728,
+          12.585249,
+          16.118392,
+          11.541714
+        ]
+      },
+      "java-hot": {
+        "locals": [
+          0.430543,
+          0.420675,
+          0.494373,
+          0.506044,
+          0.478904,
+          0.501285,
+          0.408081,
+          0.456351,
+          0.465198
+        ],
+        "constants": [
+          0.02713,
+          0.02697,
+          0.028192,
+          0.029916,
+          0.026219,
+          0.029415,
+          0.025407,
+          0.028123,
+          0.028343
+        ],
+        "fields": [
+          0.306291,
+          0.304458,
+          0.347278,
+          0.327511,
+          0.301583,
+          0.322602,
+          0.286073,
+          0.31649,
+          0.317573
+        ],
+        "arrays": [
+          0.180427,
+          0.183583,
+          0.293377,
+          0.203309,
+          0.177491,
+          0.195394,
+          0.17144,
+          0.190686,
+          0.188962
+        ],
+        "mixed": [
+          0.621009,
+          0.635145,
+          0.850827,
+          0.709083,
+          0.588137,
+          0.694586,
+          0.5787,
+          0.655102,
+          0.65922
+        ],
+        "branches": [
+          0.279171,
+          0.280954,
+          0.480747,
+          0.320297,
+          0.286314,
+          0.315508,
+          0.275163,
+          0.293738,
+          0.291093
+        ],
+        "bytes": [
+          1.658894,
+          1.666688,
+          2.070903,
+          1.856463,
+          1.646802,
+          1.871271,
+          1.593713,
+          1.77409,
+          1.683771
+        ],
+        "matrix": [
+          1.804025,
+          1.791832,
+          2.010069,
+          2.008967,
+          1.814315,
+          1.953715,
+          1.769821,
+          1.914963,
+          1.872133
+        ]
+      },
+      "base-interpreter": {
+        "locals": [
+          22.514,
+          20.148,
+          30.324,
+          21.985,
+          19.98,
+          24.503,
+          19.248,
+          19.203,
+          21.131
+        ],
+        "constants": [
+          18.081,
+          17.896,
+          26.269,
+          16.066,
+          16.344,
+          18.225,
+          15.068,
+          15.444,
+          17.153
+        ],
+        "fields": [
+          32.838,
+          35.737,
+          42.858,
+          33.683,
+          34.965,
+          38.579,
+          31.454,
+          31.126,
+          33.675
+        ],
+        "arrays": [
+          30.324,
+          33.816,
+          41.301,
+          31.144,
+          30.699,
+          33.932,
+          29.417,
+          28.25,
+          32.897
+        ],
+        "mixed": [
+          69.205,
+          74.162,
+          119.758,
+          71.743,
+          70.955,
+          72.766,
+          65.573,
+          65.111,
+          72.218
+        ],
+        "branches": [
+          50.606,
+          31.483,
+          53.048,
+          33.149,
+          51.301,
+          35.678,
+          30.383,
+          35.469,
+          34.059
+        ],
+        "bytes": [
+          59.223,
+          59.997,
+          92.761,
+          55.911,
+          66.82,
+          61.524,
+          53.058,
+          51.944,
+          55.07
+        ],
+        "matrix": [
+          62.811,
+          63.259,
+          62.823,
+          64.9,
+          104.421,
+          70.593,
+          53.611,
+          54.714,
+          61.183
+        ]
+      },
+      "base-execute": {
+        "locals": [
+          2.561,
+          2.303,
+          3.969,
+          2.394,
+          2.361,
+          2.488,
+          2.26,
+          2.251,
+          2.221
+        ],
+        "constants": [
+          1.287,
+          1.228,
+          1.504,
+          1.212,
+          1.369,
+          1.351,
+          1.192,
+          1.193,
+          1.225
+        ],
+        "fields": [
+          2.537,
+          2.62,
+          3.593,
+          2.597,
+          2.582,
+          2.712,
+          2.346,
+          2.375,
+          3.52
+        ],
+        "arrays": [
+          3.553,
+          3.711,
+          6.081,
+          3.723,
+          3.503,
+          4.2,
+          3.573,
+          3.339,
+          3.541
+        ],
+        "mixed": [
+          9.87,
+          5.881,
+          12.232,
+          6.449,
+          8.309,
+          6.51,
+          5.528,
+          5.789,
+          6.133
+        ],
+        "branches": [
+          3.252,
+          3.026,
+          4.946,
+          2.882,
+          4.72,
+          3.07,
+          2.855,
+          2.856,
+          2.764
+        ],
+        "bytes": [
+          8.235,
+          6.155,
+          7.967,
+          6.338,
+          11.025,
+          5.878,
+          4.914,
+          4.946,
+          5.093
+        ],
+        "matrix": [
+          5.592,
+          6.226,
+          7.122,
+          6.413,
+          12.674,
+          7.212,
+          5.526,
+          6.261,
+          5.888
+        ]
+      }
+    }
+  },
+  "fixed": {
+    "before": {
+      "audio": {
+        "elapsed_us": 8681064,
+        "cpu_crc": "abcf7808",
+        "lcd_crc": "0a42a276"
+      },
+      "m3g": {
+        "elapsed_us": 10858354,
+        "cpu_crc": "c4e65f9a",
+        "lcd_crc": "78420282",
+        "phases": [
+          {
+            "phase": "flat",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "90d8f7d5",
+            "elapsed_ms": "1096"
+          },
+          {
+            "phase": "gouraud",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "7258cc7a",
+            "elapsed_ms": "1286"
+          },
+          {
+            "phase": "nearest",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "b5434e2f",
+            "elapsed_ms": "2153"
+          },
+          {
+            "phase": "linear-alpha",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "ea2871f1",
+            "elapsed_ms": "4866"
+          }
+        ],
+        "parallel": {
+          "enabled": "1",
+          "worker_core": "1",
+          "jobs": "577",
+          "worker_us": "8093840",
+          "main_us": "7992063",
+          "wait_us": "136674",
+          "stack_free": "6832"
+        }
+      },
+      "off-15-0": {
+        "elapsed_us": 700364,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "410"
+        }
+      },
+      "off-15-1": {
+        "elapsed_us": 699197,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "410"
+        }
+      },
+      "off-7-0": {
+        "elapsed_us": 4486320,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "checksum": -1082513742
+      },
+      "off-7-1": {
+        "elapsed_us": 4485343,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "checksum": -1082513742
+      },
+      "off-7-2": {
+        "elapsed_us": 4485350,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "checksum": -1082513742
+      },
+      "on-15-0": {
+        "elapsed_us": 329990,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "jit": {
+          "code_bytes": 5002,
+          "compiled": 13,
+          "executed": 270,
+          "bytecodes": 2082671
+        },
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "31"
+        }
+      },
+      "on-15-1": {
+        "elapsed_us": 330960,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "jit": {
+          "code_bytes": 5002,
+          "compiled": 13,
+          "executed": 270,
+          "bytecodes": 2082671
+        },
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "31"
+        }
+      },
+      "on-7-0": {
+        "elapsed_us": 3081904,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "jit": {
+          "code_bytes": 4648,
+          "compiled": 22,
+          "executed": 16761,
+          "bytecodes": 11234783
+        },
+        "checksum": -1082513742
+      },
+      "on-7-1": {
+        "elapsed_us": 3081343,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "jit": {
+          "code_bytes": 4648,
+          "compiled": 22,
+          "executed": 16761,
+          "bytecodes": 11234783
+        },
+        "checksum": -1082513742
+      },
+      "on-7-2": {
+        "elapsed_us": 3076747,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "jit": {
+          "code_bytes": 4648,
+          "compiled": 22,
+          "executed": 16761,
+          "bytecodes": 11234783
+        },
+        "checksum": -1082513742
+      }
+    },
+    "interim": {
+      "audio": {
+        "elapsed_us": 8630110,
+        "cpu_crc": "abcf7808",
+        "lcd_crc": "0a42a276"
+      },
+      "m3g": {
+        "elapsed_us": 10857543,
+        "cpu_crc": "c4e65f9a",
+        "lcd_crc": "78420282",
+        "phases": [
+          {
+            "phase": "flat",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "90d8f7d5",
+            "elapsed_ms": "1099"
+          },
+          {
+            "phase": "gouraud",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "7258cc7a",
+            "elapsed_ms": "1279"
+          },
+          {
+            "phase": "nearest",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "b5434e2f",
+            "elapsed_ms": "2138"
+          },
+          {
+            "phase": "linear-alpha",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "ea2871f1",
+            "elapsed_ms": "4842"
+          }
+        ],
+        "parallel": {
+          "enabled": "1",
+          "worker_core": "1",
+          "jobs": "577",
+          "worker_us": "8047353",
+          "main_us": "7955364",
+          "wait_us": "126023",
+          "stack_free": "6832"
+        }
+      },
+      "off-15-0": {
+        "elapsed_us": 665531,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "375"
+        }
+      },
+      "off-15-1": {
+        "elapsed_us": 665536,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "376"
+        }
+      },
+      "off-7-0": {
+        "elapsed_us": 3977877,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "checksum": -1082513742
+      },
+      "off-7-1": {
+        "elapsed_us": 3974824,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "checksum": -1082513742
+      },
+      "off-7-2": {
+        "elapsed_us": 3974662,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "checksum": -1082513742
+      },
+      "on-15-0": {
+        "elapsed_us": 332012,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "jit": {
+          "code_bytes": 4036,
+          "compiled": 13,
+          "executed": 270,
+          "bytecodes": 2082671
+        },
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "33"
+        }
+      },
+      "on-15-1": {
+        "elapsed_us": 325375,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "jit": {
+          "code_bytes": 4036,
+          "compiled": 13,
+          "executed": 270,
+          "bytecodes": 2082671
+        },
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "33"
+        }
+      },
+      "on-7-0": {
+        "elapsed_us": 3071594,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "jit": {
+          "code_bytes": 3916,
+          "compiled": 22,
+          "executed": 16761,
+          "bytecodes": 11234783
+        },
+        "checksum": -1082513742
+      },
+      "on-7-1": {
+        "elapsed_us": 3088774,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "jit": {
+          "code_bytes": 3916,
+          "compiled": 22,
+          "executed": 16761,
+          "bytecodes": 11234783
+        },
+        "checksum": -1082513742
+      },
+      "on-7-2": {
+        "elapsed_us": 3091864,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "jit": {
+          "code_bytes": 3916,
+          "compiled": 22,
+          "executed": 16761,
+          "bytecodes": 11234783
+        },
+        "checksum": -1082513742
+      }
+    },
+    "core_build": {
+      "audio": {
+        "elapsed_us": 8596048,
+        "cpu_crc": "abcf7808",
+        "lcd_crc": "0a42a276"
+      },
+      "m3g": {
+        "elapsed_us": 10842526,
+        "cpu_crc": "c4e65f9a",
+        "lcd_crc": "78420282",
+        "phases": [
+          {
+            "phase": "flat",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "90d8f7d5",
+            "elapsed_ms": "1102"
+          },
+          {
+            "phase": "gouraud",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "7258cc7a",
+            "elapsed_ms": "1281"
+          },
+          {
+            "phase": "nearest",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "b5434e2f",
+            "elapsed_ms": "2139"
+          },
+          {
+            "phase": "linear-alpha",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "ea2871f1",
+            "elapsed_ms": "4840"
+          }
+        ],
+        "parallel": {
+          "enabled": "1",
+          "worker_core": "1",
+          "jobs": "577",
+          "worker_us": "8047197",
+          "main_us": "7957456",
+          "wait_us": "124859",
+          "stack_free": "6832"
+        }
+      },
+      "off-15-0": {
+        "elapsed_us": 665727,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "376"
+        }
+      },
+      "off-15-1": {
+        "elapsed_us": 665567,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "376"
+        }
+      },
+      "off-7-0": {
+        "elapsed_us": 3999877,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "checksum": -1082513742
+      },
+      "off-7-1": {
+        "elapsed_us": 4000841,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "checksum": -1082513742
+      },
+      "off-7-2": {
+        "elapsed_us": 3986835,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "checksum": -1082513742
+      },
+      "on-15-0": {
+        "elapsed_us": 325631,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "jit": {
+          "code_bytes": 4036,
+          "compiled": 13,
+          "executed": 270,
+          "bytecodes": 2082671
+        },
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "33"
+        }
+      },
+      "on-15-1": {
+        "elapsed_us": 325463,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "jit": {
+          "code_bytes": 4036,
+          "compiled": 13,
+          "executed": 270,
+          "bytecodes": 2082671
+        },
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "33"
+        }
+      },
+      "on-7-0": {
+        "elapsed_us": 3074603,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "jit": {
+          "code_bytes": 3916,
+          "compiled": 22,
+          "executed": 16761,
+          "bytecodes": 11234783
+        },
+        "checksum": -1082513742
+      },
+      "on-7-1": {
+        "elapsed_us": 3072996,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "jit": {
+          "code_bytes": 3916,
+          "compiled": 22,
+          "executed": 16761,
+          "bytecodes": 11234783
+        },
+        "checksum": -1082513742
+      },
+      "on-7-2": {
+        "elapsed_us": 3090313,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "jit": {
+          "code_bytes": 3916,
+          "compiled": 22,
+          "executed": 16761,
+          "bytecodes": 11234783
+        },
+        "checksum": -1082513742
+      }
+    },
+    "after": {
+      "audio": {
+        "elapsed_us": 8580851,
+        "cpu_crc": "abcf7808",
+        "lcd_crc": "0a42a276"
+      },
+      "m3g": {
+        "elapsed_us": 10827640,
+        "cpu_crc": "c4e65f9a",
+        "lcd_crc": "78420282",
+        "phases": [
+          {
+            "phase": "flat",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "90d8f7d5",
+            "elapsed_ms": "1095"
+          },
+          {
+            "phase": "gouraud",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "7258cc7a",
+            "elapsed_ms": "1278"
+          },
+          {
+            "phase": "nearest",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "b5434e2f",
+            "elapsed_ms": "2136"
+          },
+          {
+            "phase": "linear-alpha",
+            "frames": "36",
+            "draws": "144",
+            "checksum": "ea2871f1",
+            "elapsed_ms": "4837"
+          }
+        ],
+        "parallel": {
+          "enabled": "1",
+          "worker_core": "1",
+          "jobs": "577",
+          "worker_us": "8045994",
+          "main_us": "7951765",
+          "wait_us": "127533",
+          "stack_free": "6832"
+        }
+      },
+      "off-15-0": {
+        "elapsed_us": 672140,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "375"
+        }
+      },
+      "off-15-1": {
+        "elapsed_us": 672955,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "376"
+        }
+      },
+      "off-7-0": {
+        "elapsed_us": 3962046,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "checksum": -1082513742
+      },
+      "off-7-1": {
+        "elapsed_us": 3918068,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "checksum": -1082513742
+      },
+      "off-7-2": {
+        "elapsed_us": 3967768,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "checksum": -1082513742
+      },
+      "on-15-0": {
+        "elapsed_us": 332010,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "jit": {
+          "code_bytes": 4036,
+          "compiled": 13,
+          "executed": 270,
+          "bytecodes": 2082671
+        },
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "34"
+        }
+      },
+      "on-15-1": {
+        "elapsed_us": 324339,
+        "cpu_crc": "066e64a1",
+        "lcd_crc": "90f0bcb0",
+        "jit": {
+          "code_bytes": 4036,
+          "compiled": 13,
+          "executed": 270,
+          "bytecodes": 2082671
+        },
+        "mixed": {
+          "iterations": "50000",
+          "checksum": "553f49c9",
+          "elapsed_ms": "33"
+        }
+      },
+      "on-7-0": {
+        "elapsed_us": 3093618,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "jit": {
+          "code_bytes": 3916,
+          "compiled": 22,
+          "executed": 16761,
+          "bytecodes": 11234783
+        },
+        "checksum": -1082513742
+      },
+      "on-7-1": {
+        "elapsed_us": 3090863,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "jit": {
+          "code_bytes": 3916,
+          "compiled": 22,
+          "executed": 16761,
+          "bytecodes": 11234783
+        },
+        "checksum": -1082513742
+      },
+      "on-7-2": {
+        "elapsed_us": 3073252,
+        "cpu_crc": "ab778424",
+        "lcd_crc": "1744ffa2",
+        "jit": {
+          "code_bytes": 3916,
+          "compiled": 22,
+          "executed": 16761,
+          "bytecodes": 11234783
+        },
+        "checksum": -1082513742
+      }
+    }
+  },
+  "race": {
+    "before": {
+      "points": [
+        [
+          432785.080151357,
+          383,
+          1423
+        ],
+        [
+          432787.187753891,
+          395,
+          1435
+        ],
+        [
+          432789.438276255,
+          408,
+          1448
+        ],
+        [
+          432791.496185944,
+          420,
+          1460
+        ],
+        [
+          432793.546638177,
+          432,
+          1472
+        ],
+        [
+          432795.719811418,
+          445,
+          1485
+        ],
+        [
+          432797.756079096,
+          457,
+          1497
+        ],
+        [
+          432799.96284216,
+          471,
+          1511
+        ],
+        [
+          432802.003781642,
+          483,
+          1523
+        ]
+      ],
+      "updated_fps": 5.908897696053052,
+      "parallel": {
+        "enabled": "1",
+        "worker_core": "1",
+        "jobs": "11992",
+        "worker_us": "14394154",
+        "main_us": "13835235",
+        "wait_us": "2480654",
+        "stack_free": "6604"
+      },
+      "perf": {
+        "elapsed_us": "77385129",
+        "presents": "1525",
+        "present_us": "5970518",
+        "present_max_us": "15103",
+        "poll_us": "390440",
+        "poll_calls": "29387",
+        "sleep_us": "964684",
+        "native_crc": "be0f1b2f",
+        "lcd_crc": "b0c1fcdb",
+        "updated": "485",
+        "unchanged": "1040",
+        "hot_peak": "65600",
+        "hot_live": "0",
+        "scale_mismatch": "39021",
+        "stack_internal": "2",
+        "stack_psram": "19"
+      },
+      "thrown": [
+        "thrown: javax/microedition/rms/RecordStoreNotFoundException at javax/microedition/rms/RecordStore.openRecordStore(Ljava/lang/String;Z)Ljavax/microedition/rms/RecordStore; pc=0: (no message)",
+        "thrown: java/lang/NullPointerException at af.<init>(Lcom/ea/nfs10/MonkeyApp;)V pc=471: (no message)",
+        "thrown: java/lang/NullPointerException at af.<init>(Lcom/ea/nfs10/MonkeyApp;)V pc=479: (no message)",
+        "thrown: javax/microedition/rms/RecordStoreNotFoundException at javax/microedition/rms/RecordStore.openRecordStore(Ljava/lang/String;Z)Ljavax/microedition/rms/RecordStore; pc=0: (no message)",
+        "thrown: java/lang/NullPointerException at af.aY()V pc=232: (no message)",
+        "thrown: java/lang/NullPointerException at af.aY()V pc=240: (no message)"
+      ]
+    },
+    "interim": {
+      "points": [
+        [
+          447620.572896541,
+          370,
+          1356
+        ],
+        [
+          447622.667371931,
+          382,
+          1368
+        ],
+        [
+          447624.955305529,
+          395,
+          1381
+        ],
+        [
+          447627.01750382,
+          407,
+          1393
+        ],
+        [
+          447629.053690759,
+          419,
+          1405
+        ],
+        [
+          447631.262582337,
+          432,
+          1418
+        ],
+        [
+          447633.426215167,
+          445,
+          1431
+        ],
+        [
+          447635.60142012,
+          458,
+          1444
+        ],
+        [
+          447637.675214291,
+          470,
+          1456
+        ]
+      ],
+      "updated_fps": 5.847160686727864,
+      "parallel": {
+        "enabled": "1",
+        "worker_core": "1",
+        "jobs": "11840",
+        "worker_us": "14080823",
+        "main_us": "13590269",
+        "wait_us": "2311897",
+        "stack_free": "6652"
+      },
+      "perf": {
+        "elapsed_us": "77255935",
+        "presents": "1458",
+        "present_us": "5535446",
+        "present_max_us": "14281",
+        "poll_us": "331250",
+        "poll_calls": "14157",
+        "sleep_us": "903770",
+        "native_crc": "77993269",
+        "lcd_crc": "f4331779",
+        "updated": "472",
+        "unchanged": "986",
+        "hot_peak": "65600",
+        "hot_live": "0",
+        "scale_mismatch": "37205",
+        "stack_internal": "2",
+        "stack_psram": "19"
+      },
+      "thrown": [
+        "thrown: javax/microedition/rms/RecordStoreNotFoundException at javax/microedition/rms/RecordStore.openRecordStore(Ljava/lang/String;Z)Ljavax/microedition/rms/RecordStore; pc=0: (no message)",
+        "thrown: java/lang/NullPointerException at af.<init>(Lcom/ea/nfs10/MonkeyApp;)V pc=471: (no message)",
+        "thrown: java/lang/NullPointerException at af.<init>(Lcom/ea/nfs10/MonkeyApp;)V pc=479: (no message)",
+        "thrown: javax/microedition/rms/RecordStoreNotFoundException at javax/microedition/rms/RecordStore.openRecordStore(Ljava/lang/String;Z)Ljavax/microedition/rms/RecordStore; pc=0: (no message)",
+        "thrown: java/lang/NullPointerException at af.aY()V pc=232: (no message)",
+        "thrown: java/lang/NullPointerException at af.aY()V pc=240: (no message)",
+        "thrown: java/lang/ArrayIndexOutOfBoundsException at ad.a(Ljavax/microedition/lcdui/Graphics;IIIIIIZ)V pc=2672: (no message)"
+      ]
+    },
+    "core_build": {
+      "points": [
+        [
+          446698.274490155,
+          379,
+          1371
+        ],
+        [
+          446700.407170524,
+          391,
+          1383
+        ],
+        [
+          446702.688975443,
+          404,
+          1396
+        ],
+        [
+          446704.748570284,
+          416,
+          1408
+        ],
+        [
+          446706.790587824,
+          428,
+          1420
+        ],
+        [
+          446708.858434635,
+          440,
+          1432
+        ],
+        [
+          446711.002564873,
+          453,
+          1445
+        ],
+        [
+          446713.146163186,
+          466,
+          1458
+        ],
+        [
+          446715.24996175,
+          478,
+          1470
+        ]
+      ],
+      "updated_fps": 5.831944016747935,
+      "parallel": {
+        "enabled": "1",
+        "worker_core": "1",
+        "jobs": "11880",
+        "worker_us": "14060940",
+        "main_us": "13630692",
+        "wait_us": "2288950",
+        "stack_free": "6652"
+      },
+      "perf": {
+        "elapsed_us": "77279326",
+        "presents": "1471",
+        "present_us": "5580420",
+        "present_max_us": "15391",
+        "poll_us": "314004",
+        "poll_calls": "14149",
+        "sleep_us": "859979",
+        "native_crc": "b2c38cd3",
+        "lcd_crc": "4d87b1ed",
+        "updated": "479",
+        "unchanged": "992",
+        "hot_peak": "65600",
+        "hot_live": "0",
+        "scale_mismatch": "40528",
+        "stack_internal": "2",
+        "stack_psram": "19"
+      },
+      "thrown": [
+        "thrown: javax/microedition/rms/RecordStoreNotFoundException at javax/microedition/rms/RecordStore.openRecordStore(Ljava/lang/String;Z)Ljavax/microedition/rms/RecordStore; pc=0: (no message)",
+        "thrown: java/lang/NullPointerException at af.<init>(Lcom/ea/nfs10/MonkeyApp;)V pc=471: (no message)",
+        "thrown: java/lang/NullPointerException at af.<init>(Lcom/ea/nfs10/MonkeyApp;)V pc=479: (no message)",
+        "thrown: javax/microedition/rms/RecordStoreNotFoundException at javax/microedition/rms/RecordStore.openRecordStore(Ljava/lang/String;Z)Ljavax/microedition/rms/RecordStore; pc=0: (no message)",
+        "thrown: java/lang/NullPointerException at af.aY()V pc=232: (no message)",
+        "thrown: java/lang/NullPointerException at af.aY()V pc=240: (no message)"
+      ]
+    },
+    "after": {
+      "points": [
+        [
+          447927.022330075,
+          378,
+          1378
+        ],
+        [
+          447929.175543063,
+          390,
+          1390
+        ],
+        [
+          447931.316266097,
+          402,
+          1402
+        ],
+        [
+          447933.417321545,
+          414,
+          1414
+        ],
+        [
+          447935.47506516,
+          426,
+          1426
+        ],
+        [
+          447937.725132118,
+          439,
+          1439
+        ],
+        [
+          447939.773554302,
+          451,
+          1451
+        ],
+        [
+          447942.069190786,
+          465,
+          1465
+        ],
+        [
+          447944.174804099,
+          477,
+          1477
+        ]
+      ],
+      "updated_fps": 5.771762129546745,
+      "parallel": {
+        "enabled": "1",
+        "worker_core": "1",
+        "jobs": "11985",
+        "worker_us": "14107020",
+        "main_us": "13669056",
+        "wait_us": "2313771",
+        "stack_free": "6652"
+      },
+      "perf": {
+        "elapsed_us": "77787871",
+        "presents": "1479",
+        "present_us": "5594046",
+        "present_max_us": "14676",
+        "poll_us": "342132",
+        "poll_calls": "15628",
+        "sleep_us": "961632",
+        "native_crc": "2f12d01e",
+        "lcd_crc": "b8b38d01",
+        "updated": "479",
+        "unchanged": "1000",
+        "hot_peak": "65600",
+        "hot_live": "0",
+        "scale_mismatch": "40530",
+        "stack_internal": "2",
+        "stack_psram": "19"
+      },
+      "thrown": [
+        "thrown: javax/microedition/rms/RecordStoreNotFoundException at javax/microedition/rms/RecordStore.openRecordStore(Ljava/lang/String;Z)Ljavax/microedition/rms/RecordStore; pc=0: (no message)",
+        "thrown: java/lang/NullPointerException at af.<init>(Lcom/ea/nfs10/MonkeyApp;)V pc=471: (no message)",
+        "thrown: java/lang/NullPointerException at af.<init>(Lcom/ea/nfs10/MonkeyApp;)V pc=479: (no message)",
+        "thrown: javax/microedition/rms/RecordStoreNotFoundException at javax/microedition/rms/RecordStore.openRecordStore(Ljava/lang/String;Z)Ljavax/microedition/rms/RecordStore; pc=0: (no message)",
+        "thrown: java/lang/NullPointerException at af.aY()V pc=232: (no message)",
+        "thrown: java/lang/NullPointerException at af.aY()V pc=240: (no message)",
+        "thrown: java/lang/ArrayIndexOutOfBoundsException at ad.a(Ljavax/microedition/lcdui/Graphics;IIIIIIZ)V pc=2672: (no message)"
+      ]
+    }
+  },
+  "audio": {
+    "before": [
+      {
+        "pcm": [
+          {
+            "samples": "66144",
+            "nonzero": "66137",
+            "peak": "11999",
+            "mean_abs": "7600",
+            "volume": "100"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "1",
+            "shared": "0",
+            "idle_hits": "0",
+            "refills": "5",
+            "peak_bytes": "176400"
+          }
+        ],
+        "audio": {
+          "writes": "570",
+          "frames": "291840",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "190252",
+          "accepted": "132294",
+          "short": "1",
+          "io_us": "5955063",
+          "volume_calls": "1",
+          "queued": "0",
+          "underruns": "1",
+          "silence_frames": "3857"
+        },
+        "midi_begin": [
+          {
+            "duration": "-1"
+          }
+        ],
+        "midi_end": [
+          {
+            "time": "2999000",
+            "state": "300"
+          }
+        ]
+      },
+      {
+        "pcm": [
+          {
+            "samples": "66144",
+            "nonzero": "66137",
+            "peak": "11999",
+            "mean_abs": "7600",
+            "volume": "100"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "1",
+            "shared": "0",
+            "idle_hits": "0",
+            "refills": "5",
+            "peak_bytes": "176400"
+          }
+        ],
+        "audio": {
+          "writes": "570",
+          "frames": "291840",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "190252",
+          "accepted": "132294",
+          "short": "1",
+          "io_us": "5951497",
+          "volume_calls": "0",
+          "queued": "0",
+          "underruns": "1",
+          "silence_frames": "3857"
+        },
+        "midi_begin": [
+          {
+            "duration": "-1"
+          }
+        ],
+        "midi_end": [
+          {
+            "time": "2999000",
+            "state": "300"
+          }
+        ]
+      },
+      {
+        "pcm": [
+          {
+            "samples": "66144",
+            "nonzero": "66137",
+            "peak": "11999",
+            "mean_abs": "7600",
+            "volume": "100"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "1",
+            "shared": "0",
+            "idle_hits": "0",
+            "refills": "5",
+            "peak_bytes": "176400"
+          }
+        ],
+        "audio": {
+          "writes": "570",
+          "frames": "291840",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "190252",
+          "accepted": "132294",
+          "short": "1",
+          "io_us": "5953616",
+          "volume_calls": "0",
+          "queued": "0",
+          "underruns": "1",
+          "silence_frames": "3857"
+        },
+        "midi_begin": [
+          {
+            "duration": "-1"
+          }
+        ],
+        "midi_end": [
+          {
+            "time": "2999000",
+            "state": "300"
+          }
+        ]
+      }
+    ],
+    "game_before": {
+      "pcm": [
+        {
+          "samples": "85477",
+          "nonzero": "82258",
+          "peak": "32768",
+          "mean_abs": "13182",
+          "volume": "100"
+        },
+        {
+          "samples": "137659",
+          "nonzero": "134153",
+          "peak": "32768",
+          "mean_abs": "13475",
+          "volume": "100"
+        },
+        {
+          "samples": "141727",
+          "nonzero": "140775",
+          "peak": "32768",
+          "mean_abs": "17104",
+          "volume": "100"
+        }
+      ],
+      "cache": [
+        {
+          "allocations": "32",
+          "shared": "1",
+          "idle_hits": "6",
+          "refills": "25",
+          "peak_bytes": "1411200"
+        },
+        {
+          "allocations": "16",
+          "shared": "0",
+          "idle_hits": "21",
+          "refills": "3",
+          "peak_bytes": "882000"
+        },
+        {
+          "allocations": "29",
+          "shared": "12",
+          "idle_hits": "1",
+          "refills": "12",
+          "peak_bytes": "1764000"
+        }
+      ],
+      "audio": {
+        "writes": "1536",
+        "frames": "786432",
+        "errors": "0",
+        "tones": "0",
+        "volume": "20"
+      },
+      "queue": {
+        "offered": "364095",
+        "accepted": "364095",
+        "short": "0",
+        "io_us": "16099097",
+        "volume_calls": "0",
+        "queued": "0",
+        "underruns": "3",
+        "silence_frames": "7377"
+      },
+      "midi_begin": [],
+      "midi_end": []
+    },
+    "game_capture": {
+      "pcm": [
+        {
+          "samples": "85477",
+          "nonzero": "82242",
+          "peak": "24696",
+          "mean_abs": "7594",
+          "volume": "100",
+          "raw_full_scale": "0"
+        },
+        {
+          "samples": "133000",
+          "nonzero": "129454",
+          "peak": "24003",
+          "mean_abs": "5702",
+          "volume": "100",
+          "raw_full_scale": "0"
+        },
+        {
+          "samples": "140675",
+          "nonzero": "139187",
+          "peak": "26367",
+          "mean_abs": "11005",
+          "volume": "100",
+          "raw_full_scale": "0"
+        }
+      ],
+      "cache": [
+        {
+          "allocations": "32",
+          "shared": "1",
+          "idle_hits": "6",
+          "refills": "25",
+          "peak_bytes": "1411200"
+        },
+        {
+          "allocations": "16",
+          "shared": "0",
+          "idle_hits": "19",
+          "refills": "3",
+          "peak_bytes": "882000"
+        },
+        {
+          "allocations": "41",
+          "shared": "0",
+          "idle_hits": "1",
+          "refills": "9",
+          "peak_bytes": "1991114"
+        }
+      ],
+      "audio": {
+        "writes": "1508",
+        "frames": "772096",
+        "errors": "0",
+        "tones": "0",
+        "volume": "20"
+      },
+      "queue": {
+        "offered": "358443",
+        "accepted": "358443",
+        "short": "0",
+        "io_us": "15798708",
+        "volume_calls": "0",
+        "queued": "0",
+        "underruns": "2",
+        "silence_frames": "5727"
+      },
+      "midi_begin": [],
+      "midi_end": []
+    },
+    "game_shorter_notes": [
+      {
+        "pcm": [
+          {
+            "samples": "85477",
+            "nonzero": "82242",
+            "peak": "24696",
+            "mean_abs": "7594",
+            "volume": "100",
+            "raw_full_scale": "0"
+          },
+          {
+            "samples": "139907",
+            "nonzero": "136360",
+            "peak": "24003",
+            "mean_abs": "5626",
+            "volume": "100",
+            "raw_full_scale": "0"
+          },
+          {
+            "samples": "146511",
+            "nonzero": "145787",
+            "peak": "26351",
+            "mean_abs": "10930",
+            "volume": "100",
+            "raw_full_scale": "0"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "46",
+            "shared": "1",
+            "idle_hits": "6",
+            "refills": "11",
+            "peak_bytes": "639450"
+          },
+          {
+            "allocations": "18",
+            "shared": "0",
+            "idle_hits": "21",
+            "refills": "2",
+            "peak_bytes": "882000"
+          },
+          {
+            "allocations": "46",
+            "shared": "0",
+            "idle_hits": "1",
+            "refills": "10",
+            "peak_bytes": "1770614"
+          }
+        ],
+        "audio": {
+          "writes": "1563",
+          "frames": "800256",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "370871",
+          "accepted": "370871",
+          "short": "0",
+          "io_us": "16376898",
+          "volume_calls": "0",
+          "queued": "0",
+          "underruns": "2",
+          "silence_frames": "5727"
+        },
+        "midi_begin": [],
+        "midi_end": []
+      },
+      {
+        "pcm": [
+          {
+            "samples": "85477",
+            "nonzero": "82242",
+            "peak": "24696",
+            "mean_abs": "7594",
+            "volume": "100",
+            "raw_full_scale": "0"
+          },
+          {
+            "samples": "140931",
+            "nonzero": "137384",
+            "peak": "24003",
+            "mean_abs": "5655",
+            "volume": "100",
+            "raw_full_scale": "0"
+          },
+          {
+            "samples": "145592",
+            "nonzero": "144868",
+            "peak": "26351",
+            "mean_abs": "10938",
+            "volume": "100",
+            "raw_full_scale": "0"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "46",
+            "shared": "1",
+            "idle_hits": "6",
+            "refills": "11",
+            "peak_bytes": "639450"
+          },
+          {
+            "allocations": "18",
+            "shared": "0",
+            "idle_hits": "21",
+            "refills": "2",
+            "peak_bytes": "882000"
+          },
+          {
+            "allocations": "46",
+            "shared": "0",
+            "idle_hits": "1",
+            "refills": "9",
+            "peak_bytes": "1770614"
+          }
+        ],
+        "audio": {
+          "writes": "1563",
+          "frames": "800256",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "371232",
+          "accepted": "371232",
+          "short": "0",
+          "io_us": "16379904",
+          "volume_calls": "0",
+          "queued": "0",
+          "underruns": "2",
+          "silence_frames": "5727"
+        },
+        "midi_begin": [],
+        "midi_end": []
+      }
+    ],
+    "shorter_capture": {
+      "pcm": [
+        {
+          "samples": "85477",
+          "nonzero": "82242",
+          "peak": "24696",
+          "mean_abs": "7594",
+          "volume": "100",
+          "raw_full_scale": "0"
+        },
+        {
+          "samples": "138883",
+          "nonzero": "135336",
+          "peak": "24003",
+          "mean_abs": "5612",
+          "volume": "100",
+          "raw_full_scale": "0"
+        },
+        {
+          "samples": "141215",
+          "nonzero": "140491",
+          "peak": "26351",
+          "mean_abs": "10992",
+          "volume": "100",
+          "raw_full_scale": "0"
+        }
+      ],
+      "cache": [
+        {
+          "allocations": "46",
+          "shared": "1",
+          "idle_hits": "6",
+          "refills": "11",
+          "peak_bytes": "639450"
+        },
+        {
+          "allocations": "17",
+          "shared": "0",
+          "idle_hits": "21",
+          "refills": "2",
+          "peak_bytes": "882000"
+        },
+        {
+          "allocations": "46",
+          "shared": "0",
+          "idle_hits": "1",
+          "refills": "7",
+          "peak_bytes": "1770614"
+        }
+      ],
+      "audio": {
+        "writes": "1536",
+        "frames": "786432",
+        "errors": "0",
+        "tones": "0",
+        "volume": "20"
+      },
+      "queue": {
+        "offered": "364863",
+        "accepted": "364863",
+        "short": "0",
+        "io_us": "16096522",
+        "volume_calls": "0",
+        "queued": "0",
+        "underruns": "1",
+        "silence_frames": "5215"
+      },
+      "midi_begin": [],
+      "midi_end": []
+    },
+    "game_no_capture": [
+      {
+        "pcm": [
+          {
+            "samples": "85477",
+            "nonzero": "82242",
+            "peak": "24696",
+            "mean_abs": "7594",
+            "volume": "100",
+            "raw_full_scale": "0"
+          },
+          {
+            "samples": "135560",
+            "nonzero": "132014",
+            "peak": "24003",
+            "mean_abs": "5666",
+            "volume": "100",
+            "raw_full_scale": "0"
+          },
+          {
+            "samples": "145592",
+            "nonzero": "144104",
+            "peak": "26367",
+            "mean_abs": "10946",
+            "volume": "100",
+            "raw_full_scale": "0"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "32",
+            "shared": "1",
+            "idle_hits": "6",
+            "refills": "25",
+            "peak_bytes": "1411200"
+          },
+          {
+            "allocations": "16",
+            "shared": "0",
+            "idle_hits": "20",
+            "refills": "3",
+            "peak_bytes": "882000"
+          },
+          {
+            "allocations": "41",
+            "shared": "0",
+            "idle_hits": "1",
+            "refills": "11",
+            "peak_bytes": "1991114"
+          }
+        ],
+        "audio": {
+          "writes": "1539",
+          "frames": "787968",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "365861",
+          "accepted": "365861",
+          "short": "0",
+          "io_us": "16123202",
+          "volume_calls": "0",
+          "queued": "0",
+          "underruns": "2",
+          "silence_frames": "5215"
+        },
+        "midi_begin": [],
+        "midi_end": []
+      },
+      {
+        "pcm": [
+          {
+            "samples": "85477",
+            "nonzero": "82242",
+            "peak": "24696",
+            "mean_abs": "7594",
+            "volume": "100",
+            "raw_full_scale": "0"
+          },
+          {
+            "samples": "137147",
+            "nonzero": "133601",
+            "peak": "24003",
+            "mean_abs": "5647",
+            "volume": "100",
+            "raw_full_scale": "0"
+          },
+          {
+            "samples": "144056",
+            "nonzero": "142568",
+            "peak": "26367",
+            "mean_abs": "10965",
+            "volume": "100",
+            "raw_full_scale": "0"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "32",
+            "shared": "1",
+            "idle_hits": "6",
+            "refills": "25",
+            "peak_bytes": "1411200"
+          },
+          {
+            "allocations": "16",
+            "shared": "0",
+            "idle_hits": "20",
+            "refills": "3",
+            "peak_bytes": "882000"
+          },
+          {
+            "allocations": "41",
+            "shared": "0",
+            "idle_hits": "1",
+            "refills": "11",
+            "peak_bytes": "1991114"
+          }
+        ],
+        "audio": {
+          "writes": "1544",
+          "frames": "790528",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "366614",
+          "accepted": "366614",
+          "short": "0",
+          "io_us": "16176793",
+          "volume_calls": "0",
+          "queued": "0",
+          "underruns": "2",
+          "silence_frames": "6239"
+        },
+        "midi_begin": [],
+        "midi_end": []
+      }
+    ],
+    "core_build": [
+      {
+        "pcm": [
+          {
+            "samples": "66144",
+            "nonzero": "66108",
+            "peak": "10988",
+            "mean_abs": "4370",
+            "volume": "100",
+            "raw_full_scale": "0"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "1",
+            "shared": "0",
+            "idle_hits": "0",
+            "refills": "5",
+            "peak_bytes": "176400"
+          }
+        ],
+        "audio": {
+          "writes": "568",
+          "frames": "290816",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "190252",
+          "accepted": "132294",
+          "short": "1",
+          "io_us": "5926733",
+          "volume_calls": "1",
+          "queued": "0",
+          "underruns": "0",
+          "silence_frames": "2833"
+        },
+        "midi_begin": [
+          {
+            "duration": "3000000"
+          }
+        ],
+        "midi_end": [
+          {
+            "time": "3000000",
+            "state": "300"
+          }
+        ]
+      },
+      {
+        "pcm": [
+          {
+            "samples": "66144",
+            "nonzero": "66108",
+            "peak": "10988",
+            "mean_abs": "4370",
+            "volume": "100",
+            "raw_full_scale": "0"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "1",
+            "shared": "0",
+            "idle_hits": "0",
+            "refills": "5",
+            "peak_bytes": "176400"
+          }
+        ],
+        "audio": {
+          "writes": "568",
+          "frames": "290816",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "190252",
+          "accepted": "132294",
+          "short": "1",
+          "io_us": "5924011",
+          "volume_calls": "0",
+          "queued": "0",
+          "underruns": "0",
+          "silence_frames": "2833"
+        },
+        "midi_begin": [
+          {
+            "duration": "3000000"
+          }
+        ],
+        "midi_end": [
+          {
+            "time": "3000000",
+            "state": "300"
+          }
+        ]
+      },
+      {
+        "pcm": [
+          {
+            "samples": "66144",
+            "nonzero": "66108",
+            "peak": "10988",
+            "mean_abs": "4370",
+            "volume": "100",
+            "raw_full_scale": "0"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "1",
+            "shared": "0",
+            "idle_hits": "0",
+            "refills": "5",
+            "peak_bytes": "176400"
+          }
+        ],
+        "audio": {
+          "writes": "568",
+          "frames": "290816",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "190252",
+          "accepted": "132294",
+          "short": "1",
+          "io_us": "5926811",
+          "volume_calls": "0",
+          "queued": "0",
+          "underruns": "0",
+          "silence_frames": "2833"
+        },
+        "midi_begin": [
+          {
+            "duration": "3000000"
+          }
+        ],
+        "midi_end": [
+          {
+            "time": "3000000",
+            "state": "300"
+          }
+        ]
+      }
+    ],
+    "after": [
+      {
+        "pcm": [
+          {
+            "samples": "66144",
+            "nonzero": "66119",
+            "peak": "10992",
+            "mean_abs": "4372",
+            "volume": "100",
+            "raw_full_scale": "0"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "1",
+            "shared": "0",
+            "idle_hits": "0",
+            "refills": "5",
+            "peak_bytes": "88200"
+          }
+        ],
+        "audio": {
+          "writes": "568",
+          "frames": "290816",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "190252",
+          "accepted": "132294",
+          "short": "1",
+          "io_us": "5926749",
+          "volume_calls": "1",
+          "queued": "0",
+          "underruns": "0",
+          "silence_frames": "2833"
+        },
+        "midi_begin": [
+          {
+            "duration": "3000000"
+          }
+        ],
+        "midi_end": [
+          {
+            "time": "3000000",
+            "state": "300"
+          }
+        ]
+      },
+      {
+        "pcm": [
+          {
+            "samples": "66144",
+            "nonzero": "66119",
+            "peak": "10992",
+            "mean_abs": "4372",
+            "volume": "100",
+            "raw_full_scale": "0"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "1",
+            "shared": "0",
+            "idle_hits": "0",
+            "refills": "5",
+            "peak_bytes": "88200"
+          }
+        ],
+        "audio": {
+          "writes": "568",
+          "frames": "290816",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "190252",
+          "accepted": "132294",
+          "short": "1",
+          "io_us": "5924776",
+          "volume_calls": "0",
+          "queued": "0",
+          "underruns": "0",
+          "silence_frames": "2833"
+        },
+        "midi_begin": [
+          {
+            "duration": "3000000"
+          }
+        ],
+        "midi_end": [
+          {
+            "time": "3000000",
+            "state": "300"
+          }
+        ]
+      },
+      {
+        "pcm": [
+          {
+            "samples": "66144",
+            "nonzero": "66119",
+            "peak": "10992",
+            "mean_abs": "4372",
+            "volume": "100",
+            "raw_full_scale": "0"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "1",
+            "shared": "0",
+            "idle_hits": "0",
+            "refills": "5",
+            "peak_bytes": "88200"
+          }
+        ],
+        "audio": {
+          "writes": "568",
+          "frames": "290816",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "190252",
+          "accepted": "132294",
+          "short": "1",
+          "io_us": "5927828",
+          "volume_calls": "0",
+          "queued": "0",
+          "underruns": "0",
+          "silence_frames": "2833"
+        },
+        "midi_begin": [
+          {
+            "duration": "3000000"
+          }
+        ],
+        "midi_end": [
+          {
+            "time": "3000000",
+            "state": "300"
+          }
+        ]
+      }
+    ],
+    "game_final_capture": {
+      "pcm": [
+        {
+          "samples": "85477",
+          "nonzero": "82254",
+          "peak": "24697",
+          "mean_abs": "7595",
+          "volume": "100",
+          "raw_full_scale": "0"
+        },
+        {
+          "samples": "138883",
+          "nonzero": "135346",
+          "peak": "24003",
+          "mean_abs": "5614",
+          "volume": "100",
+          "raw_full_scale": "0"
+        },
+        {
+          "samples": "142700",
+          "nonzero": "141977",
+          "peak": "26350",
+          "mean_abs": "10980",
+          "volume": "100",
+          "raw_full_scale": "0"
+        }
+      ],
+      "cache": [
+        {
+          "allocations": "46",
+          "shared": "1",
+          "idle_hits": "6",
+          "refills": "11",
+          "peak_bytes": "639450"
+        },
+        {
+          "allocations": "18",
+          "shared": "0",
+          "idle_hits": "21",
+          "refills": "2",
+          "peak_bytes": "882000"
+        },
+        {
+          "allocations": "46",
+          "shared": "0",
+          "idle_hits": "1",
+          "refills": "8",
+          "peak_bytes": "1770614"
+        }
+      ],
+      "audio": {
+        "writes": "1531",
+        "frames": "783872",
+        "errors": "0",
+        "tones": "0",
+        "volume": "20"
+      },
+      "queue": {
+        "offered": "366804",
+        "accepted": "366804",
+        "short": "0",
+        "io_us": "16042018",
+        "volume_calls": "0",
+        "queued": "0",
+        "underruns": "0",
+        "silence_frames": "4393"
+      },
+      "midi_begin": [],
+      "midi_end": []
+    },
+    "game_final_no_capture": [
+      {
+        "pcm": [
+          {
+            "samples": "85477",
+            "nonzero": "82254",
+            "peak": "24697",
+            "mean_abs": "7595",
+            "volume": "100",
+            "raw_full_scale": "0"
+          },
+          {
+            "samples": "138883",
+            "nonzero": "135346",
+            "peak": "24003",
+            "mean_abs": "5614",
+            "volume": "100",
+            "raw_full_scale": "0"
+          },
+          {
+            "samples": "147023",
+            "nonzero": "146299",
+            "peak": "26350",
+            "mean_abs": "10926",
+            "volume": "100",
+            "raw_full_scale": "0"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "46",
+            "shared": "1",
+            "idle_hits": "6",
+            "refills": "11",
+            "peak_bytes": "639450"
+          },
+          {
+            "allocations": "18",
+            "shared": "0",
+            "idle_hits": "21",
+            "refills": "2",
+            "peak_bytes": "882000"
+          },
+          {
+            "allocations": "46",
+            "shared": "0",
+            "idle_hits": "1",
+            "refills": "10",
+            "peak_bytes": "1770614"
+          }
+        ],
+        "audio": {
+          "writes": "1549",
+          "frames": "793088",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "370871",
+          "accepted": "370871",
+          "short": "0",
+          "io_us": "16232485",
+          "volume_calls": "0",
+          "queued": "0",
+          "underruns": "0",
+          "silence_frames": "4393"
+        },
+        "midi_begin": [],
+        "midi_end": []
+      },
+      {
+        "pcm": [
+          {
+            "samples": "85477",
+            "nonzero": "82254",
+            "peak": "24697",
+            "mean_abs": "7595",
+            "volume": "100",
+            "raw_full_scale": "0"
+          },
+          {
+            "samples": "137659",
+            "nonzero": "134123",
+            "peak": "24003",
+            "mean_abs": "5638",
+            "volume": "100",
+            "raw_full_scale": "0"
+          },
+          {
+            "samples": "147407",
+            "nonzero": "146683",
+            "peak": "26350",
+            "mean_abs": "10920",
+            "volume": "100",
+            "raw_full_scale": "0"
+          }
+        ],
+        "cache": [
+          {
+            "allocations": "46",
+            "shared": "1",
+            "idle_hits": "6",
+            "refills": "11",
+            "peak_bytes": "639450"
+          },
+          {
+            "allocations": "17",
+            "shared": "0",
+            "idle_hits": "21",
+            "refills": "2",
+            "peak_bytes": "882000"
+          },
+          {
+            "allocations": "46",
+            "shared": "0",
+            "idle_hits": "1",
+            "refills": "11",
+            "peak_bytes": "1770614"
+          }
+        ],
+        "audio": {
+          "writes": "1548",
+          "frames": "792576",
+          "errors": "0",
+          "tones": "0",
+          "volume": "20"
+        },
+        "queue": {
+          "offered": "370272",
+          "accepted": "370272",
+          "short": "0",
+          "io_us": "16216611",
+          "volume_calls": "0",
+          "queued": "0",
+          "underruns": "0",
+          "silence_frames": "4393"
+        },
+        "midi_begin": [],
+        "midi_end": []
+      }
+    ]
+  },
+  "input": {
+    "pressed": "3",
+    "repeated": "12",
+    "released": "3",
+    "touches": "1"
+  },
+  "interim_sha256": "3feb88234da36b08ab6c4ca74beaa801ef9aa0f50bc3da721e2b6a3bac49493f",
+  "core_build_sha256": "8ac819a759283cccfc20b49f315de817f2baeffdaf795daf89a4cb57e68831bc",
+  "app_sha256": "c0dd28fc052ee8d93eaa1ca4f539948dedca7fd2fa1c1d5028eb6d48ce4f0f30",
+  "JBenchmark": {
+    "columns": [
+      "JB1",
+      "JB2",
+      "HQ",
+      "LQ",
+      "triangles_per_s"
+    ],
+    "before": [
+      2162,
+      206,
+      194,
+      329,
+      34805
+    ],
+    "core_build": [
+      2155,
+      213,
+      194,
+      324,
+      33507
+    ],
+    "core_build_3d_repeat": [
+      null,
+      null,
+      194,
+      325,
+      33535
+    ]
+  },
+  "tests": {
+    "rv32_qemu": {
+      "configurations": 15,
+      "native_executions": 45429
+    },
+    "nokia": {
+      "callbacks": 4,
+      "errors": 0
+    },
+    "boot_warm_psram_delta": -564
+  }
+}

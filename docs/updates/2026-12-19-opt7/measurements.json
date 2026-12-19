@@ -1,0 +1,764 @@
+{
+  "firmware_sha256": "e221f70050ccc61cd1b508e2e330cd01c5cfb97b0801e9f063b9717e201e2ed1",
+  "settings": {
+    "res": "240x320",
+    "volume": 20,
+    "fps": "off",
+    "scale": "fit",
+    "jit": "off",
+    "memory": "mapped",
+    "parallel": "on",
+    "simd": "on",
+    "ppafill": "on",
+    "ppascale": "on"
+  },
+  "theme": {
+    "track": "aoe3_theme_new1",
+    "size_bytes": 10179,
+    "sha256": "ada987a06da4b892d3cfc8c956ea0b148284d705c5fdc93df9bc82b036a6ce8c",
+    "channels": 13,
+    "peak_active_note_pairs": 19,
+    "note_on": 1090,
+    "duration_s": 54.356889,
+    "measurements": {
+      "instrumented": {
+        "pcm": [
+          {
+            "samples": 1198279,
+            "nonzero": 1163517,
+            "peak": 29573,
+            "mean_abs": 10785,
+            "volume": 100,
+            "raw_full_scale": 0
+          }
+        ],
+        "requests": [
+          {
+            "requested": 1090,
+            "accepted": 1078,
+            "failed": 12,
+            "budget_refused": 12
+          }
+        ],
+        "cache": [
+          {
+            "allocations": 976,
+            "shared": 8,
+            "idle_hits": 29,
+            "refills": 65,
+            "peak_bytes": 2094750
+          }
+        ],
+        "out": {
+          "offered": 1198279,
+          "accepted": 1198279,
+          "short": 0,
+          "io_us": 53623131,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1167
+        },
+        "psram_delta": 0,
+        "begin": {
+          "duration": 54356000
+        },
+        "end": {
+          "time": 54343000,
+          "state": 300
+        }
+      },
+      "after": {
+        "pcm": [
+          {
+            "samples": 1198279,
+            "nonzero": 1164610,
+            "peak": 30365,
+            "mean_abs": 10738,
+            "volume": 100,
+            "raw_full_scale": 0
+          }
+        ],
+        "requests": [
+          {
+            "requested": 1090,
+            "accepted": 1090,
+            "failed": 0,
+            "budget_refused": 0
+          }
+        ],
+        "cache": [
+          {
+            "allocations": 1008,
+            "shared": 8,
+            "idle_hits": 29,
+            "refills": 45,
+            "peak_bytes": 1781652
+          }
+        ],
+        "out": {
+          "offered": 1198279,
+          "accepted": 1198279,
+          "short": 0,
+          "io_us": 53625525,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1167
+        },
+        "psram_delta": 0,
+        "begin": {
+          "duration": 54356000
+        },
+        "end": {
+          "time": 54343000,
+          "state": 300
+        }
+      },
+      "release": {
+        "pcm": [
+          {
+            "samples": 1198279,
+            "nonzero": 1164610,
+            "peak": 30365,
+            "mean_abs": 10738,
+            "volume": 100,
+            "raw_full_scale": 0
+          }
+        ],
+        "requests": [
+          {
+            "requested": 1090,
+            "accepted": 1090,
+            "failed": 0,
+            "budget_refused": 0
+          }
+        ],
+        "cache": [
+          {
+            "allocations": 1008,
+            "shared": 8,
+            "idle_hits": 29,
+            "refills": 45,
+            "peak_bytes": 1781652
+          }
+        ],
+        "out": {
+          "offered": 1198279,
+          "accepted": 1198279,
+          "short": 0,
+          "io_us": 53622550,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1167
+        },
+        "psram_delta": 0,
+        "begin": {
+          "duration": 54356000
+        },
+        "end": {
+          "time": 54343000,
+          "state": 300
+        }
+      },
+      "replay": {
+        "pcm": [
+          {
+            "samples": 1198279,
+            "nonzero": 1164610,
+            "peak": 30365,
+            "mean_abs": 10738,
+            "volume": 100,
+            "raw_full_scale": 0
+          }
+        ],
+        "requests": [
+          {
+            "requested": 1090,
+            "accepted": 1090,
+            "failed": 0,
+            "budget_refused": 0
+          }
+        ],
+        "cache": [
+          {
+            "allocations": 1008,
+            "shared": 8,
+            "idle_hits": 29,
+            "refills": 45,
+            "peak_bytes": 1781652
+          }
+        ],
+        "out": {
+          "offered": 1198279,
+          "accepted": 1198279,
+          "short": 0,
+          "io_us": 53624303,
+          "volume_calls": 0,
+          "queued": 0,
+          "underruns": 0,
+          "silence_frames": 1167
+        },
+        "psram_delta": 0,
+        "begin": {
+          "duration": 54356000
+        },
+        "end": {
+          "time": 54343000,
+          "state": 300
+        }
+      }
+    }
+  },
+  "contra4": [
+    {
+      "pcm": [
+        {
+          "samples": 85477,
+          "nonzero": 82255,
+          "peak": 24624,
+          "mean_abs": 7670,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        {
+          "samples": 138883,
+          "nonzero": 135323,
+          "peak": 23961,
+          "mean_abs": 5612,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        {
+          "samples": 146511,
+          "nonzero": 145783,
+          "peak": 26236,
+          "mean_abs": 10868,
+          "volume": 100,
+          "raw_full_scale": 0
+        }
+      ],
+      "requests": [
+        {
+          "requested": 64,
+          "accepted": 64,
+          "failed": 0,
+          "budget_refused": 0
+        },
+        {
+          "requested": 41,
+          "accepted": 41,
+          "failed": 0,
+          "budget_refused": 0
+        },
+        {
+          "requested": 57,
+          "accepted": 57,
+          "failed": 0,
+          "budget_refused": 0
+        }
+      ],
+      "cache": [
+        {
+          "allocations": 54,
+          "shared": 0,
+          "idle_hits": 3,
+          "refills": 7,
+          "peak_bytes": 407928
+        },
+        {
+          "allocations": 20,
+          "shared": 0,
+          "idle_hits": 21,
+          "refills": 0,
+          "peak_bytes": 617402
+        },
+        {
+          "allocations": 54,
+          "shared": 0,
+          "idle_hits": 1,
+          "refills": 2,
+          "peak_bytes": 1580546
+        }
+      ],
+      "out": {
+        "offered": 370615,
+        "accepted": 370615,
+        "short": 0,
+        "io_us": 16234824,
+        "volume_calls": 0,
+        "queued": 0,
+        "underruns": 0,
+        "silence_frames": 4393
+      },
+      "psram_delta": 0
+    },
+    {
+      "pcm": [
+        {
+          "samples": 85477,
+          "nonzero": 82255,
+          "peak": 24624,
+          "mean_abs": 7670,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        {
+          "samples": 138683,
+          "nonzero": 135123,
+          "peak": 23961,
+          "mean_abs": 5615,
+          "volume": 100,
+          "raw_full_scale": 0
+        },
+        {
+          "samples": 146511,
+          "nonzero": 145783,
+          "peak": 26236,
+          "mean_abs": 10868,
+          "volume": 100,
+          "raw_full_scale": 0
+        }
+      ],
+      "requests": [
+        {
+          "requested": 64,
+          "accepted": 64,
+          "failed": 0,
+          "budget_refused": 0
+        },
+        {
+          "requested": 40,
+          "accepted": 40,
+          "failed": 0,
+          "budget_refused": 0
+        },
+        {
+          "requested": 57,
+          "accepted": 57,
+          "failed": 0,
+          "budget_refused": 0
+        }
+      ],
+      "cache": [
+        {
+          "allocations": 54,
+          "shared": 0,
+          "idle_hits": 3,
+          "refills": 7,
+          "peak_bytes": 407928
+        },
+        {
+          "allocations": 19,
+          "shared": 0,
+          "idle_hits": 21,
+          "refills": 0,
+          "peak_bytes": 617402
+        },
+        {
+          "allocations": 54,
+          "shared": 0,
+          "idle_hits": 1,
+          "refills": 2,
+          "peak_bytes": 1580546
+        }
+      ],
+      "out": {
+        "offered": 370159,
+        "accepted": 370159,
+        "short": 0,
+        "io_us": 16226991,
+        "volume_calls": 0,
+        "queued": 0,
+        "underruns": 0,
+        "silence_frames": 4393
+      },
+      "psram_delta": 0
+    }
+  ],
+  "opt6": {
+    "frames_off": {
+      "ms": [
+        3962.046,
+        3918.068,
+        3967.768
+      ],
+      "median_ms": 3962.046,
+      "present_us": [
+        409857,
+        403073,
+        413536
+      ],
+      "native_blocks": [
+        0,
+        0,
+        0
+      ],
+      "code_bytes": [
+        0,
+        0,
+        0
+      ],
+      "checksum": -1082513742,
+      "native_crc": "ab778424",
+      "lcd_crc": "1744ffa2"
+    },
+    "mixed_off": {
+      "ms": [
+        375,
+        376
+      ],
+      "median_ms": 375.5,
+      "present_us": [
+        31329,
+        31310
+      ],
+      "native_blocks": [
+        0,
+        0
+      ],
+      "code_bytes": [
+        0,
+        0
+      ],
+      "checksum": "553f49c9",
+      "native_crc": "066e64a1",
+      "lcd_crc": "90f0bcb0"
+    },
+    "frames_on": {
+      "ms": [
+        3093.618,
+        3090.863,
+        3073.252
+      ],
+      "median_ms": 3090.863,
+      "present_us": [
+        1543080,
+        1540927,
+        1521891
+      ],
+      "native_blocks": [
+        16761,
+        16761,
+        16761
+      ],
+      "code_bytes": [
+        3916,
+        3916,
+        3916
+      ],
+      "checksum": -1082513742,
+      "native_crc": "ab778424",
+      "lcd_crc": "1744ffa2"
+    },
+    "mixed_on": {
+      "ms": [
+        34,
+        33
+      ],
+      "median_ms": 33.5,
+      "present_us": [
+        31327,
+        28103
+      ],
+      "native_blocks": [
+        270,
+        270
+      ],
+      "code_bytes": [
+        4036,
+        4036
+      ],
+      "checksum": "553f49c9",
+      "native_crc": "066e64a1",
+      "lcd_crc": "90f0bcb0"
+    },
+    "m3g": [
+      {
+        "phase": "flat",
+        "frames": 36,
+        "draws": 144,
+        "checksum": "90d8f7d5",
+        "elapsed_ms": 1095
+      },
+      {
+        "phase": "gouraud",
+        "frames": 36,
+        "draws": 144,
+        "checksum": "7258cc7a",
+        "elapsed_ms": 1278
+      },
+      {
+        "phase": "nearest",
+        "frames": 36,
+        "draws": 144,
+        "checksum": "b5434e2f",
+        "elapsed_ms": 2136
+      },
+      {
+        "phase": "linear-alpha",
+        "frames": 36,
+        "draws": 144,
+        "checksum": "ea2871f1",
+        "elapsed_ms": 4837
+      }
+    ],
+    "race": {
+      "updated": 99,
+      "seconds": 17.15247,
+      "fps": 5.7718
+    }
+  },
+  "opt7": {
+    "frames_off": {
+      "ms": [
+        3085.809,
+        3084.976,
+        3101.704
+      ],
+      "median_ms": 3085.809,
+      "present_us": [
+        701402,
+        708702,
+        706636
+      ],
+      "native_blocks": [
+        0,
+        0,
+        0
+      ],
+      "code_bytes": [
+        0,
+        0,
+        0
+      ],
+      "checksum": -1082513742,
+      "native_crc": "ab778424",
+      "lcd_crc": "1744ffa2"
+    },
+    "mixed_off": {
+      "ms": [
+        215,
+        215
+      ],
+      "median_ms": 215.0,
+      "present_us": [
+        28042,
+        28014
+      ],
+      "native_blocks": [
+        0,
+        0
+      ],
+      "code_bytes": [
+        0,
+        0
+      ],
+      "checksum": "553f49c9",
+      "native_crc": "066e64a1",
+      "lcd_crc": "90f0bcb0"
+    },
+    "frames_on": {
+      "ms": [
+        3082.993,
+        3069.304,
+        3070.826
+      ],
+      "median_ms": 3070.826,
+      "present_us": [
+        1533380,
+        1521527,
+        1521612
+      ],
+      "native_blocks": [
+        16761,
+        16761,
+        16761
+      ],
+      "code_bytes": [
+        3916,
+        3916,
+        3916
+      ],
+      "checksum": -1082513742,
+      "native_crc": "ab778424",
+      "lcd_crc": "1744ffa2"
+    },
+    "mixed_on": {
+      "ms": [
+        30,
+        30
+      ],
+      "median_ms": 30.0,
+      "present_us": [
+        28186,
+        28178
+      ],
+      "native_blocks": [
+        270,
+        270
+      ],
+      "code_bytes": [
+        4036,
+        4036
+      ],
+      "checksum": "553f49c9",
+      "native_crc": "066e64a1",
+      "lcd_crc": "90f0bcb0"
+    },
+    "m3g": [
+      {
+        "phase": "flat",
+        "frames": 36,
+        "draws": 144,
+        "checksum": "90d8f7d5",
+        "elapsed_ms": 1101
+      },
+      {
+        "phase": "gouraud",
+        "frames": 36,
+        "draws": 144,
+        "checksum": "7258cc7a",
+        "elapsed_ms": 1284
+      },
+      {
+        "phase": "nearest",
+        "frames": 36,
+        "draws": 144,
+        "checksum": "b5434e2f",
+        "elapsed_ms": 2138
+      },
+      {
+        "phase": "linear-alpha",
+        "frames": 36,
+        "draws": 144,
+        "checksum": "ea2871f1",
+        "elapsed_ms": 4843
+      }
+    ],
+    "race": {
+      "updated": 100,
+      "seconds": 17.06507,
+      "fps": 5.8599
+    }
+  },
+  "host": {
+    "java": "openjdk version \"27.0.1.1\" 2026-11-17\nOpenJDK Runtime Environment (build 27.0.1.1)\nOpenJDK 64-Bit Server VM (build 27.0.1.1, mixed mode, sharing)\n",
+    "iterations": 300000,
+    "rounds": 9,
+    "checksums": {
+      "locals": 549180620,
+      "constants": 334778840,
+      "fields": 1691337495,
+      "arrays": 725705123,
+      "mixed": 468583793,
+      "branches": 361235404,
+      "bytes": 2406631764,
+      "matrix": 1333991496
+    },
+    "summary": {
+      "nano-interpreter": {
+        "total_median_ms": 149.682,
+        "kernel_median_ms": {
+          "locals": 10.612,
+          "constants": 5.971,
+          "fields": 13.245,
+          "arrays": 17.214,
+          "mixed": 32.894,
+          "branches": 15.915,
+          "bytes": 25.374,
+          "matrix": 29.116
+        }
+      },
+      "nano-execute": {
+        "total_median_ms": 25.928,
+        "kernel_median_ms": {
+          "locals": 1.991,
+          "constants": 1.076,
+          "fields": 2.245,
+          "arrays": 3.041,
+          "mixed": 5.174,
+          "branches": 2.512,
+          "bytes": 4.609,
+          "matrix": 5.032
+        }
+      },
+      "java-int": {
+        "total_median_ms": 81.34854,
+        "kernel_median_ms": {
+          "locals": 5.298476,
+          "constants": 3.737478,
+          "fields": 6.795342,
+          "arrays": 7.881398,
+          "mixed": 15.873407,
+          "branches": 9.160635,
+          "bytes": 16.59316,
+          "matrix": 16.255281
+        }
+      },
+      "java-default": {
+        "total_median_ms": 64.299466,
+        "kernel_median_ms": {
+          "locals": 4.922264,
+          "constants": 5.709005,
+          "fields": 6.312855,
+          "arrays": 6.798849,
+          "mixed": 11.666278,
+          "branches": 6.881397,
+          "bytes": 9.407618,
+          "matrix": 11.697617
+        }
+      },
+      "java-hot": {
+        "total_median_ms": 4.514811,
+        "kernel_median_ms": {
+          "locals": 0.324022,
+          "constants": 0.023535,
+          "fields": 0.259499,
+          "arrays": 0.158545,
+          "mixed": 0.537001,
+          "branches": 0.248227,
+          "bytes": 1.440557,
+          "matrix": 1.541722
+        }
+      },
+      "base-interpreter": {
+        "total_median_ms": 267.523,
+        "kernel_median_ms": {
+          "locals": 18.144,
+          "constants": 13.404,
+          "fields": 21.794,
+          "arrays": 29.739,
+          "mixed": 50.69,
+          "branches": 29.032,
+          "bytes": 51.261,
+          "matrix": 52.203
+        }
+      },
+      "base-execute": {
+        "total_median_ms": 25.866,
+        "kernel_median_ms": {
+          "locals": 2.016,
+          "constants": 1.076,
+          "fields": 2.229,
+          "arrays": 3.035,
+          "mixed": 5.229,
+          "branches": 2.508,
+          "bytes": 4.581,
+          "matrix": 4.995
+        }
+      }
+    },
+    "nano_interpreter_java_insns": {
+      "locals": 5700013,
+      "constants": 3300009,
+      "fields": 5700022,
+      "arrays": 6900920,
+      "mixed": 12300453,
+      "branches": 7312513,
+      "bytes": 11700011,
+      "matrix": 13500009
+    }
+  }
+}
