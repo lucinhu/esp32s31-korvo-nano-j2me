@@ -6,11 +6,13 @@ ESP32-S31（RISC-V）上的 J2ME 模拟器。板级配置来自 `esp32s31-korvo-
 
 未插 SD 卡时，启动日志会出现 SDMMC 超时，随后显示 `Flash FAT storage: /flash (ESP_OK)` 和 `FLASH READY`，继续使用 Flash。
 
-`third_party/nano_j2me` 是 [lucinhu/nano_j2me](https://github.com/lucinhu/nano_j2me) 的 Git 子模块。主工程固定使用核心 [`122088e5`](https://github.com/lucinhu/nano_j2me/commit/122088e541c7f55846789c6314b1d579568ca162)。修改构建、虚拟机或 M3G 绘制前，可先查阅[核心维护指南](https://github.com/lucinhu/nano_j2me/blob/122088e541c7f55846789c6314b1d579568ca162/docs/MAINTENANCE.md)。历史记录保留各轮测试时的版本和设置。
+`third_party/nano_j2me` 是 [lucinhu/nano_j2me](https://github.com/lucinhu/nano_j2me) 的 Git 子模块。主工程固定使用核心 [`f8872055`](https://github.com/lucinhu/nano_j2me/commit/f8872055685f5f3fc5d3afacb2ca5d5f939caac8)。修改构建、虚拟机或 M3G 绘制前，可先查阅[核心维护指南](https://github.com/lucinhu/nano_j2me/blob/f8872055685f5f3fc5d3afacb2ca5d5f939caac8/docs/MAINTENANCE.md)。历史记录保留各轮测试时的版本和设置。
 
 2026-12-18 从 `c6c618e`（0.5.6）升级到 `057c554e`（0.5.68 后续版本），同时更新 IDF 组件依赖。详见[核心升级](docs/updates/2026-12-18/result.txt)、[首轮优化](docs/updates/2026-12-18-opt/result.txt)、[第二轮优化](docs/updates/2026-12-18-opt2/result.txt)、[设置和缩放开关](docs/updates/2026-12-19-opt3/result.txt)、[原像素渲染与内存优化](docs/updates/2026-12-19-opt4/result.md)及[双核分区和顶点缓存](docs/updates/2026-12-19-opt5/result.md)。此前 0.5.6 的同步、`drawRGB` 借用像素及 Item/Gauge/M3G 兼容修复保留在 [2026-11-10 更新记录](docs/updates/2026-11-10/result.txt)；性能演进另见 [双核、SIMD 与二维 DMA 优化](docs/DUALCORE.md)、[继续优化记录](docs/REFINEMENT.md)、[显示优化记录](docs/FRAME_PIPELINE.md)、[鲁宾逊修复记录](docs/ROBINSON.md) 与 [2D 性能分析](docs/2D_PERFORMANCE.md)。
 
 ## 实机性能（JBenchmark）
+
+2026-12-20 更新存档和联网处理后重新烧录。S31 两轮固定负载的画面校验值与上版一致，耗时基本持平。Linux Libretro 的《仙剑奇侠传完美版》启动画面在 64 MB 堆下，连续存档中位耗时从 1130 ms 降至 52 ms。压缩存档在 128 MB 堆也能恢复。详见[存读档、连接退出与板上复测](docs/updates/2026-12-20-opt14/result.md)。
 
 2026-12-20 再次烧录复测。两项 M3G 改动都增加了板上耗时，已撤回。新增渲染回归覆盖，并在 Linux RetroArch 验证本地 JAD、网络和本机蓝牙适配器。详见[板上复测与 Libretro 适配记录](docs/updates/2026-12-20-opt13/result.md)。
 
