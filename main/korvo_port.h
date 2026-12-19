@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include "nj2me/nj.h"
 #include "launcher_layout.h"
+#include "korvo_stack_pool.h"
 
 typedef struct korvo_port_state {
     int width, height;
@@ -12,7 +13,7 @@ typedef struct korvo_port_state {
     uint32_t present_max_us, poll_calls;
     unsigned updated_frames, unchanged_frames, idle_presents;
     size_t hot_used, hot_peak;
-    void *hot_pool, *hot_heap;
+    korvo_stack_slot stacks[KORVO_STACK_COUNT];
     unsigned stack_internal, stack_psram;
     size_t jit_code_live, jit_code_peak;
     unsigned jit_allocations, jit_commits, jit_refused;

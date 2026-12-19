@@ -52,6 +52,7 @@ korvo_pie_argb565_convert_rows:
     la t3, .Lkorvo_pie_07e0
     esp.vldbc.16.ip q7, t3, 0        /* 0x07e0 */
 
+    la t3, .Lkorvo_pie_2048        /* zero post-increment: reuse on every block */
     slli t0, a2, 1
     sub a6, a4, t0                  /* destination row gap */
     slli t0, a2, 2
@@ -67,7 +68,6 @@ korvo_pie_argb565_convert_rows:
     esp.andq q2, q2, q5             /* blue5 */
     esp.vsld.16 q3, q1, q4          /* q1 >> 3 = R>>3 (low byte) */
     esp.andq q3, q3, q5             /* red5 */
-    la t3, .Lkorvo_pie_2048
     esp.vldbc.16.ip q1, t3, 0
     esp.vmul.u16 q3, q3, q1         /* red5 << 11 */
     esp.orq q2, q2, q3

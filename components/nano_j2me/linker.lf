@@ -4,9 +4,13 @@
 archive: libnano_j2me.a
 entries:
     nj_interp (noflash)
-    nj_jit (noflash)
-    # Keep frequently called native bridges and the repeated RGBA shader
-    # resident. Large setup routines stay in flash to leave room for stacks.
+    # JIT dispatch stays resident. Setup, map destruction and statistics
+    # run outside the hot loop and can share flash with scene setup.
+    nj_jit:jit_entry_find (noflash)
+    nj_jit:jit_run (noflash)
+    nj_jit:nj_jit_method_probe_mask (noflash)
+    nj_jit:nj_jit_probe (noflash)
+    nj_jit:nj_jit_execute (noflash)
     nj_vm:bridge_lookup (noflash)
     nj_vm:vm_invoke (noflash)
     nj_vm:nj_field_lookup (noflash)
@@ -14,4 +18,7 @@ entries:
     nj_lib_m3g:jr_project (noflash)
     nj_lib_m3g:mat_mul (noflash)
     nj_lib_m3g:sw_span_repeat565 (noflash)
+    # Both render cores enter this scanline loop for triangles spanning
+    # their common cut, while depth, texture and LCD traffic use PSRAM.
+    nj_lib_m3g:sw_tri_band (noflash)
     nj_lib_m3g:jr_emit (noflash)

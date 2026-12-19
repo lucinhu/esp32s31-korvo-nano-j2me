@@ -35,3 +35,12 @@ target_compile_options(display_buffer_sync_test PRIVATE -Wall -Wextra -Werror -U
     -fsanitize=address,undefined -fno-omit-frame-pointer)
 target_link_options(display_buffer_sync_test PRIVATE -fsanitize=address,undefined)
 add_test(NAME display_buffers_sync COMMAND display_buffer_sync_test)
+
+add_executable(stack_pool_test stack_pool_test.c)
+target_include_directories(stack_pool_test PRIVATE ../main ../third_party/nano_j2me/include)
+target_compile_features(stack_pool_test PRIVATE c_std_11)
+target_compile_definitions(stack_pool_test PRIVATE NJ_MAX_STACK_SLOTS=4096)
+target_compile_options(stack_pool_test PRIVATE -Wall -Wextra -Werror -UNDEBUG
+    -fsanitize=address,undefined -fno-omit-frame-pointer)
+target_link_options(stack_pool_test PRIVATE -fsanitize=address,undefined)
+add_test(NAME stack_pool COMMAND stack_pool_test)

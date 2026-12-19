@@ -16,7 +16,6 @@
 #include <sys/stat.h>
 #include <time.h>
 #include "esp_heap_caps.h"
-#include "multi_heap.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_rom_crc.h"
@@ -26,26 +25,17 @@
 extern const unsigned char demo_start[] asm("_binary_korvo_demo_jar_start");
 extern const unsigned char demo_end[] asm("_binary_korvo_demo_jar_end");
 
-typedef struct { uint32_t bytes, internal, reserved[2]; } alloc_header;
-_Static_assert(sizeof(alloc_header)==16,"VM allocation header alignment");
-
 static nj_u4 millis(void *ud) { (void)ud; return esp_timer_get_time() / 1000; }
 static void *alloc_mem(void *ud, nj_size n)
 {
 #if KORVO_INTERNAL_HOT_DATA
     korvo_port_state *s = ud;
     if (!n) n = NJ_OBJ_ALIGN;
-    if (n > SIZE_MAX - sizeof(alloc_header) - 15) return NULL;
-    size_t bytes = ((n + 15) & ~(size_t)15) + sizeof(alloc_header);
-    alloc_header *p = NULL;
-    size_t stack_bytes = (size_t)NJ_MAX_STACK_SLOTS * sizeof(nj_value);
-    /* The core may prepend aligned host-allocation bookkeeping. Match a
-     * bounded size class without depending on its private header layout. */
-    bool stack = n >= stack_bytes && n <= stack_bytes + 4 * NJ_OBJ_ALIGN;
-    /* Keep thousands of aligned metadata blocks out of the system heap.
-     * Counting payload bytes alone does not bound allocator fragmentation. */
-    if (s->hot_heap && stack)
-        p = multi_heap_aligned_alloc(s->hot_heap, bytes, NJ_OBJ_ALIGN);
+    if (n > SIZE_MAX - sizeof(korvo_alloc_header) - 15) return NULL;
+    size_t bytes = ((n + 15) & ~(size_t)15) + sizeof(korvo_alloc_header);
+    korvo_alloc_header *p = NULL;
+    bool stack = n >= KORVO_STACK_BYTES && n <= KORVO_STACK_LIMIT;
+    if (stack) p = korvo_stack_take(s->stacks, bytes);
     bool internal = p != NULL;
     if (!p) p = heap_caps_aligned_alloc(NJ_OBJ_ALIGN,bytes,MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     if (!p) {
@@ -68,11 +58,12 @@ static void free_mem(void *ud, void *p)
 {
 #if KORVO_INTERNAL_HOT_DATA
     if (!p) return;
-    alloc_header *header = (alloc_header *)p - 1;
+    korvo_alloc_header *header = (korvo_alloc_header *)p - 1;
     if (header->internal) {
         korvo_port_state *s = ud;
         s->hot_used -= header->bytes;
-        multi_heap_free(s->hot_heap, header);
+        if (!korvo_stack_release(s->stacks, header, header->bytes))
+            puts("HOT_POOL stack guard failed");
     } else heap_caps_free(header);
 #else
     (void)ud; heap_caps_free(p);
@@ -476,33 +467,38 @@ static void shutdown_port(void *ud)
     korvo_audio_stop();
     heap_caps_free(s->pixels); s->pixels = NULL;
     heap_caps_free(s->previous_pixels); s->previous_pixels = NULL;
-    if (s->hot_pool) {
-        printf("HOT_POOL live=%u intact=%d\n", (unsigned)s->hot_used,
-               multi_heap_check(s->hot_heap, true));
-        heap_caps_free(s->hot_pool);
-        s->hot_pool = s->hot_heap = NULL;
+    if (s->stacks[0].buffer) {
+        bool intact = true;
+        for (unsigned i = 0; i < KORVO_STACK_COUNT; ++i) {
+            korvo_stack_slot *slot = &s->stacks[i];
+            if (slot->damaged || slot->live) intact = false;
+            heap_caps_free(slot->buffer);
+            slot->buffer = NULL;
+        }
+        printf("HOT_POOL live=%u intact=%d\n", (unsigned)s->hot_used, intact);
     }
 }
 void korvo_port_init(nj_port *p, korvo_port_state *s, int width, int height)
 {
     memset(s, 0, sizeof(*s)); s->width = width; s->height = height;
 #if KORVO_INTERNAL_HOT_DATA
-    /* Two operand stacks fit in the normal menu headroom. Reserve space
-     * for the allocation headers as well as the stack payload, and leave
-     * internal SRAM for audio, drivers and the optional internal JIT. */
-    size_t free_internal = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-    size_t largest = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    /* Allocate slots separately so the second stack need not share a
+     * contiguous block with the first. Keep the driver/JIT reserve after
+     * accounting for the allocator's actual alignment and metadata. */
+    const unsigned caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
+    const size_t capacity = KORVO_STACK_CAPACITY;
     size_t reserve = 128u * 1024u;
     if (korvo_jit_enabled() && !strcmp(korvo_jit_memory_name(), "internal"))
         reserve += 32u * 1024u;
-    size_t per_stack = (size_t)NJ_MAX_STACK_SLOTS * sizeof(nj_value) + 2048u;
-    size_t pool_bytes = 2u * per_stack;
-    while (pool_bytes && (pool_bytes + reserve > free_internal || pool_bytes + 4096u > largest))
-        pool_bytes -= per_stack;
-    if (pool_bytes) {
-        s->hot_pool = heap_caps_malloc(pool_bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-        if (s->hot_pool) s->hot_heap = multi_heap_register(s->hot_pool, pool_bytes);
-        if (!s->hot_heap) { heap_caps_free(s->hot_pool); s->hot_pool = NULL; }
+    for (unsigned i = 0; i < KORVO_STACK_COUNT; ++i) {
+        if (heap_caps_get_free_size(caps) < capacity + reserve) break;
+        void *slot = heap_caps_aligned_alloc(NJ_OBJ_ALIGN, capacity, caps);
+        if (!slot) break;
+        if (heap_caps_get_free_size(caps) < reserve) {
+            heap_caps_free(slot);
+            break;
+        }
+        s->stacks[i].buffer = slot;
     }
 #endif
     *p = (nj_port){ .name = "ESP32-S31-Korvo-1", .ud = s,
