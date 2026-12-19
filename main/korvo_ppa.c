@@ -18,6 +18,18 @@ void korvo_ppa_stats(void)
            korvo_ppa_enabled(), qualified, fills, (unsigned long long)pixels, operations);
 }
 
+/* The caller validates pixel alignment. Keep the copy size constant so
+ * small unaligned DMA fringes do not call memcpy once per pixel. */
+static void fill_pixels(uint8_t *dst, int count, int bpp, uint32_t color)
+{
+    if (bpp == 2) {
+        uint16_t pixel = (uint16_t)color;
+        for (int i = 0; i < count; ++i) memcpy(dst + 2*i, &pixel, sizeof(pixel));
+    } else {
+        for (int i = 0; i < count; ++i) memcpy(dst + 4*i, &color, sizeof(color));
+    }
+}
+
 static int fill_target(const nj_surface *surface, int x, int y, int w, int h,
                        nj_u4 packed_color, size_t *hardware_pixels)
 {
@@ -55,6 +67,25 @@ static int fill_target(const nj_surface *surface, int x, int y, int w, int h,
         .fill_block_w = hardware_width, .fill_block_h = hardware_height, .fill_color_val = color,
         .mode = PPA_TRANS_MODE_BLOCKING,
     };
+    /* Full logical rows without padding form one continuous interval.
+     * With an unaligned Image, cover the complete physical rows inside it
+     * in one submission. Only the two ends touch the CPU. Leave the
+     * header, following rows and bytes outside the allocation untouched. */
+    if (prefix && x == 0 && w == picture_width && h > 1 && h <= picture_height - y) {
+        request.out.block_offset_x = 0;
+        request.out.block_offset_y = y + 1;
+        request.fill_block_w = w;
+        request.fill_block_h = h - 1;
+        if (ppa_do_fill(client, &request) != ESP_OK) return 0;
+        ++operations;
+        int shifted = (int)prefix / bpp;
+        uint8_t *start = (uint8_t *)surface->pixels + (size_t)y * surface->stride;
+        fill_pixels(start, w - shifted, bpp, packed_color);
+        fill_pixels((uint8_t *)base + (size_t)(y + h) * surface->stride,
+                    shifted, bpp, packed_color);
+        if (hardware_pixels) *hardware_pixels = (size_t)w * (h - 1);
+        return 1;
+    }
     if (ppa_do_fill(client, &request) != ESP_OK) return 0;
     ++operations;
     /* A logical row's right edge wraps into the next descriptor row's
@@ -76,12 +107,11 @@ static int fill_target(const nj_surface *surface, int x, int y, int w, int h,
             tail_done = tail_height;
         }
     }
-    for (int row = 0; row < h; ++row) {
-        if (row < tail_done) continue;
+    for (int row = tail_width ? tail_done : hardware_height; row < h; ++row) {
         int first = row < hardware_height ? hardware_width : 0;
-        uint8_t *destination = (uint8_t *)surface->pixels + (y+row)*surface->stride+(x+first)*bpp;
-        for (int col = first; col < w; ++col, destination += bpp)
-            memcpy(destination, &packed_color, bpp);
+        uint8_t *destination = (uint8_t *)surface->pixels +
+                               (size_t)(y + row) * surface->stride + (x + first) * bpp;
+        fill_pixels(destination, w - first, bpp, packed_color);
     }
     if (hardware_pixels) *hardware_pixels = (size_t)hardware_width*hardware_height +
                                             (size_t)tail_width*tail_done;
@@ -112,12 +142,12 @@ void korvo_ppa_init(void)
         nj_surface surface = {.pixels = output, .width = 40, .height = 31,
             .stride = stride, .bpp = bpp, .format = bpp == 2 ? NJ_PIXFMT_RGB565 : NJ_PIXFMT_ARGB8888};
         const uint32_t colors[] = {0u, 0xffffffffu, 0x70123456u, 0xffa55a13u};
-        const unsigned offsets[] = {0, 4, 16, 48, 52};
-        for (unsigned offset = 0; offset < sizeof(offsets)/sizeof(offsets[0]); ++offset) for (unsigned shape = 0; shape < 2; ++shape) {
+        const unsigned offsets[] = {0, 4, 8, 16, 48, 52, 60};
+        for (unsigned offset = 0; offset < sizeof(offsets)/sizeof(offsets[0]); ++offset) for (unsigned shape = 0; shape < 3; ++shape) {
             unsigned prefix = 64+offsets[offset];
             surface.pixels = output+prefix;
-            int x = shape ? 0 : 3, y = shape ? 0 : 5;
-            int w = shape ? 40 : 31, h = shape ? 31 : 17;
+            int x = shape ? 0 : 3, y = shape == 1 ? 0 : 5;
+            int w = shape ? 40 : 31, h = shape == 1 ? 31 : 17;
             for (unsigned n = 0; n < sizeof(colors)/sizeof(colors[0]); ++n) {
                 memset(output, 0xa5, size); memset(reference, 0xa5, size);
                 if (!fill_target(&surface, x, y, w, h, colors[n], NULL)) { ++mismatches; break; }

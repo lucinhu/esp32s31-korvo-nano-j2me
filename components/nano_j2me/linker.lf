@@ -5,5 +5,13 @@ archive: libnano_j2me.a
 entries:
     nj_interp (noflash)
     nj_jit (noflash)
-    # The triangle raster loop is also hot while rendering M3G worlds.
+    # Keep frequently called native bridges and the repeated RGBA shader
+    # resident. Large setup routines stay in flash to leave room for stacks.
+    nj_vm:bridge_lookup (noflash)
+    nj_vm:vm_invoke (noflash)
+    nj_vm:nj_field_lookup (noflash)
+    nj_lib_m3g:jr_fetch (noflash)
+    nj_lib_m3g:jr_project (noflash)
+    nj_lib_m3g:mat_mul (noflash)
+    nj_lib_m3g:sw_span_repeat565 (noflash)
     nj_lib_m3g:jr_emit (noflash)

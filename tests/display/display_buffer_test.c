@@ -61,6 +61,9 @@ esp_err_t ppa_do_fill(ppa_client_handle_t client, const ppa_fill_oper_config_t *
     ++fill_calls;
     if (fail_fill || fill_calls == fail_fill_at) return 7;
     int bpp = c->out.fill_cm == PPA_FILL_COLOR_MODE_RGB565 ? 2 : 4;
+    assert(c->out.block_offset_x + c->fill_block_w <= (unsigned)c->out.pic_w);
+    assert(c->out.block_offset_y + c->fill_block_h <= (unsigned)c->out.pic_h);
+    assert((size_t)c->out.pic_w * c->out.pic_h * bpp <= c->out.buffer_size);
     uint32_t color = c->fill_color_val;
     if (bpp == 2) color = ((color>>8)&0xf800)|((color>>5)&0x7e0)|((color>>3)&31);
     for (unsigned y = 0; y < c->fill_block_h; ++y) for (unsigned x = 0; x < c->fill_block_w; ++x)
@@ -149,6 +152,33 @@ static void wrapped_fill(void)
     }
 }
 
+/* A subrange of tightly packed rows has a single contiguous DMA body,
+ * even when the Image starts partway through a physical row. */
+static void full_rows(void)
+{
+    _Alignas(64) static uint8_t pixels[240*80*4+128], expected_pixels[sizeof pixels];
+    const uint32_t color = 0x703456c8;
+    for (int bpp = 2; bpp <= 4; bpp += 2) {
+        for (int offset = 0; offset < 64; offset += bpp) {
+            nj_surface s = {.pixels=pixels+64+offset, .width=240, .height=80,
+                .stride=240*bpp, .format=bpp==2?NJ_PIXFMT_RGB565:NJ_PIXFMT_ARGB8888,
+                .bpp=bpp};
+            memset(pixels, 0xa5, sizeof pixels);
+            memset(expected_pixels, 0xa5, sizeof expected_pixels);
+            fail_fill_at = fill_calls + 1;
+            assert(!korvo_ppa_fill(&s, 0, 3, 240, 73, color));
+            assert(!memcmp(pixels, expected_pixels, sizeof pixels));
+            fail_fill_at = 0;
+            unsigned before = fill_calls;
+            assert(korvo_ppa_fill(&s, 0, 3, 240, 73, color));
+            assert(fill_calls == before + 1);
+            for (int i = 3*240; i < 76*240; ++i)
+                memcpy(expected_pixels+64+offset+i*bpp, &color, bpp);
+            assert(!memcmp(pixels, expected_pixels, sizeof pixels));
+        }
+    }
+}
+
 static void argb_conversion(void)
 {
     enum { N = 239 * 103 };
@@ -177,6 +207,7 @@ int main(void)
     assert(korvo_display_init(NULL) == ESP_OK);
     argb_conversion();
     wrapped_fill();
+    full_rows();
     korvo_fill(0, 0, LCD_W, LCD_H, 0x1234); korvo_flush();
 #if KORVO_DISPLAY_PIPELINE
     assert(pending && submissions == releases+1);
